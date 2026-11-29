@@ -205,7 +205,13 @@ th{font:400 16px var(--main);border-bottom:2px solid var(--gr)}
     <p class="retour"><a href="#" data-act="eleve"><span aria-hidden="true">←</span>Revenir à l’activité</a></p>
     <p class="surtitre">Espace professeur</p>
     <h1 id="t-prof">Synthèse de <span class="entoure">classe<svg viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M20 46C14 14 160 0 188 26C212 50 140 80 60 72C10 66 2 40 34 18C56 6 96 6 124 9"/></svg></span></h1>
-    <p class="chapo">Déposez ici les fichiers <b>.json</b> remis par les élèves (un ou plusieurs à la fois). <b>Les fichiers sont lus sur votre ordinateur : rien n’est envoyé sur Internet.</b> La synthèse peut être projetée en classe en mode anonyme pour la mise en commun.</p>
+    <p class="chapo">Chargez les résultats envoyés par les élèves (feuille Google, avec votre mot de passe) ou déposez les fichiers <b>.json</b> qu’ils vous ont remis. <b>Les fichiers déposés sont lus sur votre ordinateur : rien n’est envoyé.</b> La synthèse peut être projetée en classe en mode anonyme pour la mise en commun.</p>
+    <div class="fiche2 noimp" id="bloc-google" style="padding:18px 20px;margin-bottom:18px;background:#eef4fd" hidden>
+      <h3>Résultats envoyés par les élèves (feuille Google)</h3>
+      <div class="rangee" style="align-items:flex-end"><div style="flex:1 1 220px"><label for="g-mdp">Mot de passe du service</label><input id="g-mdp" type="password" autocomplete="current-password" style="font:400 17px var(--texte);width:100%;padding:10px 12px;border:2px dashed #8a8a92;border-radius:12px 4px 12px 4px;background:rgba(255,255,255,.75)"></div>
+      <button type="button" class="btn btn--plein" data-act="charger">Charger les résultats</button></div>
+      <p class="muet" id="g-msg" role="status" style="margin:10px 0 0"></p>
+    </div>
     <div class="depot noimp" id="depot">
       <p style="margin:0 0 12px;font:400 22px var(--main)">Glissez les fichiers ici</p>
       <label class="btn btn--plein" for="fichiers" style="display:inline-flex;margin:0">Choisir des fichiers…</label>
@@ -231,6 +237,9 @@ th{font:400 16px var(--main);border-bottom:2px solid var(--gr)}
 /* =====================================================================
    1. DONNÉES
    ===================================================================== */
+// Adresse du service Google (Apps Script, déployé en « Application Web ») qui garde les résultats dans une feuille Google Sheets.
+// Voir apps-script/cps-manifestations.gs. Vide = pas d'envoi : l'élève enregistre seulement un fichier .json.
+const URL_SERVICE = 'https://script.google.com/macros/s/AKfycbwCDbTvSx-BqG4xEotn26vDqC-mDIxU52h6BoxLpNgT2kJslAoM_kEDlOt0Wgb-48yl6w/exec';
 const CLE = 'carnet-cps-manifestations';
 const APP = 'cps-manifestations';
 const STEPS = ['Cadre', 'Météo', 'Photolangage', 'Faits · émotions · besoins', 'Biais', 'Balance', 'Dans les baskets de…', 'Débat mouvant', 'Analyse'];
@@ -606,9 +615,12 @@ VUES[8] = () => {
 ${plein(S.repars) ? `<div class="fiche" style="padding:20px 22px;margin-bottom:22px;background:var(--pvi);text-align:center"><p class="muet" style="margin:0">Je repars avec…</p><p style="margin:4px 0 0;font:400 34px/1.15 var(--main)">« ${esc(S.repars.trim())} »</p></div>` : ''}
 <div class="fiche" style="padding:20px 22px;margin-bottom:22px;background:#fffbe6">
   <h3>Remettre mes résultats</h3>
-  <p style="margin:0 0 14px">Enregistrez vos résultats dans un fichier, puis remettez-le à votre professeur (espace de dépôt de l’ENT, clé USB ou messagerie, selon sa consigne).</p>
+  ${URL_SERVICE ? `<p style="margin:0 0 14px">Envoyez vos résultats à votre professeur en un clic. Si vous modifiez ensuite une réponse, renvoyez-les : le nouvel envoi remplace l’ancien.</p>
+  <div class="rangee"><button type="button" class="btn btn--plein" data-act="send" id="b-send">➤ Envoyer à mon professeur</button><button type="button" class="btn" data-act="save">⤓ Enregistrer un fichier</button><button type="button" class="btn" data-act="print">Imprimer / PDF</button></div>
+  <p id="save-msg" class="muet" role="status" style="margin:12px 0 0">${S.envoye ? 'Déjà envoyé le ' + new Date(S.envoye).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '.' : ''}</p>`
+  : `<p style="margin:0 0 14px">Enregistrez vos résultats dans un fichier, puis remettez-le à votre professeur (espace de dépôt de l’ENT, clé USB ou messagerie, selon sa consigne).</p>
   <div class="rangee"><button type="button" class="btn btn--plein" data-act="save">⤓ Enregistrer mes résultats</button><button type="button" class="btn" data-act="print">Imprimer / PDF</button></div>
-  <p id="save-msg" class="muet" role="status" style="margin:12px 0 0"></p>
+  <p id="save-msg" class="muet" role="status" style="margin:12px 0 0"></p>`}
 </div>
 <div style="padding:16px 20px;margin-bottom:24px;border:2px dashed #8a8a92;border-radius:14px 4px 14px 4px;background:rgba(255,255,255,.6)">
   <p style="margin:0 0 6px">Savoir écouter et défendre une idée calmement, c’est aussi ce qui est évalué à l’oral (chef-d’œuvre, EMC).</p>
@@ -667,6 +679,8 @@ document.addEventListener('click', e => {
     case 'stay': setDeb(+a1, { decided: true }); break;
     case 'change': { const d = S.deb[a1] || {}; setDeb(+a1, { pos: d.pos === 'A' ? 'D' : 'A', changed: (d.changed || 0) + 1, decided: true }); break; }
     case 'save': enregistrer(); return;
+    case 'send': envoyer(b); return;
+    case 'charger': chargerGoogle(b); return;
     case 'print': print(); return;
     case 'reset': if (confirmerReset(b)) { S = vierge(); derniereEtape = -1; rendre(); } return;
     case 'prof': case 'eleve': e.preventDefault(); basculer(act === 'prof'); return;
@@ -719,6 +733,28 @@ function enregistrer() {
   const m = $('#save-msg'); if (m) m.textContent = 'Fichier « ' + nom + ' » enregistré (dossier Téléchargements). Remettez-le à votre professeur.';
 }
 
+/* ---------- envoyer au service Google ---------- */
+async function appel(corps) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const rep = await fetch(URL_SERVICE, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corps), signal: ctl.signal });
+    return await rep.json();
+  } finally { clearTimeout(t); }
+}
+async function envoyer(b) {
+  const m = $('#save-msg');
+  if (!S.classe) { m.textContent = 'Choisissez d’abord votre classe à l’étape 1 (Cadre).'; return; }
+  b.disabled = true; m.textContent = 'Envoi en cours…';
+  try {
+    const r = await appel({ action: 'depot', donnees: charge() });
+    if (!r || !r.ok) throw new Error((r && r.erreur) || 'réponse inattendue');
+    S.envoye = new Date().toISOString(); garder();
+    m.innerHTML = '<b style="color:#1f5e37">✓ Résultats envoyés à votre professeur.</b> Vous pouvez fermer la page.';
+  } catch (e) {
+    m.textContent = 'L’envoi n’a pas abouti (' + (e.name === 'AbortError' ? 'délai dépassé' : e.message) + '). Réessayez, ou enregistrez un fichier et remettez-le à votre professeur.';
+  } finally { b.disabled = false; }
+}
+
 /* =====================================================================
    7. ESPACE PROFESSEUR (lecture des fichiers, en local)
    ===================================================================== */
@@ -737,9 +773,7 @@ async function lireFichiers(fichiers) {
     try {
       const d = JSON.parse(await f.text());
       if (d.app !== APP || !d.reponses) throw 0;
-      const cle = (d.eleve.code || '') + '|' + (d.eleve.prenom || '') + '|' + (d.eleve.classe || '');
-      PROF.copies = PROF.copies.filter(x => x._cle !== cle);   // la copie la plus récente remplace l'ancienne
-      d._cle = cle; PROF.copies.push(d); ok++;
+      ajouterCopie(d); ok++;
     } catch (e) { ko.push(f.name); }
   }
   $('#depot-msg').textContent = ok + ' fichier(s) lu(s)' + (ko.length ? ' · ignoré(s) : ' + ko.join(', ') : '') + '.';
@@ -754,6 +788,27 @@ document.addEventListener('change', e => { if (e.target.id === 'p-classe') { PRO
 
 const barres = (lignes, max) => `<div class="barres">${lignes.map(l => `<div class="l"><span>${l.label}</span><span class="t"><i class="grow" style="width:${max ? Math.round(l.n / max * 100) : 0}%;background-color:${l.col}"></i></span><b>${l.n}</b></div>`).join('')}</div>`;
 const moyenne = a => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length) : 0;
+
+function ajouterCopie(d) {
+  const cle = (d.eleve.code || '') + '|' + (d.eleve.prenom || '') + '|' + (d.eleve.classe || '');
+  const deja = PROF.copies.find(x => x._cle === cle);
+  if (deja && new Date(deja.date) > new Date(d.date)) return;   // on garde la plus récente
+  PROF.copies = PROF.copies.filter(x => x._cle !== cle);
+  d._cle = cle; PROF.copies.push(d);
+}
+async function chargerGoogle(b) {
+  const m = $('#g-msg'), mdp = $('#g-mdp').value;
+  if (!mdp) { m.textContent = 'Saisissez le mot de passe.'; return; }
+  b.disabled = true; m.textContent = 'Lecture de la feuille Google…';
+  try {
+    const r = await appel({ action: 'liste', mdp });
+    if (!r || !r.ok) throw new Error((r && r.erreur) || 'réponse inattendue');
+    r.copies.forEach(ajouterCopie);
+    m.textContent = r.copies.length + ' résultat(s) reçu(s) de Google.';
+    rendreProf();
+  } catch (e) { m.textContent = 'Échec : ' + (e.name === 'AbortError' ? 'délai dépassé' : e.message); }
+  finally { b.disabled = false; }
+}
 
 function rendreProf() {
   const zone = $('#synthese');
@@ -830,6 +885,8 @@ function exporterCsv() {
 
 /* ---------- démarrage ---------- */
 $('#annee').textContent = new Date().getFullYear();
+$('#bloc-google').hidden = !URL_SERVICE;
+$('#g-mdp').addEventListener('keydown', e => { if (e.key === 'Enter') chargerGoogle($('[data-act="charger"]')); });
 rendre();
 if (location.hash === '#prof') basculer(true);
 })();
