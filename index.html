@@ -814,7 +814,7 @@ const DONNEES = {
   // Une séquence porte sa problématique (pb) et parfois un titre ; une activité, un titre court (titre) et une problématique courte (pb).
   // Ni l'une ni l'autre n'est un lien vers une page d'activité : les liens sont dans les étiquettes.
   projets: [
-    { num: '01', nom: 'Restaurant scolaire', couleur: 'cyan', modele: 'restaurant', url: WIX + 'le-projet',
+    { num: '01', nom: 'Restaurant scolaire', couleur: 'cyan', modele: 'restaurant', url: 'projet-restaurant-scolaire.html',   // page du carnet : les plans et les CCTP fournis
       resume: 'Présentation, maquette numérique, permis de construire, urbanisme et DCE (maçonnerie, cloisons-doublages, isolation extérieure et bardage bois).',
       sequences: [
         { code: 'SQ01', nom: 'Séquence n°1', url: WIX + 'séquence-n-1',
@@ -1452,7 +1452,7 @@ function construirePage() {
           <div class="page__cote">
             <div class="page__dessin">${elevation(p.modele)}</div>
             <p class="page__resume">${esc(p.resume)}</p>
-            <a class="lien" ${ext(p.url)}>Ouvrir le projet ${FL}${GRIB}${NO}</a>
+            <a class="lien" ${interne(p.url) ? `href="${esc(p.url)}"` : ext(p.url)}>Ouvrir le projet ${FL}${GRIB}${interne(p.url) ? '' : NO}</a>
           </div>
           <div class="page__corps">
             ${p.ateliers ? `<div class="seq"><div class="seq__tete"><span class="seq__code">WC${CERCLE}</span><span class="seq__nom">World cafés du projet</span></div>${postits(p.ateliers)}</div>` : ''}
