@@ -562,6 +562,32 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
   .citation__fixe{position:static;height:auto;padding:110px var(--gut)}
   .citation__txt .mot{color:var(--gr)!important}
 }
+/* ---------- les raccourcis des chapitres, fixés à droite : ils suivent le défilement ---------- */
+.dock{position:fixed;right:8px;top:50%;z-index:90;transform:translateY(-46%)}
+.dock__liste{display:flex;flex-direction:column;gap:2px;margin:0;padding:7px 5px;list-style:none;max-height:calc(100vh - var(--nav) - 16px);overflow-y:auto;background:rgba(255,253,247,.95);border:1.5px solid var(--gr3);border-radius:13px 17px 12px 16px;box-shadow:var(--ombre)}
+.dock__liste .dock__sep{height:0;margin:3px 9px;border-top:1.5px dashed var(--gr3)}
+.dock__lien{--ton:var(--bleu);display:flex;flex-direction:column;align-items:center;gap:1px;width:64px;padding:5px 2px 4px;text-align:center;font:400 11.5px/1.08 var(--main);color:var(--gr);text-decoration:none;border:1.5px solid transparent;border-radius:9px 12px 8px 11px;transition:background .25s,border-color .25s,transform .35s var(--e-ressort)}
+.dock__lien svg{width:23px;height:23px;fill:none;stroke:var(--ton);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:url(#crayon)}
+.dock__lien svg text{fill:var(--ton);stroke:none;font:400 12.5px var(--main)}
+.dock__lien:hover,.dock__lien:focus-visible{background:color-mix(in srgb,var(--ton) 12%,var(--fiche));transform:translateX(-3px)}
+.dock__lien[aria-current="true"]{border-color:var(--ton);background:color-mix(in srgb,var(--ton) 16%,var(--fiche))}
+.dock__bouton{display:none}
+/* au repos le groupe est translucide ; il redevient net sous la souris ou au clavier (écrans avec souris seulement : au doigt, il reste net) */
+@media (hover:hover) and (pointer:fine) and (min-width:901px){.dock__liste{opacity:.45;transition:opacity .3s}.dock:hover .dock__liste{opacity:1}.dock:has(:focus-visible) .dock__liste{opacity:1}}
+@media (min-width:901px) and (max-width:1519px){.hero{padding-right:max(var(--gut),94px)}}   /* la première page laisse la place au groupe de raccourcis */
+#projets-liste .page{scroll-margin-top:calc(var(--nav) + 14px)}
+@media (max-height:720px){.dock__lien{gap:0;padding:2px 2px;font-size:10.5px}.dock__lien svg{width:19px;height:19px}.dock__liste{padding:4px}.dock__liste .dock__sep{margin:2px 9px}}
+@media (min-width:901px) and (max-width:1439px){.dock{right:3px}.dock__lien{width:52px;font-size:10px}}
+@media (max-width:900px){
+  .dock{top:auto;bottom:14px;right:12px;transform:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .dock__bouton{display:flex;order:2;align-items:center;gap:7px;padding:9px 14px 10px;font:400 16px var(--main);color:var(--gr);background:var(--fiche);border:1.6px solid var(--gr);border-radius:18px 22px 17px 21px;box-shadow:var(--ombre);cursor:pointer}
+  .dock__bouton svg{width:19px;height:19px;fill:none;stroke:var(--rouge);stroke-width:2;stroke-linecap:round}
+  .dock__liste{display:none;grid-template-columns:repeat(3,1fr);gap:4px;max-width:calc(100vw - 24px);max-height:70vh}
+  .dock.ouvert .dock__liste{display:grid}
+  .dock__liste .dock__sep{display:none}
+  .dock__lien{width:78px;font-size:12px}
+}
+@media print{.dock{display:none}}
 .noscript{position:relative;z-index:200;max-width:640px;margin:90px auto;padding:24px;background:var(--fiche);text-align:center}
 .noscript a{color:var(--bleu);text-decoration:underline}
 </style>
@@ -595,6 +621,11 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
     <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8c6-1 13 1 20-.5M4 14.2c7 .8 13-.6 20 .3M4 20.5c6-.8 14 .9 20-.3"/></svg>
   </button>
 </header>
+<!-- les raccourcis des chapitres, à droite de l'écran (remplis depuis DONNEES.raccourcis) -->
+<nav class="dock" id="dock" aria-label="Raccourcis des chapitres">
+  <button class="dock__bouton" type="button" aria-expanded="false" aria-controls="dock-liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/></svg><span>Chapitres</span></button>
+  <ul class="dock__liste" id="dock-liste"></ul>
+</nav>
 <div class="mmenu" id="mmenu" hidden>
   <a href="#projets" style="--i:0"><span>01</span>Projets</a>
   <a href="#espace" style="--i:1"><span>02</span>Mon espace</a>
@@ -965,6 +996,22 @@ const DONNEES = {
       resume: 'Les évaluations de la classe, accessibles avec le mot de passe donné en cours.' },
     { nom: 'Portfolio', etiq: 'Carnet de bord', taille: 'large', visuel: 'porto', couleur: 'cyan', url: 'portfolio.html',   // page du carnet
       resume: 'Votre mémoire de lycéen : ce que vous avez fait, découvert et appris, jour après jour.' },
+  ],
+
+  // Raccourcis des chapitres, à droite de l'écran. seq : la séquence à ouvrir sur cette page ; sep : un trait de séparation
+  raccourcis: [
+    { court: 'Cahier de texte', nom: 'Cahier de texte', icone: 'cahier', ton: 'bleu', url: 'cahier-de-texte.html?n=2emnb' },
+    { sep: true },
+    { court: 'Seq1', seq: 'SQ01', ton: 'rouge' },
+    { court: 'Seq2', seq: 'SQ02', ton: 'rouge' },
+    { court: 'Seq3', seq: 'SQ03', ton: 'rouge' },
+    { court: 'Seq4', seq: 'SQ04', ton: 'rouge' },
+    { sep: true },
+    { court: 'Synthèses', nom: 'Synthèses de cours', icone: 'savoirs', ton: 'vert', url: 'syntheses.html' },
+    { court: 'BIM Éduc', nom: 'BIM Éducation', icone: 'cube', ton: 'bleu', url: 'bim-education.html' },
+    { sep: true },
+    { court: 'Co-inter maths', nom: 'Co-intervention maths', icone: 'mesure', ton: 'orange', url: 'https://sites.google.com/view/emnbco-inter/ma-terrasse' },
+    { court: 'Co-inter français', nom: 'Co-intervention français', icone: 'crayon', ton: 'violet', url: 'https://sites.google.com/view/co-inter-lh/accueil' },
   ],
 
   // Ateliers, co-interventions et projets à part
@@ -2163,11 +2210,55 @@ function initPlis() {
 }
 
 /* =====================================================================
+   10 ter. LES RACCOURCIS DES CHAPITRES (à droite de l'écran)
+   ===================================================================== */
+function initRaccourcis() {
+  const dock = $('#dock'), liste = $('#dock-liste'), bouton = $('.dock__bouton', dock);
+  const crayon = '<path d="M4 20l1.4-4.8L15.2 5.4a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.8 18.6z"/><path d="M13.6 7l3.4 3.4M4 20l4.8-1.4"/>';
+  const rond = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2.9c5.2-.1 9.1 3.8 8.9 9.2-.1 5-4.2 9-9.2 8.9-5-.1-8.9-4.2-8.8-9.2.2-4.8 4.1-8.6 8.9-8.8"/><text x="12" y="16.4" text-anchor="middle">${n}</text></svg>`;
+  const ou = {};   // séquence -> rang du projet qui la porte
+  DONNEES.projets.forEach((p, i) => p.sequences.forEach(s => (ou[s.code] = { i, projet: p.nom })));
+  let n = 0;
+  liste.innerHTML = DONNEES.raccourcis.map(r => {
+    if (r.sep) return '<li class="dock__sep" role="presentation"></li>';
+    const ton = `style="--ton:${{ bleu: 'var(--bleu)', rouge: 'var(--rouge)', vert: 'var(--vert)', orange: '#c77a1e', violet: '#7b55c7' }[r.ton] || 'var(--bleu)'}"`;
+    if (r.seq) {
+      const o = ou[r.seq]; if (!o) return '';
+      const num = ++n, titre = `Séquence ${num} · ${o.projet}`;
+      return `<li><a class="dock__lien" href="#pj-${o.i}" data-seq="${o.i}" ${ton} title="${esc(titre)}" aria-label="${esc(titre)}">${rond(num)}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
+    }
+    const dedans = interne(r.url), dessin = r.icone === 'crayon' ? `<svg viewBox="0 0 24 24" aria-hidden="true">${crayon}</svg>` : icone(r.icone);
+    return `<li><a class="dock__lien" ${dedans ? `href="${esc(r.url)}"` : ext(r.url)} ${ton} title="${esc(r.nom)}" aria-label="${esc(r.nom)}${dedans ? '' : ' (nouvel onglet)'}">${dessin}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
+  }).join('');
+  const fermer = () => { dock.classList.remove('ouvert'); bouton.setAttribute('aria-expanded', 'false'); };
+  bouton.addEventListener('click', () => { const v = !dock.classList.contains('ouvert'); dock.classList.toggle('ouvert', v); bouton.setAttribute('aria-expanded', String(v)); });
+  document.addEventListener('click', e => { if (!dock.contains(e.target)) fermer(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('ouvert')) { fermer(); bouton.focus(); } });
+  liste.addEventListener('click', e => {
+    const a = e.target.closest('.dock__lien'); if (!a) return;
+    fermer();
+    if (a.dataset.seq === undefined) return;
+    e.preventDefault();   // une séquence : on déplie sa page, puis on y va
+    const i = +a.dataset.seq, titre = document.getElementById('pj-' + i), page = titre && titre.closest('.page'); if (!page) return;
+    poserPli('pc-' + i, true, false);
+    page.scrollIntoView({ behavior: REDUIT ? 'auto' : 'smooth', block: 'start' });
+    $('.pli', titre).focus({ preventScroll: true });
+  });
+  // le raccourci de la séquence que l'on est en train de lire s'allume
+  if ('IntersectionObserver' in window) {
+    const vues = new Set(), marquer = () => $$('.dock__lien[data-seq]', liste).forEach(a => a.setAttribute('aria-current', String(vues.has(+a.dataset.seq))));
+    const obs = new IntersectionObserver(es => { es.forEach(x => { const i = +x.target.dataset.rang; if (x.isIntersecting) vues.add(i); else vues.delete(i); }); marquer(); }, { rootMargin: '-45% 0px -50% 0px' });
+    $$('#projets-liste .page').forEach((p, i) => { p.dataset.rang = i; obs.observe(p); });
+  }
+}
+
+/* =====================================================================
    11. BOUCLE D'ANIMATION ET DÉMARRAGE
    ===================================================================== */
 construirePage();
 initPlis();
 initNiveaux();
+initRaccourcis();
 ecrire();
 preparerCitation();
 const CROQUIS = initCroquis(), TRACE = initTrace(), APERCU = initApercu();
