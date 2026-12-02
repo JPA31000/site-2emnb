@@ -492,7 +492,7 @@ dialog.dlg-accueil .note-dlg{text-align:center}
   <div id="attente-voile"></div>
   <div id="attente-bas">
     <p id="attente-titre">Atelier Maquette Numérique</p>
-    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 9.98</span></p>
+    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 9.99</span></p>
     <div id="attente-licence" role="note">
       <p class="al-titre">Licence Creative Commons <b>CC BY-NC-SA 4.0</b></p>
       <p class="al-texte">Libre pour enseigner et apprendre, à trois conditions : citer l’auteur · pas d’usage commercial · partager les adaptations dans les mêmes conditions.</p>
@@ -77908,13 +77908,14 @@ var DOE_VIDE = {
   caracteristiques:"", documents:"",
   datePose:"", dateReception:"", garantieAns:"",
   periodiciteMois:"", derniereVisite:"", operations:"", contactSav:"", observations:"",
-  photo:""
+  photo:"", lien:""
 };
 var DOE_CHAMPS = [
   {bloc:"Produit", champs:[
     ["designation", "Désignation commerciale", "texte"], ["fabricant", "Fabricant / marque", "texte"],
     ["reference", "Référence", "texte"], ["serie", "N° de série ou de lot", "texte"],
     ["fournisseur", "Fournisseur", "texte"], ["poseur", "Entreprise de pose", "texte"],
+    ["lien", "Page du fabricant (lien https)", "texte"],
     ["caracteristiques", "Caractéristiques", "zone"]]},
   {bloc:"Pose et garanties", champs:[
     ["datePose", "Date de pose", "date"], ["dateReception", "Date de réception des travaux", "date"],
@@ -78282,6 +78283,8 @@ function doeDessinerFiche(c, V){
       var k = Math.min((colW - 24) / ph.naturalWidth, boxH / ph.naturalHeight);
       var pw = ph.naturalWidth * k, phh = ph.naturalHeight * k;
       c.drawImage(ph, xs[0] + 12 + (colW - 24 - pw)/2, yb + 12 + (boxH - phh)/2, pw, phh);
+    } else if(!f.photo && I.equip && typeof doePictoEquip === "function"){
+      doePictoEquip(c, xs[0] + 12, yb + 12, colW - 24, boxH, I.equip);
     } else {
       c.fillStyle = "#a79a82"; c.font = "italic 15px Georgia, serif"; c.textAlign = "center";
       c.fillText(f.photo ? "chargement de la photo…" : "photo du produit", xs[0] + colW/2, yb + 12 + boxH/2);
@@ -78291,6 +78294,7 @@ function doeDessinerFiche(c, V){
     [["Désignation", f.designation], ["Fabricant / marque", f.fabricant], ["Référence", f.reference],
      ["N° de série ou de lot", f.serie], ["Fournisseur", f.fournisseur], ["Entreprise de pose", f.poseur]]
       .forEach(function(r){ yy = doeLigneValeur(c, xs[0] + 14, yy, colW - 28, r[0], r[1]); });
+    if(f.lien && typeof doeLienFiche === "function") yy = doeLienFiche(c, xs[0] + 14, yy, colW - 28, y0 + hB - 12, f.lien);
     /* colonne 2 : pose, garanties, caractéristiques */
     yb = doeBloc(c, xs[1], y0, colW, hB, "Pose et garanties");
     yy = yb + 30;
@@ -78306,7 +78310,7 @@ function doeDessinerFiche(c, V){
     if(!K.legales.length){
       c.font = "italic 14px 'Segoe UI', system-ui, sans-serif"; c.fillStyle = "#8a8577";
       c.fillText(K.regime.liste.length ? "date de réception ou de pose à renseigner"
-                                       : "aucune garantie ne s’attache à un espace", xs[1] + 14, yy);
+                                       : (K.regime.vide || "aucune garantie ne s’attache à un espace"), xs[1] + 14, yy);
       yy += 30;
     }
     K.legales.forEach(function(l){
@@ -78401,6 +78405,7 @@ function doeRemplir(d){
   } else if(_doe.mode === "consulter"){
     d.innerHTML = tete +
       '<canvas id="doe-apercu" width="' + DOE_W + '" height="' + DOE_H + '" class="doe-apercu"></canvas>' +
+      (typeof doeLienHTML === "function" ? doeLienHTML(_doe.fiche) : "") +
       '<div class="doe-outils">' +
         '<button type="button" class="btn-plein" data-doe="modifier">Renseigner / modifier</button>' +
         '<button type="button" class="btn-plein" data-doe="esquisse" title="Poser la fiche, à sa taille A4, sur une feuille d’esquisse pour la compléter avec les outils de dessin">Envoyer vers une feuille d’esquisse</button>' +
@@ -78765,17 +78770,17 @@ function doeExporterRegistre(L){
   var sep = ";", l = [];
   l.push(["Niveau", "Élément", "Repère", "Description", "Désignation", "Fabricant", "Référence", "N° de série",
           "Entreprise de pose", "Date de pose", "Réception", "Fin garantie fabricant", "Périodicité (mois)",
-          "Dernière visite", "Prochaine visite", "État visite", "Contact SAV"].join(sep));
+          "Dernière visite", "Prochaine visite", "État visite", "Contact SAV", "Page du fabricant"].join(sep));
   var q = function(v){ var s = String(v == null ? "" : v).replace(/[\r\n]+/g, " "); return /[;"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   L.forEach(function(r){
     if(r.protege){
-      l.push([r.I.niveau, r.I.famille, r.I.repere, r.I.desc, "fiche protégée", "", "", "", "", "", "", "", "", "", "", "", ""].map(q).join(sep));
+      l.push([r.I.niveau, r.I.famille, r.I.repere, r.I.desc, "fiche protégée", "", "", "", "", "", "", "", "", "", "", "", "", ""].map(q).join(sep));
       return;
     }
     var f = r.fiche, K = r.K;
     l.push([r.I.niveau, r.I.famille, r.I.repere, r.I.desc, f.designation, f.fabricant, f.reference, f.serie, f.poseur,
             doeFr(K.pose), doeFr(doeDate(f.dateReception)), doeFr(K.garFab), f.periodiciteMois,
-            doeFr(doeDate(f.derniereVisite)), doeFr(K.prochaine), K.visite.txt, f.contactSav].map(q).join(sep));
+            doeFr(doeDate(f.derniereVisite)), doeFr(K.prochaine), K.visite.txt, f.contactSav, f.lien].map(q).join(sep));
   });
   var blob = new Blob(["\uFEFF" + l.join("\r\n")], {type:"text/csv;charset=utf-8"});
   var a = document.createElement("a");
@@ -130866,6 +130871,1273 @@ if(typeof AUTOTESTS !== "undefined"){
     }});
 }
 /* ===== MODULE 131 : FIN ===== */
+
+/* =====================================================================
+   MODULE 132 (v9.99) — LES FICHES DOE / BIM GEM DES ÉQUIPEMENTS
+   DE CAPTEUR | RÉEL
+
+   Demande de JP, le 2 décembre : « pour le DOE BIM GEM, inventer (selon les
+   équipements trouvés sur internet) des données permettant de compléter des
+   fiches DOE BIM GEM, en suivant les données du module Capteur | Réel. »
+
+   Le panneau de l'enseignant (module 129) règle les équipements du bâtiment
+   RÉEL : fenêtres, isolation, ventilation, générateur de chauffage,
+   thermostat, eau chaude, solaire, éolienne, compteurs. Ce module en tire,
+   d'un clic, une FICHE PRODUIT par équipement — celle du module 61 (DOE /
+   BIM GEM), la même qui s'ouvre au clic droit d'un mur :
+     · le produit est un vrai produit du commerce, relevé sur le site de son
+       fabricant (Thermor, Saunier Duval, Zehnder, Legrand, S&P, Braun…) ;
+     · la puissance, le nombre, la surface sont DIMENSIONNÉS sur le bâtiment
+       ouvert : les besoins de chaleur, les occupants, les baies du projet ;
+     · le numéro de série, les dates, les entreprises et les téléphones sont
+       INVENTÉS (téléphones dans la plage réservée à la fiction) et la fiche
+       le dit ;
+     · les dates varient d'un équipement à l'autre, à dessein : une garantie
+       échue, une visite en retard — de quoi lire un registre qui vit.
+
+   132.1  les équipements qui portent une fiche, le contexte du bâtiment
+   132.2  le catalogue : un produit par choix de Capteur | Réel
+   132.3  la fiche : dates, séries, entreprises
+   132.4  la fiche dans le module 61 : registre, arbre, A4, lien, pictogrammes
+   132.5  la fenêtre de génération, le panneau de Capteur | Réel
+   132.6  essais
+
+   Les fiches sont rangées dans le projet (S.doeEquip), pas dans les
+   équipements : changer un équipement ne réécrit jamais une fiche que
+   quelqu'un a complétée ou protégée.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   132.1 · LES ÉQUIPEMENTS QUI PORTENT UNE FICHE
+   Un repère par équipement, stable d'un projet à l'autre : E1 les fenêtres,
+   E4 le générateur de chauffage… Un projet n'a que les fiches des
+   équipements que l'enseignant a posés.
+   --------------------------------------------------------------------- */
+var T132_CODES = [
+  ["fen",     1,  "Fenêtres",                              "Enveloppe"],
+  ["iso",     2,  "Isolation des murs",                    "Enveloppe"],
+  ["vmc",     3,  "Ventilation",                           "Air"],
+  ["chauf",   4,  "Générateur de chauffage",               "Chauffage"],
+  ["thermo",  5,  "Thermostat d’ambiance",                 "Chauffage"],
+  ["ecs",     6,  "Production d’eau chaude",               "Eau chaude"],
+  ["pv",      7,  "Panneaux solaires photovoltaïques",     "Production"],
+  ["eol",     8,  "Éolienne",                              "Production"],
+  ["cptelec", 9,  "Compteur d’électricité",                "Compteurs"],
+  ["cpteau",  10, "Compteur d’eau",                        "Compteurs"],
+  ["cptgaz",  11, "Compteur de gaz",                       "Compteurs"],
+  ["cptprod", 12, "Compteur de production",                "Compteurs"]
+];
+function t132Cat(code){
+  for(var i = 0; i < T132_CODES.length; i++)
+    if(T132_CODES[i][0] === code) return {code:code, rang:T132_CODES[i][1], nom:T132_CODES[i][2], groupe:T132_CODES[i][3]};
+  return {code:code, rang:0, nom:String(code), groupe:""};
+}
+/* l'âge de l'installation : « automatique » varie d'un équipement à l'autre ; les autres fixent la réception des travaux */
+var T132_AGES = {neuve:6, deux:28, cinq:64, douze:142};
+var T132_AGES_LIBELLES = [["auto", "Variable selon l’équipement (conseillé)"], ["neuve", "Neuve : travaux reçus il y a 6 mois"],
+  ["deux", "2 ans : parfait achèvement échu"], ["cinq", "5 ans : bon fonctionnement échu"], ["douze", "12 ans : toutes les garanties légales échues"]];
+var T132_EXEMPLE = "Exemple : produit réel, n° de série, dates, entreprises et téléphones fictifs.";
+
+/* libellé du choix de Capteur | Réel : jamais le produit (une fiche protégée ne doit pas le trahir) */
+function t132Libelle(code, opt){
+  var cherche = function(liste){ for(var i = 0; i < liste.length; i++) if(liste[i][0] === opt) return liste[i][1]; return String(opt); };
+  if(code === "fen") return cherche(T129_FEN);
+  if(code === "iso") return cherche(T129_ISO);
+  if(code === "vmc") return cherche(T129_VMC);
+  if(code === "chauf") return cherche(T129_CHAUF);
+  if(code === "ecs") return cherche(T129_ECS);
+  if(code === "pv") return String(opt).replace(".", ",") + " kWc";
+  if(code === "eol") return String(opt).replace(".", ",") + " kW";
+  if(code === "thermo") return "Thermostat d’ambiance";
+  return t132Cat(code).nom;
+}
+
+/* ---------------------------------------------------------------------
+   132.1b · LE BÂTIMENT : CE QUI SERT À DIMENSIONNER
+   Tout vient de la simulation de Capteur | Réel (t131Donnees) : besoin de
+   chaleur du bâtiment, occupants, énergies de l'année — et des baies de la
+   maquette. Le produit choisi est celui qui convient à CE bâtiment.
+   --------------------------------------------------------------------- */
+function t132Fenetres(){
+  var n = 0, surf = 0, mats = {};
+  (S.niveaux || []).forEach(function(nv){
+    (nv.murs || []).forEach(function(m){
+      (m.ouvertures || []).forEach(function(o){
+        if(!o || o.type !== "fenetre") return;
+        n++; surf += (+o.l || 0) * (+o.h || 0);
+        var k = o.mat || "PVC"; mats[k] = (mats[k] || 0) + 1;
+      });
+    });
+  });
+  var dom = "PVC", mx = 0;
+  Object.keys(mats).forEach(function(k){ if(mats[k] > mx){ mx = mats[k]; dom = k; } });
+  var liste = Object.keys(mats).map(function(k){ return k.toLowerCase() + " (" + mats[k] + ")"; }).join(", ");
+  return {n:n, surf:surf, mats:mats, matDom:dom,
+    resume: n ? n + " fenêtre" + (n > 1 ? "s" : "") + " · " + t131Nb(surf, 1) + " m² de baies" : "Nombre de fenêtres à relever sur place",
+    menuiseries: n ? "Menuiseries : " + liste : "Menuiseries à relever sur place"};
+}
+function t132Contexte(){
+  var d = null;
+  try { d = t131Donnees(); } catch(_e){ d = null; }
+  if(!d) return null;
+  var Q = t129Lire(), c = d.c, E = d.E, F = t132Fenetres();
+  var coef = (E.reglages && E.reglages.surpuissance) || 1.3, pDim = c.pDimensionnement / 1000;
+  return {d:d, Q:Q, c:c, b:d.bilan || null, shab:d.shab, vol:d.vol, dp:c.dp, nOcc:d.nOcc, pDim:pDim, coef:coef, pGen:pDim * coef,
+          consigne:(d.reg && d.reg.consigne) || c.tint || 19, fen:F, eau:d.eau, chaleur:d.chaleur};
+}
+/* ce que chaque choix de Capteur | Réel appelle comme fiche : { opt } ou { motif } */
+function t132Applicabilite(C){
+  var Q = C.Q, A = {};
+  A.fen = Q.fen !== "maquette" ? {opt:Q.fen} : {motif:"réglées « selon la maquette » : rien de plus que le projet"};
+  A.iso = Q.iso === "maquette" ? {motif:"réglée « selon la maquette » : rien de plus que le projet"}
+        : Q.iso === "aucune" ? {motif:"aucune isolation posée : pas de produit à décrire"} : {opt:Q.iso};
+  A.vmc = Q.vmc === "maquette" ? {motif:"réglée « selon la maquette » : rien de plus que le projet"}
+        : Q.vmc === "naturelle" ? {motif:"ventilation naturelle par grilles : pas d’appareil"} : {opt:Q.vmc};
+  A.chauf = Q.chauf === "non" ? {motif:"non précisé dans Capteur | Réel"} : {opt:Q.chauf};
+  A.thermo = Q.chauf === "non" ? {motif:"pas de chauffage précisé"} : !Q.thermo ? {motif:"pas de thermostat d’ambiance"} : {opt:"std"};
+  A.ecs = Q.ecs === "non" ? {motif:"non précisée dans Capteur | Réel"}
+        : (Q.ecs === "gaz" && Q.chauf === "gaz") ? {motif:"assurée par la chaudière gaz : voir la fiche E4"} : {opt:Q.ecs};
+  A.pv = Q.pv > 0 ? {opt:String(Q.pv)} : {motif:"aucun panneau solaire"};
+  A.eol = Q.eol > 0 ? {opt:String(Q.eol)} : {motif:"pas d’éolienne"};
+  A.cptelec = {opt:"linky"};
+  A.cpteau = {opt:"std"};
+  A.cptgaz = (Q.chauf === "gaz" || Q.ecs === "gaz" || Q.gaz > 0) ? {opt:"gazpar"} : {motif:"le bâtiment n’utilise pas de gaz"};
+  A.cptprod = (Q.pv > 0 || Q.eol > 0) ? {opt:"prod"} : {motif:"aucune production à compter"};
+  return A;
+}
+
+/* ---------------------------------------------------------------------
+   132.1c · LES FICHES RANGÉES DANS LE PROJET
+   S.doeEquip = [{id:"eq-chauf", code, opt, ifc, regime, desc, doe}] : le
+   même `doe` que les ouvrages (clair, ou chiffré par mot de passe).
+   --------------------------------------------------------------------- */
+function t132Liste(creer){
+  if(!Array.isArray(S.doeEquip)){ if(!creer) return []; S.doeEquip = []; }
+  return S.doeEquip;
+}
+function t132Enreg(code){
+  var L = t132Liste(false);
+  for(var i = 0; i < L.length; i++) if(L[i] && L[i].code === code) return L[i];
+  return null;
+}
+function t132Entrees(){
+  var L = [];
+  if(t132Enquete()) return L;              // en mode enquête, les fiches trahiraient le bâtiment à trouver : elles n'existent pas pour l'élève
+  t132Liste(false).forEach(function(r){
+    if(!r || !r.id || !r.doe) return;
+    L.push({kind:"equip", obj:r, niv:null, sel:{equipId:r.id}, rang:t132Cat(r.code).rang});
+  });
+  return L;
+}
+/* la fiche entre dans le registre, l'arbre, l'échéancier : elle s'ajoute aux objets de la bibliothèque */
+var _doeEntreesBiblioAvant132 = doeEntreesBiblio;
+doeEntreesBiblio = function(){
+  return _doeEntreesBiblioAvant132.apply(this, arguments).concat(t132Entrees());
+};
+function t132Identite(e){
+  var r = e.obj, K = t132Cat(r.code);
+  return {famille:K.nom, ifc:r.ifc || "IfcBuildingElementProxy", repere:"E" + K.rang, niveau:"Bâtiment",
+          desc:r.desc || K.nom, equip:{code:r.code, opt:r.opt}};
+}
+var _doeIdentiteAvant132 = doeIdentite;
+doeIdentite = function(e){
+  if(e && e.kind === "equip") return t132Identite(e);
+  return _doeIdentiteAvant132.apply(this, arguments);
+};
+/* un compteur du distributeur n'a ni garantie de construction ni décennale : un régime de plus */
+DOE_REGIMES.reseau = {titre:"Propriété et garanties", depuis:"pose",
+  loi:"Compteur du gestionnaire de réseau : propriété du distributeur",
+  vide:"compteur du distributeur, hors garanties du bâtiment", liste:[]};
+var _doeRegimeAvant132 = doeRegime;
+doeRegime = function(e){
+  if(e && e.kind === "equip") return (e.obj && DOE_REGIMES[e.obj.regime]) ? e.obj.regime : "equipement";
+  return _doeRegimeAvant132.apply(this, arguments);
+};
+
+/* ---------------------------------------------------------------------
+   132.2 · LE CATALOGUE : UN PRODUIT PAR CHOIX DE CAPTEUR | RÉEL
+   Chaque entrée reçoit le contexte du bâtiment (t132Contexte) et rend le
+   gabarit d'une fiche :
+     des, fab, ref        le produit (vrai produit du commerce)
+     four, poseur         à défaut : une entreprise inventée (poseCat, fourCat)
+     sn                   « an6 », « hex », « lot », « prm », « aucun »
+     ga, per              garantie du fabricant (ans), visite tous les (mois)
+     age                  réception des travaux : entre n et m mois avant aujourd'hui
+     ifc, regime          classe IFC, régime de garanties légales (module 61)
+     lien                 page ou fiche du fabricant, vérifiée à la rédaction
+     car, ops, docs, obs  textes (une ligne par élément, ≤ 52 signes)
+     sav                  contact (sinon : l'entreprise de pose et un n° fictif)
+   Les valeurs de la fiche du fabricant sont reprises telles quelles ; les
+   valeurs de la SIMULATION sont dites « (simulation) » : l'écart entre les
+   deux est la leçon du jumeau.
+   --------------------------------------------------------------------- */
+var T132_CAT = {fen:{}, iso:{}, vmc:{}, chauf:{}, thermo:{}, ecs:{}, pv:{}, eol:{}, cptelec:{}, cpteau:{}, cptgaz:{}, cptprod:{}};
+function t132Mat(C, V){ return V.u[C.fen.matDom] || V.u.PVC; }
+
+/* ---- E1 · fenêtres ---- */
+T132_CAT.fen.simple = function(C){
+  var u = T129_SIMPLE.u[C.fen.matDom] || T129_SIMPLE.u.PVC;
+  return {des:"Fenêtres à simple vitrage 4 mm", fab:"Menuiseries d’origine (époque)", ref:"Hors catalogue, relevé sur place",
+    four:"Non documenté", poseur:"Non documenté", sn:"aucun", ga:"", per:12, ifc:"IfcWindow", regime:"ouvrage", age:[300, 420], lien:"", sav:"Aucun mainteneur identifié",
+    car:[C.fen.resume, C.fen.menuiseries, "Vitrage : simple, 4 mm, mastic d’origine",
+         "Uw ≈ " + t131Nb(u, 1) + " W/m²·K (" + C.fen.matDom + ") : simulation",
+         "Facteur solaire g = " + t131Nb(JN_FACTEUR_SOLAIRE[3], 2) + " (simulation)",
+         "Étanchéité à l’air médiocre : courants d’air", "Remplacement à étudier : déperditions des baies"],
+    ops:["Contrôle visuel des mastics et des joints", "Graissage des paumelles et des fermetures", "Réglage des ouvrants qui frottent", "Remplacement des vitrages fêlés"],
+    docs:["Aucune notice ni carnet de garantie retrouvés", "Relevé des menuiseries : plan de la maquette"],
+    obs:["Ancienne installation, sans dossier d’origine.", "Fiche d’état des lieux, établie pour le DOE."]};
+};
+T132_CAT.fen.double = function(C){
+  return {des:"Fenêtres PVC, double vitrage 4/16/4 air", fab:"Menuiserie PVC (gamme courante)", ref:"Double vitrage 4/16/4, Ug ≈ 2,7",
+    poseCat:"menuiserie", sn:"an6", ga:10, per:12, ifc:"IfcWindow", regime:"ouvrage", age:[84, 200], lien:"",
+    car:[C.fen.resume, C.fen.menuiseries, "Vitrage : double 4/16/4, lame d’air de 16 mm",
+         "Uw = " + t131Nb(t132Mat(C, VITRAGES[0]), 1) + " W/m²·K (" + C.fen.matDom + ") : simulation",
+         "Ug ≈ 2,7 W/m²·K : verre sans traitement", "Facteur solaire g = " + t131Nb(JN_FACTEUR_SOLAIRE[0], 2) + " (simulation)",
+         "Joints d’étanchéité périphériques", "Entrées d’air en menuiserie selon la ventilation"],
+    ops:["Contrôle des joints et des drainages", "Nettoyage des rails et des évacuations d’eau", "Graissage des paumelles et fermetures", "Réglage des ouvrants", "Remplacement des joints après 15 ans"],
+    docs:["Marquage CE, NF EN 14351-1", "Carnet de garantie du menuisier", "PV de réception des menuiseries"],
+    obs:["Joints à remplacer vers 15 ans."]};
+};
+T132_CAT.fen.fe = function(C){
+  return {des:"Fenêtres PVC T70 Ligne PREMIUM", fab:"Ecotherme (profilés TRYBA)", ref:"T70 PREMIUM · DTA 6/13-2135_V1",
+    poseCat:"menuiserie", sn:"an6", ga:10, per:12, ifc:"IfcWindow", regime:"ouvrage", age:[30, 90],
+    lien:"https://www.ecotherme.fr/wp-content/uploads/2020/11/Fenetre-PVC-T70.pdf",
+    car:[C.fen.resume, C.fen.menuiseries, "Ouvrant 78 mm à 6 chambres, dormant 70 mm à 5",
+         "Double vitrage Isol’3 4-16G-6, Ug 1,1, argon", "Intercalaire inox noir à rupture thermique",
+         "Uw = 1,3 W/m²·K · Sw = 0,41 · Rw = 37 dB", "Classement AEV : A*4 E*9A V*A3",
+         "Armatures acier multiplis, gâches de sécurité", "Facteur solaire g = " + t131Nb(JN_FACTEUR_SOLAIRE[1], 2) + " (simulation)",
+         "NF EN 14351-1 · Avis Technique 6/13-2135"],
+    ops:["Contrôle des joints et des drainages", "Nettoyage des rails et des évacuations d’eau", "Graissage des paumelles et fermetures", "Réglage des ouvrants et des gâches", "Vérification de l’oscillo-battant"],
+    docs:["Fiche info produit T70 (lien ci-dessous)", "Marquage CE, NF EN 14351-1", "Avis Technique 6/13-2135", "Carnet de garantie TRYBA", "PV de réception des menuiseries"],
+    obs:["Uw de la fiche (1,3) = Uw de la simulation (PVC)."]};
+};
+T132_CAT.fen.triple = function(C){
+  return {des:"Fenêtres PVC, triple vitrage 4/12/4/12/4", fab:"Menuiserie PVC (haute performance)", ref:"Triple vitrage argon, Ug ≈ 0,6",
+    poseCat:"menuiserie", sn:"an6", ga:10, per:12, ifc:"IfcWindow", regime:"ouvrage", age:[14, 60], lien:"",
+    car:[C.fen.resume, C.fen.menuiseries, "Vitrage : triple, deux lames d’argon de 12 mm",
+         "Uw = " + t131Nb(t132Mat(C, VITRAGES[2]), 1) + " W/m²·K (" + C.fen.matDom + ") : simulation",
+         "Ug ≈ 0,6 W/m²·K", "Facteur solaire g = " + t131Nb(JN_FACTEUR_SOLAIRE[2], 2) + " (simulation)",
+         "Intercalaire isolant à bords chauds", "Quincaillerie renforcée : vitrage lourd"],
+    ops:["Contrôle des joints et des drainages", "Nettoyage des rails et des évacuations d’eau", "Graissage de la quincaillerie renforcée", "Réglage des ouvrants (vitrage lourd)"],
+    docs:["Marquage CE, NF EN 14351-1", "Carnet de garantie du menuisier", "PV de réception des menuiseries"],
+    obs:["Vitrage lourd : vérifier l’affaissement des ouvrants."]};
+};
+
+/* ---- E2 · isolation des murs ---- */
+T132_CAT.iso.iti = function(C){
+  var P = T129_ISO_PARAM.iti;
+  return {des:"Doublage isolant intérieur, laine minérale 100 mm", fab:"ISOVER (laine de verre GR 32)", ref:"GR 32 · 100 mm · λ 0,032",
+    poseCat:"isolation", sn:"lot", ga:10, per:60, ifc:"IfcCovering", regime:"ouvrage", age:[36, 110], lien:"",
+    car:["Murs de façade : tout le pourtour du bâtiment", "Laine de verre 100 mm, R ≈ 3,1 m²·K/W", "Ossature métallique et plaque de plâtre BA13",
+         "Pare-vapeur côté chaud, joints rubanés", "U de paroi retenu : " + t131Nb(P.u, 2) + " W/m²·K (simulation)",
+         "Pont thermique de plancher : ψ = " + t131Nb(P.psi, 2) + " W/m·K", "Isolation par l’intérieur : l’inertie de l’ambiance baisse"],
+    ops:["Contrôle visuel des fissures du doublage", "Recherche de traces d’humidité", "Reprise des joints de plaque", "Aucun entretien courant"],
+    docs:["Certificat ACERMI de l’isolant", "Déclaration des performances (DoP)", "PV de réception du doublage"],
+    obs:["Isolant sous plaque : invisible sans sondage."]};
+};
+T132_CAT.iso.ite = function(C){
+  var P = T129_ISO_PARAM.ite;
+  return {des:"Isolation par l’extérieur sous enduit, polystyrène 140 mm", fab:"Sto (StoTherm Classic)", ref:"StoTherm Classic · PSE 140 mm",
+    poseCat:"isolation", sn:"lot", ga:10, per:60, ifc:"IfcCovering", regime:"ouvrage", age:[30, 100], lien:"",
+    car:["Murs de façade : tout le pourtour du bâtiment", "Polystyrène expansé 140 mm, R ≈ 3,7 m²·K/W", "Collé et chevillé sur la maçonnerie",
+         "Armature et enduit de finition", "U de paroi retenu : " + t131Nb(P.u, 2) + " W/m²·K (simulation)",
+         "Ponts thermiques réduits : ψ = " + t131Nb(P.psi, 2) + " W/m·K", "La masse de la maçonnerie reste du côté chaud"],
+    ops:["Contrôle visuel de l’enduit (fissures, cloques)", "Nettoyage des salissures et des mousses", "Contrôle des appuis, rives et points singuliers", "Reprise des fissures de l’enduit"],
+    docs:["Avis Technique du système d’ITE", "Certificat ACERMI du polystyrène", "Déclaration des performances (DoP)", "PV de réception de l’enduit"],
+    obs:["Façade à surveiller après chaque hiver rigoureux."]};
+};
+T132_CAT.iso.passif = function(C){
+  var P = T129_ISO_PARAM.passif;
+  return {des:"Isolation par l’extérieur renforcée, polystyrène 240 mm", fab:"Sto (StoTherm Classic)", ref:"StoTherm Classic · PSE 240 mm",
+    poseCat:"isolation", sn:"lot", ga:10, per:60, ifc:"IfcCovering", regime:"ouvrage", age:[14, 60], lien:"",
+    car:["Murs de façade : tout le pourtour du bâtiment", "Polystyrène expansé 240 mm, R ≈ 6,3 m²·K/W", "Collé et chevillé sur la maçonnerie",
+         "Rives et appuis traités sans pont thermique", "U de paroi retenu : " + t131Nb(P.u, 2) + " W/m²·K (simulation)",
+         "Ponts thermiques : ψ = " + t131Nb(P.psi, 2) + " W/m·K", "Niveau passif : étanchéité à l’air à mesurer (test)"],
+    ops:["Contrôle visuel de l’enduit (fissures, cloques)", "Nettoyage des salissures et des mousses", "Contrôle des appuis, rives et points singuliers", "Test d’étanchéité à l’air tous les 5 ans"],
+    docs:["Avis Technique du système d’ITE", "Certificat ACERMI du polystyrène", "PV du test d’étanchéité à l’air", "PV de réception de l’enduit"],
+    obs:["Bâtiment à très faible besoin de chaleur."]};
+};
+
+/* ---- E3 · ventilation ---- */
+T132_CAT.vmc.simple = function(C){
+  return {des:"VMC simple flux autoréglable", fab:"Aldes", ref:"EasyHOME Auto · caisson 2 vitesses",
+    poseCat:"ventilation", sn:"hex", ga:2, per:12, ifc:"IfcFan", regime:"equipement", age:[14, 60], lien:"",
+    car:["Caisson d’extraction à deux vitesses", "Bouches d’extraction : cuisine, salle de bains, WC", "Entrées d’air autoréglables en menuiserie",
+         "Débits selon l’arrêté du 24 mars 1982", "Renouvellement retenu : " + t131Nb(VENTILATIONS[1].n, 2) + " vol/h (simulation)",
+         "Aucune récupération de chaleur sur l’air extrait"],
+    ops:["Nettoyer les bouches d’extraction", "Contrôler la propreté des entrées d’air", "Dépoussiérer le caisson et les conduits accessibles", "Mesurer les débits aux bouches", "Remplacer le caisson vers 15 ans"],
+    docs:["Notice d’installation et de maintenance", "PV de mesure des débits à la réception", "Attestation de pose"],
+    obs:["Bouches encrassées = débit perdu : nettoyer chaque année."]};
+};
+T132_CAT.vmc.hygro = function(C){
+  return {des:"VMC simple flux hygroréglable, moteur EC", fab:"Soler & Palau (S&P)", ref:"OCTEO HYGRO ECOWATT 2+ · caisson HB",
+    poseCat:"ventilation", sn:"hex", ga:2, per:12, ifc:"IfcFan", regime:"equipement", age:[14, 60],
+    lien:"https://statics.solerpalau.com/media/import/documentation/OCTEO-HYGRO-SERIE-FICHE-TECHNIQUE.pdf",
+    car:["Caisson simple flux hygroréglable, moteur EC", "Débit caractéristique maximal : 337 m³/h (selon AT)", "Hygro B : entrées d’air et bouches hygroréglables",
+         "Le débit suit l’humidité des pièces", "Renouvellement retenu : " + t131Nb(VENTILATIONS[2].n, 2) + " vol/h (simulation)",
+         "Aucune récupération de chaleur sur l’air extrait"],
+    ops:["Nettoyer les bouches hygroréglables", "Contrôler les entrées d’air hygroréglables", "Dépoussiérer le caisson et les conduits accessibles", "Mesurer les débits aux bouches", "Lire les alarmes et la consommation du moteur"],
+    docs:["Fiche technique OCTEO HYGRO (lien)", "Avis Technique du système hygroréglable", "PV de mesure des débits à la réception", "Notice d’installation et de maintenance"],
+    obs:["Bouches hygroréglables : ne pas les repeindre."]};
+};
+T132_CAT.vmc.double = function(C){
+  return {des:"VMC double flux à échangeur", fab:"Zehnder", ref:"ComfoAir Q350",
+    poseCat:"ventilation", sn:"hex", ga:5, per:6, ifc:"IfcAirToAirHeatRecovery", regime:"equipement", age:[10, 50], lien:"",
+    car:["Débit de 150 à 350 m³/h", "Puissance absorbée de 19 à 138 W", "Échangeur à contre-courant, rendement certifié ≈ 90 %",
+         "Rendement en service retenu : 70 % (simulation)", "Renouvellement retenu : " + t131Nb(VENTILATIONS[3].n, 2) + " vol/h (simulation)",
+         "Dérivation automatique d’été (bypass)", "Filtres en extraction et en air neuf"],
+    ops:["Changer les filtres tous les 6 mois", "Nettoyer les bouches de soufflage et d’extraction", "Contrôler l’échangeur et l’évacuation des condensats", "Équilibrer les débits tous les 3 ans", "Nettoyer les conduits tous les 5 ans"],
+    docs:["Notice d’installation et de réglage", "PV d’équilibrage des débits", "Carnet de maintenance : filtres", "Attestation de pose"],
+    obs:["Filtres encrassés : le rendement et le confort chutent."]};
+};
+
+/* ---- E4 · générateur de chauffage (dimensionné sur le besoin du bâtiment) ---- */
+T132_CAT.chauf.joule = function(C){
+  var n = Math.max(1, Math.ceil(C.pGen * 1000 / 1500)), tot = n * 1.5;
+  return {des:"Convecteurs EVIDENCE 2 : " + n + " × 1 500 W", fab:"Thermor", ref:"EVIDENCE 2 blanc 1500 W · réf. 411483",
+    poseCat:"electricite", sn:"an6", ga:2, per:12, ifc:"IfcSpaceHeater", regime:"equipement", age:[20, 50],
+    lien:"https://www.thermor.fr/produits/radiateur-electrique/convecteur/evidence-2/411483",
+    car:[n + " convecteurs de 1 500 W, répartis dans les pièces", "Puissance installée : " + t131Nb(tot, 1) + " kW",
+         "Générateur dimensionné (simulation) : " + t131Nb(C.pGen, 1) + " kW", "230 V monophasé, classe II, IP 24, NF électricité",
+         "Programmation et détection d’ouverture de fenêtre", "Dimensions 47 × 59 × 13 cm, 5 kg l’unité"],
+    ops:["Dépoussiérer grilles et échangeur chaque année", "Contrôler la fixation murale et les câbles", "Vérifier la programmation et l’affichage", "Essayer la détection d’ouverture de fenêtre"],
+    docs:["Notice d’utilisation et d’installation", "Déclaration de conformité (marquage CE)", "Attestation de pose", "Certificat de garantie de 2 ans"],
+    obs:["Chauffage électrique direct : pas d’entretien réglementaire."]};
+};
+T132_CAT.chauf.pac = function(C){
+  var tailles = [4, 6, 8, 11, 14, 16], kw = 16;
+  for(var i = 0; i < tailles.length; i++) if(tailles[i] >= C.pDim){ kw = tailles[i]; break; }
+  return {des:"Pompe à chaleur air/eau " + kw + " kW, R-32", fab:"Daikin", ref:"Altherma 3 R · " + kw + " kW",
+    poseCat:"chauffage", sn:"hex", ga:3, per:12, ifc:"IfcUnitaryEquipment", regime:"equipement", age:[14, 40], lien:"",
+    car:["Puissance de chauffage retenue : " + kw + " kW", "Besoin du bâtiment (simulation) : " + t131Nb(C.pDim, 1) + " kW",
+         "COP de la simulation : 1,7 à 5 selon l’air extérieur", "Fluide frigorigène R-32 : groupe extérieur et module intérieur",
+         "Émetteurs basse température, appoint électrique", "Régulation : loi d’eau et thermostat d’ambiance"],
+    ops:["Contrôle d’étanchéité du circuit frigorifique", "Nettoyage de l’évaporateur et des filtres", "Contrôle de la pression et du vase d’expansion", "Réglage de la loi d’eau et des consignes", "Relevé des paramètres et du COP"],
+    docs:["Attestation de capacité du frigoriste", "Fiche d’intervention (fluide frigorigène)", "Notice d’installation et de mise en service", "PV de mise en service", "Certificat de garantie"],
+    obs:["Groupe extérieur : dégager les grilles du feuillage."]};
+};
+T132_CAT.chauf.gaz = function(C){
+  var f30 = C.pGen > 24.2;
+  return {des:"Chaudière gaz à condensation, microaccumulée", fab:"Saunier Duval", ref:f30 ? "ThemaFast Condens F 30" : "ThemaFast Condens F 25",
+    poseCat:"chauffage", sn:"hex", ga:2, per:12, ifc:"IfcBoiler", regime:"equipement", age:[14, 40],
+    lien:"https://www.saunierduval.fr/particulier/nos-produits/themafast-condens-31490.html",
+    car:["Puissance utile : " + (f30 ? "environ 30 kW" : "24,2 kW"), "Générateur dimensionné (simulation) : " + t131Nb(C.pGen, 1) + " kW",
+         "Efficacité saisonnière ηs ≈ 94 %, classe A", "Eau chaude instantanée, microaccumulée",
+         "Rendement retenu par la simulation : 0,87 (PCS)", "Ventouse (type C), évacuation des condensats", "Régulation par thermostat d’ambiance"],
+    ops:["Entretien annuel obligatoire (décret 2009-649)", "Analyse de combustion et réglage du brûleur", "Contrôle de la ventouse et des fumées", "Nettoyage du corps de chauffe et du siphon", "Contrôle de la pression et du vase d’expansion", "Attestation d’entretien remise à l’occupant"],
+    docs:["Notice d’installation et d’utilisation", "Certificat de conformité de l’installation gaz", "Attestation d’entretien annuelle", "Carnet d’entretien de la chaudière", "Garantie du constructeur de 2 ans"],
+    obs:["Entretien annuel : à défaut, assurance et garantie en jeu."]};
+};
+T132_CAT.chauf.fioul = function(C){
+  var kw = Math.max(18, Math.ceil(C.pGen / 2) * 2);
+  return {des:"Chaudière fioul à condensation, au sol", fab:"Viessmann", ref:"Vitoladens 300-C",
+    poseCat:"chauffage", sn:"hex", ga:2, per:12, ifc:"IfcBoiler", regime:"equipement", age:[14, 40], lien:"",
+    car:["Puissance utile retenue : " + kw + " kW", "Générateur dimensionné (simulation) : " + t131Nb(C.pGen, 1) + " kW",
+         "Chaudière à condensation, brûleur bas NOx", "Cuve de 1 000 L, double paroi, jauge", "Conduit de fumées étanche (type C)",
+         "Régulation par sonde extérieure et thermostat"],
+    ops:["Entretien annuel obligatoire (décret 2009-649)", "Nettoyage du brûleur et du foyer", "Analyse de combustion et indice de noircissement", "Contrôle de la cuve, des flexibles et du filtre", "Ramonage du conduit de fumées", "Attestation d’entretien et certificat de ramonage"],
+    docs:["Notice de la chaudière et du brûleur", "Certificat de ramonage", "Attestation d’entretien annuelle", "Bon de livraison du fioul, contrat d’entretien"],
+    obs:["Cuve : contrôle visuel de l’étanchéité à chaque plein."]};
+};
+T132_CAT.chauf.bois = function(C){
+  var n = Math.max(1, Math.ceil(C.pGen / 8));
+  return {des:"Poêle à granulés PRIMO 8" + (n > 1 ? " : " + n + " appareils" : ""), fab:"RIKA (Ambiances & Flammes)", ref:"PRIMO 8 RIKA · sortie arrière",
+    poseCat:"chauffage", sn:"hex", ga:2, per:12, ifc:"IfcSpaceHeater", regime:"equipement", age:[14, 40], lien:"https://www.ambiances-flammes.fr/primo",
+    car:[n + " poêle" + (n > 1 ? "s" : "") + " de 8 kW", "Puissance nominale 8 kW, minimale 2,5 kW", "Rendement 91,4 % · ηs 81 % · classe A+",
+         "Trémie de 55 kg de granulés", "Dimensions 109,5 × 49,6 × 52 cm, 125 kg", "Générateur dimensionné (simulation) : " + t131Nb(C.pGen, 1) + " kW",
+         "Sortie de fumées à l’arrière"],
+    ops:["Vider et nettoyer le creuset chaque semaine", "Aspirer les cendres du foyer et du bac", "Ramoner le conduit deux fois par an", "Entretien annuel par un professionnel", "Contrôler les joints de porte et la vis sans fin"],
+    docs:["Notice d’utilisation et d’entretien", "Certificat de ramonage", "Attestation d’entretien annuelle", "Fiche produit PRIMO (lien ci-dessous)"],
+    obs:["Granulés : stock au sec, hors de la pièce chauffée."]};
+};
+T132_CAT.chauf.reseau = function(C){
+  var kw = Math.max(1, Math.ceil(C.pGen));
+  return {des:"Sous-station de réseau de chaleur", fab:"Danfoss (gamme Termix)", ref:"Termix · échangeur à plaques",
+    poseCat:"chauffage", sn:"hex", ga:2, per:12, ifc:"IfcHeatExchanger", regime:"equipement", age:[24, 90], lien:"",
+    car:["Puissance souscrite retenue : " + kw + " kW", "Générateur dimensionné (simulation) : " + t131Nb(C.pGen, 1) + " kW",
+         "Échangeur à plaques, primaire et secondaire", "Compteur d’énergie thermique en sous-station",
+         "Régulation selon la température extérieure", "Relève du compteur par l’exploitant du réseau"],
+    ops:["Contrôle de la régulation et des sondes", "Détartrage de l’échangeur selon l’eau", "Vérification des purgeurs et du vase", "Relevé du compteur de chaleur"],
+    docs:["Contrat de livraison de chaleur", "Schéma hydraulique de la sous-station", "Notice de la sous-station", "PV de mise en service"],
+    obs:["Le primaire reste la propriété de l’exploitant."]};
+};
+
+/* ---- E5 · thermostat d'ambiance ---- */
+T132_CAT.thermo.std = function(C){
+  return {des:"Thermostat d’ambiance Céliane", fab:"Legrand", ref:"0 674 10 · Céliane",
+    poseCat:"electricite", sn:"lot", ga:2, per:24, ifc:"IfcController", regime:"equipement", age:[14, 50],
+    lien:"https://www.legrand.fr/pro/catalogue/thermostat-dambiance-fil-pilote-celiane-230v-plage-de-reglage-de-10degc-a-30degc-8a-maximum",
+    car:["Plage de réglage : 10 à 30 °C, précision ± 0,5 °C", "Tension 230 V CA, 8 A maximum, contact à fermeture",
+         "Pose dans le séjour, à 1,50 m du sol, hors courant d’air", "Consigne retenue (simulation) : " + t131Nb(C.consigne, 1) + " °C",
+         "Référence retirée du catalogue du fabricant", "Remplacement indiqué : référence CM0252"],
+    ops:["Vérifier la consigne et le fonctionnement", "Contrôler l’absence de source de chaleur voisine", "Resserrer les bornes, hors tension", "Comparer avec un thermomètre de référence"],
+    docs:["Notice de pose et de réglage", "Schéma de câblage au tableau", "Fiche catalogue Legrand (lien ci-dessous)"],
+    obs:["Produit retiré du catalogue : prévoir son remplacement."]};
+};
+
+/* ---- E6 · production d'eau chaude ---- */
+T132_CAT.ecs.cumulus = function(C){
+  return {des:"Chauffe-eau électrique 200 L, heures creuses", fab:"Thermor", ref:"200 L · stéatite · vertical mural",
+    poseCat:"plomberie", sn:"an6", ga:5, per:12, ifc:"IfcTank", regime:"equipement", age:[16, 70], lien:"",
+    car:["Capacité 200 L, vertical mural", "Résistance stéatite, thermostat de sécurité", "Heures creuses : contacteur au tableau",
+         "Besoin retenu : 1,7 kWh par personne et par jour", "Occupants retenus (simulation) : " + C.nOcc,
+         "Rendement d’étude : 0,95, pertes du ballon", "Groupe de sécurité neuf sur l’eau froide"],
+    ops:["Manœuvrer le groupe de sécurité chaque mois", "Détartrer et contrôler l’anode tous les 2 à 3 ans", "Vérifier le contacteur d’heures creuses", "Contrôler le calorifuge et les flexibles"],
+    docs:["Notice d’installation et d’utilisation", "Attestation de pose", "Certificat de garantie (cuve 5 ans)"],
+    obs:["Groupe de sécurité : l’écoulement ne doit jamais être obturé."]};
+};
+T132_CAT.ecs.thermo = function(C){
+  return {des:"Chauffe-eau thermodynamique 200 L", fab:"Thermor", ref:"AÉROMAX 6 STABLE 200 L · réf. 286053",
+    poseCat:"plomberie", sn:"an6", ga:5, per:12, ifc:"IfcUnitaryEquipment", regime:"equipement", age:[10, 48],
+    lien:"https://www.thermor.fr/produits/chauffe-eau/chauffe-eau-thermodynamique/aeromax-5/aeromax-5-stable-200-l",
+    car:["Capacité 200 L, profil de soutirage L, classe A+", "COP 3,40 à 15 °C d’air (EN 16147)", "COP retenu par la simulation : 2,6",
+         "Niveau sonore 47 dB(A), diamètre 600 mm", "Besoin retenu : 1,7 kWh par personne et par jour",
+         "Occupants retenus (simulation) : " + C.nOcc, "Garantie : PAC, cuve et pièces électriques"],
+    ops:["Nettoyer l’évaporateur et le filtre à air", "Manœuvrer le groupe de sécurité chaque mois", "Contrôler l’évacuation des condensats", "Relever l’énergie consommée", "Vérifier l’anode et la cuve tous les 3 ans"],
+    docs:["Notice d’installation et d’utilisation", "Attestation de mise en service", "Certificat de garantie de 5 ans", "Fiche produit AÉROMAX (lien ci-dessous)"],
+    obs:["Local d’installation : volume et température minimale."]};
+};
+T132_CAT.ecs.gaz = function(C){
+  return {des:"Chaudière gaz murale mixte, eau chaude", fab:"Saunier Duval", ref:"ThemaFast Condens F 25",
+    poseCat:"chauffage", sn:"hex", ga:2, per:12, ifc:"IfcBoiler", regime:"equipement", age:[14, 40],
+    lien:"https://www.saunierduval.fr/particulier/nos-produits/themafast-condens-31490.html",
+    car:["Eau chaude instantanée, microaccumulée", "Besoin retenu : 1,7 kWh par personne et par jour", "Occupants retenus (simulation) : " + C.nOcc,
+         "Gaz compté au compteur de gaz (E11)", "Efficacité saisonnière ηs ≈ 94 %, classe A", "Ventouse (type C), évacuation des condensats"],
+    ops:["Entretien annuel obligatoire (décret 2009-649)", "Analyse de combustion et réglage du brûleur", "Détartrage de l’échangeur sanitaire", "Contrôle de la ventouse et des fumées", "Attestation d’entretien remise à l’occupant"],
+    docs:["Notice d’installation et d’utilisation", "Certificat de conformité de l’installation gaz", "Attestation d’entretien annuelle", "Garantie du constructeur de 2 ans"],
+    obs:["Appareil réservé à l’eau chaude : chauffage assuré ailleurs."]};
+};
+T132_CAT.ecs.solaire = function(C){
+  return {des:"Chauffe-eau solaire, 2 capteurs et ballon 300 L", fab:"Viessmann", ref:"Vitosol 100-FM · ballon solaire 300 L",
+    poseCat:"energie", sn:"hex", ga:5, per:12, ifc:"IfcSolarDevice", regime:"equipement", age:[12, 48], lien:"",
+    car:["2 capteurs plans, environ 4,6 m² au total", "Ballon solaire bi-énergie de 300 L", "Appoint électrique asservi à l’ensoleillement",
+         "Couverture solaire de la simulation : 10 à 90 % selon la saison", "Besoin retenu : 1,7 kWh par personne et par jour",
+         "Occupants retenus (simulation) : " + C.nOcc, "Circuit solaire glycolé, groupe de transfert"],
+    ops:["Contrôler la pression du circuit solaire", "Vérifier la protection antigel du fluide", "Nettoyer les capteurs si besoin", "Contrôler la pompe et le groupe de transfert", "Contrôler l’appoint électrique"],
+    docs:["Notice de l’installation solaire", "Qualification Qualisol de l’installateur", "Attestation de mise en service", "Certificat de garantie"],
+    obs:["Prévoir un vase d’expansion adapté à la stagnation d’été."]};
+};
+
+/* ---- E7 · panneaux solaires photovoltaïques ---- */
+function t132PvPlan(kwc){
+  var W = kwc * 1000, m = null;
+  for(var n = Math.max(1, Math.ceil(W / 420)); n <= Math.floor(W / 370) + 1; n++){
+    var wc = Math.round(W / n / 5) * 5;
+    if(wc < 370 || wc > 420) continue;
+    var err = Math.abs(n * wc - W), pref = Math.abs(wc - 400);
+    if(!m || err < m.err - 1e-9 || (Math.abs(err - m.err) < 1e-9 && pref < m.pref)) m = {n:n, wc:wc, err:err, pref:pref};
+  }
+  if(!m) m = {n:Math.max(1, Math.round(W / 400)), wc:400};
+  return {n:m.n, wc:m.wc, kwc:m.n * m.wc / 1000,
+          ond:kwc <= 3.3 ? "Fronius Primo 3.0-1" : kwc <= 6.3 ? "Fronius Primo 6.0-1" : kwc <= 9.5 ? "Fronius Symo 8.2-3-M" : "2 × Fronius Symo 8.2-3-M"};
+}
+T132_CAT.pv.std = function(C, opt){
+  var P = t132PvPlan(+opt || C.Q.pv), prod = C.b && C.b.pv > 0 ? t131Nb(C.b.pv, 0) + " kWh par an (simulation)" : "à relever sur le compteur de production";
+  return {des:"Panneaux photovoltaïques " + t131Nb(P.kwc, 2) + " kWc : " + P.n + " modules", fab:"JA Solar (modules), Fronius (onduleur)",
+    ref:P.n + " × " + P.wc + " Wc · " + P.ond, poseCat:"energie", sn:"hex", ga:12, per:12, ifc:"IfcSolarDevice", regime:"equipement", age:[8, 40], lien:"",
+    car:[P.n + " modules monocristallins demi-cellules, " + P.wc + " Wc", "Puissance crête : " + t131Nb(P.kwc, 2) + " kWc (simulation : " + t131Nb(+opt || C.Q.pv, 0) + " kWc)",
+         "Onduleur : " + P.ond, "Surface des modules : environ " + t131Nb(P.n * 1.95, 0) + " m²", "Inclinaison 30°, orientation sud",
+         "Production : " + prod, "Garantie de performance linéaire sur 25 ans", "Autoconsommation, surplus injecté au réseau"],
+    ops:["Contrôle visuel des modules, câbles et connecteurs", "Nettoyage des modules si salissures", "Relevé de production comparé à l’attendu", "Contrôle de l’onduleur : voyants et alarmes", "Contrôle de la mise à la terre des structures"],
+    docs:["Attestation de conformité Consuel", "Convention de raccordement Enedis", "Notice des modules et de l’onduleur", "Certificat de garantie produit et performance", "Attestation de mise en service"],
+    obs:["Ombres portées : à surveiller (arbres, cheminées)."]};
+};
+
+/* ---- E8 · éolienne ---- */
+T132_CAT.eol.std = function(C, opt){
+  var kw = +opt || C.Q.eol, n = kw >= 5 ? 2 : 1, prod = C.b && C.b.eolien > 0 ? t131Nb(C.b.eolien, 0) + " kWh par an (simulation)" : "à relever sur le compteur de production";
+  var petit = kw < 2;
+  return {des:petit ? "Éolienne domestique 1 kW (gamme Antaris)" : n > 1 ? "Éoliennes ANTARIS 2,5 kW : 2 machines" : "Éolienne domestique ANTARIS 2,5 kW",
+    fab:"Braun Windturbinen", ref:petit ? "Gamme ANTARIS · modèle de 1 kW" : "ANTARIS 2,5 kW" + (n > 1 ? " × 2" : ""),
+    poseCat:"energie", sn:"hex", ga:2, per:6, ifc:"IfcElectricGenerator", regime:"equipement", age:[10, 40],
+    lien:petit ? "" : "https://braun-windturbinen.com/fr/produits/petites-eoliennes-antaris/antaris-25-kw/",
+    car:[petit ? "Une machine de 1 kW de puissance nominale" : n + " machine" + (n > 1 ? "s" : "") + " de 2,5 kW", "Puissance retenue (simulation) : " + t131Nb(kw, 1) + " kW",
+         petit ? "Rotor de 2 à 3 m, trois pales" : "Rotor de 3,00 m, 3 pales verre et carbone", petit ? "Génératrice à aimants permanents" : "2 700 W à 380 tr/min et 330 VDC",
+         "Production : " + prod, "Fixation sur tube Ø 114,3 mm (bride)", "Sensible aux turbulences : site dégagé"],
+    ops:["Contrôle visuel des pales (fissures, érosion)", "Serrage des boulons de la génératrice et du mât", "Graissage des roulements selon la notice", "Contrôle du régulateur et du frein", "Contrôle du mât et des haubans"],
+    docs:["Notice de montage et d’exploitation", "Déclaration de conformité CE", "Étude d’implantation et de vent", "Déclaration préalable de travaux", "Attestation de conformité Consuel"],
+    obs:["Bruit et vibrations : à écouter à chaque visite."]};
+};
+
+/* ---- E9 à E12 · les compteurs : propriété du distributeur ---- */
+T132_CAT.cptelec.linky = function(C){
+  var soutire = C.b && C.b.soutire > 0 ? t131Nb(C.b.soutire, 0) + " kWh par an soutirés (simulation)" : "Usages simulés : " + t131Nb(C.d.elec, 0) + " kWh par an";
+  return {des:"Compteur Linky monophasé", fab:"Enedis (propriétaire du compteur)", ref:"Linky monophasé · PRM de 14 chiffres",
+    four:"Enedis", poseur:"Enedis (pose du compteur)", sn:"prm", ga:"", per:0, ifc:"IfcFlowMeter", regime:"reseau", age:[24, 84],
+    lien:"https://www.enedis.fr/sites/default/files/documents/pdf/notice_compteur_linky_monophase.pdf",
+    sav:"Dépannage Enedis : 09 72 67 50 XX (XX : département)",
+    car:["Compteur communicant, monophasé 230 V", soutire, "Numéro du compteur : 14 chiffres sur l’afficheur",
+         "Touches + et − : consommation, contrat, PRM", "Télé-information client et contact sec", "Fusible et scellés : réservés à Enedis"],
+    ops:["Relever l’index de façon régulière", "Ne jamais ouvrir le capot ni retirer les scellés", "Garder le compteur accessible", "Signaler toute anomalie à Enedis"],
+    docs:["Notice d’utilisation du compteur Linky", "Contrat de fourniture d’électricité", "Contrat d’accès au réseau", "Attestation de conformité Consuel"],
+    obs:["Propriété du gestionnaire de réseau.", "Remplacement par Enedis en cas de panne."]};
+};
+T132_CAT.cpteau.std = function(C){
+  var conso = C.eau > 0 ? t131Nb(C.eau, 1) + " m³ par an (simulation)" : "à relever sur le compteur";
+  var perso = C.eau > 0 && C.nOcc > 0 ? t131Nb(C.eau * 1000 / (C.nOcc * 365), 0) + " L par personne et par jour (simulation)" : "Consommation par personne à calculer";
+  return {des:"Compteur d’eau froide DN 15, relève radio", fab:"Itron (gamme Aquadis+)", ref:"DN 15 · classe métrologique C",
+    four:"Service des eaux", poseur:"Service des eaux (pose)", sn:"an6", ga:"", per:12, ifc:"IfcFlowMeter", regime:"reseau", age:[24, 96], lien:"",
+    sav:"Service des eaux : 05 36 49 05 12 (n° fictif)",
+    car:["Calibre DN 15, classe métrologique C", "Index en m³ avec module de relève radio", "Consommation : " + conso, perso,
+         "Occupants retenus (simulation) : " + C.nOcc, "Regard protégé du gel, accessible"],
+    ops:["Relever l’index chaque mois", "Surveiller la consommation de nuit : fuite", "Vérifier l’absence de fuite après le compteur", "Protéger du gel : regard et local"],
+    docs:["Contrat d’abonnement au service des eaux", "Relevé de pose du compteur", "Certificat de conformité métrologique"],
+    obs:["Propriété du service des eaux.", "Une fuite se lit d’abord sur ce compteur."]};
+};
+T132_CAT.cptgaz.gazpar = function(C){
+  var conso = C.b && C.b.gaz > 0 ? t131Nb(C.b.gaz, 0) + " kWh par an (simulation)" : "à relever sur le compteur";
+  return {des:"Compteur communicant de gaz G4", fab:"GRDF (compteur Gazpar)", ref:"Gazpar · calibre G4",
+    four:"GRDF", poseur:"GRDF (pose du compteur)", sn:"an6", ga:"", per:0, ifc:"IfcFlowMeter", regime:"reseau", age:[24, 84], lien:"",
+    sav:"Urgence gaz GRDF : 0 800 47 33 33",
+    car:["Compteur communicant de calibre G4", "Débit maximal de 6 m³/h", "Consommation de gaz : " + conso,
+         "Index converti en kWh par GRDF", "Relève à distance par radio", "Robinet de coupure et détendeur en amont"],
+    ops:["Ne jamais toucher aux scellés", "Garder le compteur accessible et ventilé", "En cas d’odeur de gaz : couper et appeler", "Relever l’index aux changements de tarif"],
+    docs:["Contrat de fourniture de gaz", "Certificat de conformité de l’installation gaz", "Contrat d’accès au réseau GRDF"],
+    obs:["Propriété du gestionnaire du réseau de gaz.", "Remplacement par GRDF en cas de panne."]};
+};
+T132_CAT.cptprod.prod = function(C){
+  var pv = C.b && C.b.pv > 0 ? t131Nb(C.b.pv, 0) : "0", eo = C.b && C.b.eolien > 0 ? t131Nb(C.b.eolien, 0) : "0";
+  return {des:"Compteur de production d’électricité", fab:"Enedis (propriétaire du compteur)", ref:"Linky en mode production · PRM dédié",
+    four:"Enedis", poseur:"Enedis (pose du compteur)", sn:"prm", ga:"", per:0, ifc:"IfcFlowMeter", regime:"reseau", age:[8, 40], lien:"",
+    sav:"Dépannage Enedis : 09 72 67 50 XX (XX : département)",
+    car:["Compte ce que l’installation produit", "Production simulée : solaire " + pv + " kWh, éolien " + eo + " kWh", "Numéro de PRM de production : 14 chiffres",
+         "Surplus injecté, vendu ou non selon le contrat", "Relève à distance par Enedis"],
+    ops:["Comparer la production relevée à l’attendu", "Ne jamais ouvrir le capot ni retirer les scellés", "Garder le compteur accessible"],
+    docs:["Convention de raccordement Enedis", "Contrat d’achat du surplus ou d’autoconsommation", "Attestation de conformité Consuel"],
+    obs:["Propriété du gestionnaire de réseau."]};
+};
+
+/* ---------------------------------------------------------------------
+   132.3 · LA FICHE : DATES, SÉRIES, ENTREPRISES
+   Le gabarit du catalogue dit CE QUE C'EST ; ce paragraphe invente ce qui
+   n'est écrit nulle part : quand, par qui, sous quel numéro. Tout vient
+   d'une graine (le repère de l'équipement et son réglage) : même
+   équipement, mêmes valeurs, pour toute la classe — mais les dates, elles,
+   se comptent depuis AUJOURD'HUI, comme un vrai dossier qui vieillit.
+   Les téléphones sont dans la plage réservée à la fiction (05 36 49 xx xx).
+   --------------------------------------------------------------------- */
+var T132_ENTREPRISES = {
+  menuiserie:  ["Menuiseries du Lauragais", "Atelier des Fermetures Garonne", "Menuiserie Occitane de l’Habitat"],
+  isolation:   ["Isolation Confort Sud-Ouest", "Façades et Isolation Garonne", "Isolation Thermique Occitane"],
+  ventilation: ["Aéraulique Midi-Pyrénées", "Ventilation Services Garonne", "Confort Air Occitanie"],
+  electricite: ["Électricité Générale du Canal", "Installations Électriques du Lauragais", "Électricité Bâtiment Garonne"],
+  chauffage:   ["Thermique Sud Services", "Chauffage Énergies Garonne", "Chauffage Sanitaire du Midi"],
+  plomberie:   ["Plomberie Sanitaire du Canal", "Plomberie Chauffage Garonne", "Sanitaire Services Occitanie"],
+  energie:     ["Énergies Solaires Sud-Ouest", "Solaire et Éolien Occitanie", "Installations Énergies Midi"]
+};
+var T132_FOURNISSEURS = {
+  menuiserie:  ["Négoce Menuiseries Midi-Pyrénées", "Comptoir des Menuiseries Garonne"],
+  isolation:   ["Négoce Isolation Sud-Ouest", "Matériaux Bâtiment du Canal"],
+  ventilation: ["Distribution Ventilation Occitanie", "Comptoir Aéraulique du Midi"],
+  electricite: ["Grossiste Électrique du Sud-Ouest", "Comptoir Électrique Garonne"],
+  chauffage:   ["Distribution Chauffage Sanitaire Midi", "Négoce Thermique Sud-Ouest"],
+  plomberie:   ["Négoce Sanitaire Garonne", "Distribution Plomberie Sud-Ouest"],
+  energie:     ["Distribution Énergies Renouvelables Sud", "Comptoir Solaire Occitanie"]
+};
+var T132_NOTICE_RESEAU = "Exemple : n° de compteur et dates fictifs ; numéros d’urgence : ceux du gestionnaire de réseau.";
+
+function t132Alea(cle){ return jnAlea(jnEmpreinte("doe-equip|" + cle)); }
+function t132Choix(liste, a){
+  var l = (liste && liste.length) ? liste : ["Entreprise du bâtiment"];
+  return l[Math.min(l.length - 1, Math.floor(a() * l.length))];
+}
+function t132Jour(d, n){ return new Date(d.getTime() + n * 86400000); }
+function t132Iso(d){ return d.toISOString().slice(0, 10); }
+function t132Pad(n, k){ var s = String(n); while(s.length < (k || 2)) s = "0" + s; return s; }
+function t132Tel(a){ return "05 36 49 " + t132Pad(Math.floor(a() * 100)) + " " + t132Pad(Math.floor(a() * 100)); }
+/* « an6 » : année, semaine, six chiffres · « hex » : douze signes · « lot » · « prm » : quatorze chiffres · « aucun » */
+function t132Serie(type, a, pose){
+  var fab = t132Jour(pose, -(30 + Math.floor(a() * 70))), an = fab.getUTCFullYear();
+  var sem = Math.min(52, 1 + Math.floor((fab - Date.UTC(an, 0, 1)) / 604800000));
+  var chiffres = function(n){ var s = ""; for(var i = 0; i < n; i++) s += Math.floor(a() * 10); return s; };
+  var hex = function(n){ var s = ""; for(var i = 0; i < n; i++) s += "0123456789ABCDEF".charAt(Math.floor(a() * 16)); return s; };
+  if(type === "hex") return hex(4) + "-" + hex(4) + "-" + hex(4);
+  if(type === "lot") return "LOT " + t132Pad(an % 100) + "-" + t132Pad(fab.getUTCMonth() + 1) + t132Pad(fab.getUTCDate()) + "-" + "ABCDEFGHJK".charAt(Math.floor(a() * 10));
+  if(type === "prm") return chiffres(2) + " " + chiffres(3) + " " + chiffres(3) + " " + chiffres(3) + " " + chiffres(3);
+  if(type === "aucun") return "Non documenté";
+  return t132Pad(an % 100) + t132Pad(sem) + "-" + chiffres(6);
+}
+/* les pièces du dossier portent les dates de la fiche : le PV du jour de la réception, l'attestation du jour de la pose */
+function t132Doc(l, rec, pose, last){
+  var f = function(iso){ return doeFr(doeDate(iso)); }, t = l;
+  if(/^PV de réception/.test(l)) t = l + " du " + f(rec);
+  else if(/^Attestation de pose/.test(l)) t = l + " du " + f(pose);
+  else if(/^(Attestation|PV) de mise en service/.test(l)) t = l + " du " + f(pose);
+  else if(/^Attestation d’entretien annuelle/.test(l) && last) t = l + " : " + f(last);
+  return t.length <= 56 ? t : l;
+}
+
+/* la place sur la fiche A4 du module 61 : lignes de 19 px ; la zone « Caractéristiques » vient après les garanties légales
+   du régime (3, 2 ou aucune) ; les trois zones de la colonne de droite se partagent le reste, à égalité */
+var _t132Ctx = null;
+function t132Ctx(){
+  if(!_t132Ctx){
+    var cv = document.createElement("canvas"); cv.width = 16; cv.height = 16;
+    _t132Ctx = cv.getContext("2d");
+  }
+  _t132Ctx.font = "14px 'Segoe UI', system-ui, sans-serif";
+  return _t132Ctx;
+}
+function t132NbLignes(txt){ return doeLignes(t132Ctx(), txt, (DOE_W - 2 * 36 - 2 * 18) / 3 - 28).length; }
+function t132Place(regime){
+  var Rg = DOE_REGIMES[regime] || DOE_REGIMES.ouvrage, y0 = 36 / 2 + 92 + 58 + 18, hB = DOE_H - y0 - 36 - 40;
+  var yy = y0 + 34 + 30 + 44 + 44 + 58 + 26 + (Rg.liste.length ? 56 * Rg.liste.length : 30);
+  var car = Math.floor((y0 + hB - yy - 20 - 8) / 19) - 1;                        // une ligne de marge : une autre police, un autre retour à la ligne
+  var reste = y0 + hB - (y0 + 34 + 30 + 44 + 44 + 58 + 44) - 14, zone = Math.floor((reste / 3 - 10 - 8) / 19);
+  return {car:Math.max(3, car), zone:Math.max(3, zone)};
+}
+/* garde les premières lignes tant que tout tient ; les `nFin` dernières (la mention « exemple ») ne tombent jamais */
+function t132Tenir(lignes, max, nFin){
+  var L = (lignes || []).slice(), fin = nFin ? L.splice(L.length - nFin, nFin) : [];
+  while(L.length > 1 && t132NbLignes(L.concat(fin).join("\n")) > max) L.pop();
+  return L.concat(fin);
+}
+function t132Gabarit(code, opt, C){
+  var G = T132_CAT[code], f = G && (G[opt] || G.std);
+  return f ? f(C, opt) : null;
+}
+/* la fiche d'un équipement : {fiche, ifc, regime, desc, des, ref, fab} — rien n'est rangé ici */
+function t132Construire(code, opt, C, ageCle){
+  var T = t132Gabarit(code, opt, C);
+  if(!T) return null;
+  var a = t132Alea(code + "|" + opt), auj = doeAujourdhui(), ag = T.age || [12, 48];
+  var tirAge = a(), tirPose = a(), mois = T132_AGES[ageCle], jours;
+  if(mois === undefined) jours = Math.round((ag[0] + tirAge * (ag[1] - ag[0])) * 30.44);
+  else jours = Math.round(mois * 30.44) + Math.floor(tirAge * 21);
+  var rec = t132Jour(auj, -jours), pose = t132Jour(rec, -(21 + Math.floor(tirPose * 35)));
+  var four = t132Choix(T132_FOURNISSEURS[T.poseCat], a), poseur = t132Choix(T132_ENTREPRISES[T.poseCat], a), tel = t132Tel(a);
+  var serie = t132Serie(T.sn, a, pose);
+  var per = T.per || 0, last = "", tirManque = a();
+  /* les visites tombent à l'échéance, à quelques jours près ; la dernière échéance est manquée une fois sur trois : le registre montre
+     une garantie qui s'achève, une visite en retard — d'une période au plus, jamais d'années */
+  if(per > 0){
+    var echeances = [];
+    for(var i = 1; i <= 80; i++){
+      var due = doeAjouterMois(pose, per * i);
+      if(!due || due > auj) break;
+      echeances.push(due);
+    }
+    var manquee = echeances.length > 0 && tirManque < 0.34;
+    echeances.forEach(function(due, k){
+      var delta = Math.floor(a() * 25) - 5;
+      if(manquee && k === echeances.length - 1) return;
+      var v = t132Jour(due, delta); if(v >= auj) v = t132Jour(auj, -1);
+      last = t132Iso(v);
+    });
+  }
+  var P = t132Place(T.regime), isoRec = t132Iso(rec), isoPose = t132Iso(pose);
+  var notice = T.regime === "reseau" ? T132_NOTICE_RESEAU : T132_EXEMPLE;
+  var fiche = Object.assign({}, DOE_VIDE, {
+    designation:T.des, fabricant:T.fab, reference:T.ref, serie:serie,
+    fournisseur:T.four || four, poseur:T.poseur || poseur,
+    caracteristiques:t132Tenir(T.car, P.car, 0).join("\n"),
+    documents:t132Tenir(T.docs.map(function(l){ return t132Doc(l, isoRec, isoPose, last); }), P.zone, 0).join("\n"),
+    datePose:isoPose, dateReception:isoRec, garantieAns:(T.ga === "" || T.ga === undefined) ? "" : String(T.ga),
+    periodiciteMois:per > 0 ? String(per) : "", derniereVisite:last,
+    operations:t132Tenir(T.ops, P.zone, 0).join("\n"),
+    contactSav:T.sav || (poseur + " · " + tel),
+    observations:t132Tenir((T.obs || []).concat([notice]), P.zone, 1).join("\n"),
+    photo:"", lien:T.lien || ""});
+  return {fiche:fiche, ifc:T.ifc, regime:T.regime, desc:t132Libelle(code, opt), des:T.des, ref:T.ref, fab:T.fab};
+}
+
+/* ---------------------------------------------------------------------
+   132.4 · LA FICHE DANS LE MODULE 61
+   Le module 61 reçoit trois choses, par la greffe : un champ « lien » (la
+   page du fabricant), un pictogramme à la place de la photo, et le texte
+   d'un régime sans garantie propre. Les fonctions ci-dessous sont celles
+   que ses retouches appellent.
+   --------------------------------------------------------------------- */
+/* seuls http et https font un lien : un « javascript: » collé dans le champ ne devient jamais cliquable */
+function doeLienValide(l){ return /^https?:\/\/[^\s"'<>]+$/i.test(String(l || "").trim()); }
+function doeLienHTML(f){
+  var l = f && String(f.lien || "").trim();
+  if(!l || !doeLienValide(l)) return "";
+  return '<p class="note doe-lien">Page du fabricant : <a href="' + echap(l) + '" target="_blank" rel="noopener noreferrer">' + echap(l) + '</a></p>';
+}
+/* le lien sur la fiche A4 : en clair et en entier, coupé là où la ligne s'arrête (une adresse n'a pas de mots) */
+function doeLienFiche(c, x, y, w, yMax, lien){
+  c.font = "14px 'Segoe UI', system-ui, sans-serif"; c.fillStyle = "#6b5f4e";
+  c.fillText("Page du fabricant (lien)", x, y);
+  c.font = "12px 'Segoe UI', system-ui, sans-serif"; c.fillStyle = "#1858a8";
+  var u = String(lien), lignes = [], cur = "";
+  for(var i = 0; i < u.length; i++){
+    var t = cur + u.charAt(i);
+    if(cur && c.measureText(t).width > w){
+      /* on coupe après le dernier / - _ . ? & = de la ligne s'il est assez proche, sinon net */
+      var j = -1; for(var q = cur.length - 1; q >= Math.max(0, cur.length - 28); q--) if("/-_.?&=#".indexOf(cur.charAt(q)) >= 0){ j = q; break; }
+      if(j >= 0){ lignes.push(cur.slice(0, j + 1)); cur = cur.slice(j + 1) + u.charAt(i); }
+      else { lignes.push(cur); cur = u.charAt(i); }
+    } else cur = t;
+  }
+  if(cur) lignes.push(cur);
+  var n = Math.max(1, Math.floor((yMax - y - 8) / 15));
+  lignes.slice(0, n).forEach(function(l, i){
+    c.fillText((i === n - 1 && lignes.length > n) ? l.slice(0, -1) + "…" : l, x, y + 19 + i * 15);
+  });
+  return y + 19 + Math.min(n, lignes.length) * 15 + 10;
+}
+/* la boîte « photo » d'une fiche d'équipement : un pictogramme, jusqu'à ce qu'on y pose la vraie photo */
+function doePictoEquip(c, x, y, w, h, eq){
+  var code = (eq && eq.code) || "", opt = String((eq && eq.opt) || ""), s = Math.min(w, h - 40) / 100;
+  var ENC = "#5a4e3d", PAP = "#efe6d2", FEU = "#d9642b", EAU = "#4f86b8", SOL = "#e3a72f", VER = "#dcecf5", ECR = "#cfe3ca";
+  c.save();
+  c.fillStyle = "#f6f1e6"; c.fillRect(x, y, w, h);
+  c.translate(x + w / 2 - 50 * s, y + 8 + (h - 40 - 100 * s) / 2); c.scale(s, s);
+  c.lineWidth = 2.4; c.lineJoin = "round"; c.lineCap = "round"; c.textAlign = "center"; c.strokeStyle = ENC;
+  var rect = function(a, b, cw, ch, fill, r){
+    c.beginPath(); if(r && c.roundRect) c.roundRect(a, b, cw, ch, r); else c.rect(a, b, cw, ch);
+    if(fill){ c.fillStyle = fill; c.fill(); } c.stroke();
+  };
+  var seg = function(x1, y1, x2, y2, col){ c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); if(col) c.strokeStyle = col; c.stroke(); c.strokeStyle = ENC; };
+  var rond = function(cx, cy, r, fill){ c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); if(fill){ c.fillStyle = fill; c.fill(); } c.stroke(); };
+  var poly = function(pts, fill){
+    c.beginPath(); pts.forEach(function(p, i){ if(i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath();
+    if(fill){ c.fillStyle = fill; c.fill(); } c.stroke();
+  };
+  var flamme = function(cx, cy, k){
+    c.beginPath(); c.moveTo(cx, cy - 15 * k);
+    c.bezierCurveTo(cx + 13 * k, cy - 3 * k, cx + 11 * k, cy + 13 * k, cx, cy + 13 * k);
+    c.bezierCurveTo(cx - 11 * k, cy + 13 * k, cx - 13 * k, cy - 1 * k, cx, cy - 15 * k);
+    c.fillStyle = FEU; c.fill(); c.stroke();
+  };
+  var goutte = function(cx, cy, k){
+    c.beginPath(); c.moveTo(cx, cy - 12 * k);
+    c.bezierCurveTo(cx + 9 * k, cy, cx + 9 * k, cy + 10 * k, cx, cy + 10 * k);
+    c.bezierCurveTo(cx - 9 * k, cy + 10 * k, cx - 9 * k, cy, cx, cy - 12 * k);
+    c.fillStyle = EAU; c.fill(); c.stroke();
+  };
+  var soleil = function(cx, cy, r){
+    for(var i = 0; i < 8; i++){ var t = i * Math.PI / 4; seg(cx + Math.cos(t) * (r + 3), cy + Math.sin(t) * (r + 3), cx + Math.cos(t) * (r + 9), cy + Math.sin(t) * (r + 9), SOL); }
+    rond(cx, cy, r, SOL);
+  };
+  var helice = function(cx, cy, r, n, rot){
+    for(var i = 0; i < n; i++){
+      var t = rot + i * 2 * Math.PI / n;
+      c.beginPath(); c.moveTo(cx, cy);
+      c.quadraticCurveTo(cx + Math.cos(t - 0.55) * r, cy + Math.sin(t - 0.55) * r, cx + Math.cos(t) * r, cy + Math.sin(t) * r);
+      c.quadraticCurveTo(cx + Math.cos(t + 0.3) * r * 0.55, cy + Math.sin(t + 0.3) * r * 0.55, cx, cy);
+      c.fillStyle = PAP; c.fill(); c.stroke();
+    }
+    rond(cx, cy, 3, ENC);
+  };
+  var afficheur = function(libelle){
+    rect(22, 10, 56, 80, PAP, 6); rect(30, 20, 40, 16, ECR, 2);
+    c.fillStyle = ENC; c.font = "700 9px sans-serif"; c.fillText(libelle, 50, 31);
+  };
+  var i, t;
+  switch(code){
+    case "fen":
+      rect(16, 10, 68, 80, PAP); rect(22, 16, 25, 68, VER); rect(53, 16, 25, 68, VER);
+      seg(27, 70, 41, 34, "#ffffff"); seg(58, 70, 72, 34, "#ffffff"); seg(47, 46, 47, 56); seg(53, 46, 53, 56);
+      break;
+    case "iso":
+      if(opt === "iti"){ rect(10, 14, 4, 72, "#ffffff"); rect(14, 14, 30, 72, "#f2d36b"); rect(44, 14, 30, 72, "#c9bfa9"); i = 14; }
+      else { rect(10, 14, 34, 72, "#c9bfa9"); rect(44, 14, 30, 72, "#f2d36b"); i = 44; }
+      rect(74, 14, 7, 72, PAP);
+      for(t = 0; t < 6; t++){ var yz = 20 + t * 11.5; seg(i + 3, yz + 8, i + 11, yz); seg(i + 11, yz, i + 19, yz + 8); seg(i + 19, yz + 8, i + 27, yz); }
+      break;
+    case "vmc":
+      rect(16, 30, 68, 44, PAP, 6); helice(50, 52, 17, 4, 0.3);
+      seg(4, 52, 16, 52); seg(84, 52, 96, 52); poly([[89, 46], [96, 52], [89, 58]], ENC);
+      if(opt === "double"){ seg(4, 38, 16, 38); seg(84, 66, 96, 66); }
+      break;
+    case "chauf":
+      if(opt === "joule"){
+        rect(12, 28, 76, 46, PAP, 5); for(i = 0; i < 7; i++) seg(22 + i * 9.5, 34, 22 + i * 9.5, 68);
+        seg(20, 74, 20, 84); seg(80, 74, 80, 84);
+      } else if(opt === "pac"){
+        rect(10, 22, 80, 56, PAP, 6); rond(38, 50, 19, "#ffffff"); helice(38, 50, 15, 3, 0.2);
+        for(i = 0; i < 6; i++) seg(66, 32 + i * 7, 82, 32 + i * 7);
+      } else if(opt === "fioul"){
+        rect(8, 44, 54, 34, PAP, 16); rect(68, 24, 24, 54, PAP, 4); flamme(80, 56, 0.6); seg(30, 44, 30, 34);
+      } else if(opt === "bois"){
+        rect(26, 18, 48, 66, PAP, 5); rect(34, 44, 32, 26, "#3a2f22", 3); flamme(50, 60, 0.75); seg(50, 18, 50, 6); seg(34, 30, 66, 30);
+      } else if(opt === "reseau"){
+        rect(18, 14, 64, 72, PAP); for(i = 0; i < 7; i++) seg(26 + i * 8, 20, 26 + i * 8, 80);
+        seg(4, 24, 18, 24); seg(4, 76, 18, 76); seg(82, 24, 96, 24); seg(82, 76, 96, 76);
+      } else {
+        rect(26, 10, 48, 72, PAP, 6); rond(50, 26, 7, ECR); flamme(50, 58, 1); seg(40, 82, 40, 90); seg(60, 82, 60, 90);
+      }
+      break;
+    case "thermo":
+      rect(26, 18, 48, 64, PAP, 8); rond(50, 44, 16, "#ffffff");
+      for(i = 0; i < 8; i++){ t = Math.PI * (0.75 + i * 0.25); seg(50 + Math.cos(t) * 12, 44 + Math.sin(t) * 12, 50 + Math.cos(t) * 15, 44 + Math.sin(t) * 15); }
+      seg(50, 44, 58, 36); rect(38, 66, 24, 9, ECR, 2);
+      break;
+    case "ecs":
+      if(opt === "thermo"){ rect(24, 4, 52, 22, PAP, 4); helice(40, 15, 8, 3, 0.2); rect(30, 26, 40, 62, PAP, 14); goutte(50, 58, 1.1); }
+      else { rect(30, 8, 40, 78, PAP, 18); goutte(50, 46, 1.3); }
+      if(opt === "solaire") soleil(84, 16, 7);
+      if(opt === "gaz") flamme(50, 70, 0.5);
+      seg(40, 88, 40, 94); seg(60, 88, 60, 94);
+      break;
+    case "pv":
+      poly([[12, 74], [28, 28], [90, 28], [74, 74]], "#33507f");
+      for(i = 1; i < 4; i++) seg(28 + 62 * i / 4, 28, 12 + 62 * i / 4, 74, "#9db4d8");
+      for(i = 1; i < 3; i++) seg(12 + 16 * (1 - i / 3), 74 - 46 * i / 3, 74 + 16 * (1 - i / 3), 74 - 46 * i / 3, "#9db4d8");
+      soleil(20, 14, 7);
+      break;
+    case "eol":
+      seg(50, 98, 50, 44); helice(50, 38, 34, 3, -Math.PI / 2);
+      break;
+    case "cptelec":
+      afficheur("kWh"); poly([[52, 44], [42, 66], [50, 66], [46, 84], [60, 60], [52, 60], [58, 44]], SOL);
+      break;
+    case "cpteau":
+      rond(50, 50, 36, PAP); rond(50, 50, 28, "#ffffff"); goutte(50, 40, 1.2);
+      for(i = 0; i < 10; i++){ t = i * Math.PI / 5; seg(50 + Math.cos(t) * 24, 50 + Math.sin(t) * 24, 50 + Math.cos(t) * 27, 50 + Math.sin(t) * 27); }
+      seg(50, 58, 60, 66); rect(38, 70, 24, 7, ECR, 2);
+      break;
+    case "cptgaz":
+      afficheur("m³"); flamme(50, 64, 1);
+      break;
+    case "cptprod":
+      afficheur("kWh"); poly([[36, 56], [56, 56], [56, 46], [76, 64], [56, 82], [56, 72], [36, 72]], SOL);
+      break;
+    default:
+      rect(30, 30, 40, 40, PAP, 6);
+  }
+  c.restore();
+  c.save(); c.fillStyle = "#a79a82"; c.font = "italic 14px Georgia, serif"; c.textAlign = "center";
+  c.fillText("pictogramme · photo du produit à ajouter", x + w / 2, y + h - 14);
+  c.restore();
+}
+
+/* ---------------------------------------------------------------------
+   132.5 · GÉNÉRER, SUPPRIMER
+   Les fiches vivent dans le projet (S.doeEquip). Une fiche PROTÉGÉE n'est
+   jamais réécrite : seul son auteur la défait, avec son mot de passe.
+   Avant chaque écriture, un point de retour : Ctrl+Z rend tout.
+   --------------------------------------------------------------------- */
+/* le mode enquête cache les équipements aux élèves : leurs fiches les trahiraient. Lecture sans rien créer dans le projet. */
+function t132Enquete(){
+  var P = S && S.capteurs && S.capteurs.prof;
+  return !!(P && typeof P === "object" && P.enquete) && !t118ModeProf();
+}
+function t132Disponible(){
+  if(t132Enquete()) return false;
+  if(typeof t123Membre === "function" && !t123Membre()) return typeof t123ModulePermis === "function" && !!t123ModulePermis("capteurs");
+  return true;
+}
+function t132Generer(opts){
+  opts = opts || {};
+  var C = t132Contexte();
+  if(!C) return {ok:false, motif:"Le projet est encore trop vide pour être simulé : tracer des murs, un plancher et quelques baies.", creees:[], remplacees:[], protegees:[], sansObjet:[]};
+  var A = t132Applicabilite(C), age = opts.age || "auto", res = {ok:true, creees:[], remplacees:[], protegees:[], sansObjet:[]};
+  var codes = (opts.codes && opts.codes.length) ? opts.codes : T132_CODES.map(function(x){ return x[0]; }), aFaire = [];
+  codes.forEach(function(code){
+    var ap = A[code], ex = t132Enreg(code);
+    if(!ap || ap.motif){ res.sansObjet.push({code:code, motif:ap ? ap.motif : "équipement inconnu"}); return; }
+    if(ex && ex.doe && ex.doe.protege){ res.protegees.push(code); return; }
+    if(ex && !opts.codes && !opts.tout) return;                       // sans liste : on ne complète que les fiches absentes
+    var b = t132Construire(code, ap.opt, C, age);
+    if(!b){ res.sansObjet.push({code:code, motif:"pas de modèle de fiche pour ce réglage"}); return; }
+    aFaire.push({code:code, opt:String(ap.opt), b:b, ex:ex});
+  });
+  if(aFaire.length){
+    pousserHistorique();
+    var L = t132Liste(true);
+    aFaire.forEach(function(x){
+      var rec = {id:"eq-" + x.code, code:x.code, opt:x.opt, ifc:x.b.ifc, regime:x.b.regime, desc:x.b.desc, doe:{v:1, fiche:x.b.fiche}};
+      var i = x.ex ? L.indexOf(x.ex) : -1;
+      if(i >= 0){ L[i] = rec; res.remplacees.push(x.code); } else { L.push(rec); res.creees.push(x.code); }
+      _doeOuvertes.delete(rec.id);
+    });
+    L.sort(function(p, q){ return t132Cat(p.code).rang - t132Cat(q.code).rang; });
+    _doeCacheFond.clear();
+    marquerModifie();
+    try { majTout(); } catch(_e){}
+  }
+  return res;
+}
+function t132Supprimer(codes, tout){
+  var L = t132Liste(false), res = {supprimees:[], protegees:[]};
+  var cibles = L.filter(function(r){ return r && (tout || (codes || []).indexOf(r.code) >= 0); });
+  var libres = cibles.filter(function(r){ return !(r.doe && r.doe.protege); });
+  cibles.forEach(function(r){ if(r.doe && r.doe.protege) res.protegees.push(r.code); });
+  if(libres.length){
+    pousserHistorique();
+    S.doeEquip = L.filter(function(r){ return libres.indexOf(r) < 0; });
+    if(!S.doeEquip.length) delete S.doeEquip;
+    libres.forEach(function(r){ res.supprimees.push(r.code); _doeOuvertes.delete(r.id); });
+    _doeCacheFond.clear();
+    marquerModifie();
+    try { majTout(); } catch(_e){}
+  }
+  return res;
+}
+function t132Resume(res){
+  var n = function(k, un, plus){ return k + " " + (k > 1 ? plus : un); }, p = [];
+  if(res.creees.length) p.push(n(res.creees.length, "fiche créée", "fiches créées"));
+  if(res.remplacees.length) p.push(n(res.remplacees.length, "fiche remplacée", "fiches remplacées"));
+  if(res.protegees.length) p.push(n(res.protegees.length, "fiche protégée conservée", "fiches protégées conservées"));
+  return p.length ? "Fiches DOE / BIM GEM des équipements : " + p.join(", ") + "." : (res.ok === false ? res.motif : "Aucune fiche à créer.");
+}
+
+/* ---------------------------------------------------------------------
+   132.6 · LA FENÊTRE
+   Une ligne par équipement : le réglage de Capteur | Réel, le produit que
+   ce bâtiment appelle, l'état de la fiche. On coche, on crée.
+   --------------------------------------------------------------------- */
+var _t132Age = "auto";
+function t132Ouvrir(){
+  if(t132Enquete()){
+    statut("Les fiches des équipements sont réservées à l’enseignant : en mode enquête, elles trahiraient le bâtiment à trouver.");
+    return null;
+  }
+  var anc = document.getElementById("dlg-doe-equip");
+  if(anc) anc.remove();
+  var d = document.createElement("dialog");
+  d.id = "dlg-doe-equip"; d.className = "dlg-suivi";
+  document.body.appendChild(d);
+  d.addEventListener("close", function(){ d.remove(); });
+  t132Remplir(d);
+  d.showModal();
+  return d;
+}
+function t132Remplir(d, message){
+  var C = t132Contexte(), h = '<h3>Fiches DOE / BIM GEM des équipements</h3>';
+  if(!C){
+    d.innerHTML = h + '<p class="note">Le projet est encore trop vide pour être simulé : tracer des murs, un plancher et quelques baies, puis régler les équipements de Capteur | Réel.</p>' +
+      '<div class="doe-pied"><button type="button" class="btn-plein" data-de="fermer">Fermer</button></div>';
+    d.querySelector("[data-de]").addEventListener("click", function(){ d.close(); });
+    return;
+  }
+  var A = t132Applicabilite(C), nbFiches = t132Liste(false).length;
+  var lignes = T132_CODES.map(function(K){
+    var code = K[0], ap = A[code], ex = t132Enreg(code), protege = !!(ex && ex.doe && ex.doe.protege);
+    var T = (ap && !ap.motif) ? t132Gabarit(code, ap.opt, C) : null, coche = false, off = false, etat = "", produit, reglage, actions = "";
+    if(T){
+      reglage = echap(t132Libelle(code, ap.opt));
+      produit = '<b>' + echap(T.des) + '</b><br><span class="note">' + echap(T.fab + " · " + T.ref) + '</span>';
+      if(protege){ etat = '<span class="doe-b doe-b-nr">🔒 protégée</span>'; off = true; }
+      else if(!ex){ etat = '<span class="doe-b doe-b-bientot">à créer</span>'; coche = true; }
+      else if(String(ex.opt) !== String(ap.opt)){ etat = '<span class="doe-b doe-b-echu">réglage modifié</span>'; coche = true; }
+      else etat = '<span class="doe-b doe-b-ok">fiche créée</span>';
+    } else {
+      reglage = '<span class="de-sans">—</span>';
+      produit = '<span class="de-sans">Pas de fiche : ' + echap(ap ? ap.motif : "sans objet") + '</span>';
+      if(ex) etat = '<span class="doe-b doe-b-nr">équipement retiré</span>';
+      off = true;
+    }
+    if(ex){
+      var verrou = protege && !doeFicheClaire(ex);
+      actions = '<button type="button" class="btn-plein doe-mini" data-de-ouvrir="' + echap(ex.id) + '">' + (verrou ? "Déverrouiller" : "Ouvrir") + '</button>' +
+        (protege ? '' : ' <button type="button" class="btn-plein doe-mini" data-de-supprimer="' + echap(code) + '">Supprimer</button>');
+    }
+    return '<tr data-de-ligne="' + code + '"><td><input type="checkbox" data-de-code="' + code + '"' + (coche ? " checked" : "") + (off ? " disabled" : "") +
+      ' aria-label="Créer la fiche : ' + echap(K[2]) + '"></td><td><b>E' + K[1] + '</b></td><td>' + echap(K[2]) + '<br><span class="note">' + echap(K[3]) + '</span></td><td>' +
+      reglage + '</td><td>' + produit + '</td><td>' + etat + '</td><td class="de-act">' + actions + '</td></tr>';
+  });
+  var ages = T132_AGES_LIBELLES.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === _t132Age ? " selected" : "") + '>' + echap(o[1]) + '</option>'; }).join("");
+  d.innerHTML = h +
+    '<p class="note">Une <b>fiche produit</b> (module DOE / BIM GEM) par équipement réglé dans Capteur | Réel. Le produit est un <b>vrai produit du commerce</b>, ' +
+    'relevé sur le site de son fabricant ; sa puissance, son nombre, sa surface sont <b>dimensionnés sur ce bâtiment</b> (besoin de chaleur, occupants, baies). ' +
+    'Les numéros de série, les dates, les entreprises et les téléphones sont <b>inventés</b> — la fiche le dit. Les fiches <b>révèlent le bâtiment réel</b> : ' +
+    'à créer après l’enquête ; en mode enquête, elles sont masquées aux élèves.</p>' +
+    '<div class="de-age"><label>Âge de l’installation : <select id="de-age">' + ages + '</select></label></div>' +
+    '<table class="mob-tab de-tab"><tr><th></th><th>Repère</th><th>Équipement</th><th>Réglage de Capteur | Réel</th><th>Produit retenu</th><th>État</th><th></th></tr>' +
+    lignes.join("") + '</table>' +
+    '<div class="doe-outils">' +
+      '<button type="button" class="btn-plein" data-de="generer">Créer les fiches cochées</button>' +
+      '<button type="button" class="btn-plein" data-de="cocher">Tout cocher</button>' +
+      '<button type="button" class="btn-plein" data-de="decocher">Tout décocher</button>' +
+      '<button type="button" class="btn-plein" data-de="registre">Registre DOE / GEM…</button>' +
+      (nbFiches ? '<button type="button" class="btn-plein" data-de="tout-supprimer">Supprimer les fiches des équipements</button>' : '') +
+    '</div><p class="note de-msg" id="de-msg">' + echap(message || "") + '</p>' +
+    '<div class="doe-pied"><button type="button" class="btn-plein" data-de="fermer">Fermer</button></div>';
+  d.querySelector("#de-age").onchange = function(){ _t132Age = this.value; };
+  d.querySelectorAll("[data-de]").forEach(function(b){ b.addEventListener("click", function(){ t132Action(d, b.dataset.de); }); });
+  d.querySelectorAll("[data-de-ouvrir]").forEach(function(b){
+    b.addEventListener("click", function(){ var id = b.dataset.deOuvrir; d.close(); doeOuvrirFiche(id); });
+  });
+  d.querySelectorAll("[data-de-supprimer]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var code = b.dataset.deSupprimer;
+      if(!confirm("Supprimer la fiche de « " + t132Cat(code).nom + " » ? Ctrl+Z la rend.")) return;
+      var m = t132Supprimer([code]).supprimees.length ? "Fiche supprimée — Ctrl+Z la rend." : "Rien à supprimer.";
+      statut(m); t132Remplir(d, m);
+    });
+  });
+}
+function t132Action(d, q){
+  if(q === "fermer"){ d.close(); return; }
+  if(q === "cocher" || q === "decocher"){
+    d.querySelectorAll("[data-de-code]:not([disabled])").forEach(function(c){ c.checked = (q === "cocher"); });
+    return;
+  }
+  if(q === "registre"){ d.close(); doeOuvrirRegistre(); return; }
+  if(q === "generer"){
+    var codes = [].slice.call(d.querySelectorAll("[data-de-code]:checked")).map(function(c){ return c.dataset.deCode; });
+    if(!codes.length){ var z = d.querySelector("#de-msg"); if(z) z.textContent = "Cocher au moins un équipement."; return; }
+    var m = t132Resume(t132Generer({codes:codes, age:_t132Age}));
+    statut(m); t132Remplir(d, m);
+    return;
+  }
+  if(q === "tout-supprimer"){
+    if(!confirm("Supprimer toutes les fiches des équipements (sauf celles qui sont protégées) ? Ctrl+Z les rend.")) return;
+    var rs = t132Supprimer(null, true);
+    var m2 = rs.supprimees.length + " fiche" + (rs.supprimees.length > 1 ? "s" : "") + " supprimée" + (rs.supprimees.length > 1 ? "s" : "") +
+             (rs.protegees.length ? ", " + rs.protegees.length + " protégée" + (rs.protegees.length > 1 ? "s" : "") + " conservée" + (rs.protegees.length > 1 ? "s" : "") : "") + ".";
+    statut(m2); t132Remplir(d, m2);
+  }
+}
+(function(){
+  var st = document.createElement("style");
+  st.textContent =
+    "body dialog#dlg-doe-equip{max-width:1150px; width:95vw; max-height:90vh; overflow:auto}" +
+    "body dialog#dlg-doe-equip .de-tab td{vertical-align:middle}" +
+    "body dialog#dlg-doe-equip .de-tab td.de-act{white-space:nowrap}" +
+    "body dialog#dlg-doe-equip .de-act .doe-mini{display:inline-block !important; margin:1px 2px !important}" +
+    "body dialog#dlg-doe-equip .de-age{margin:8px 0}" +
+    "body dialog#dlg-doe-equip .de-age select{font:13px 'Segoe UI', system-ui, sans-serif; padding:3px 6px}" +
+    "body dialog#dlg-doe-equip .de-sans{color:#8a8577; font-style:italic}" +
+    "body dialog#dlg-doe-equip .de-msg{min-height:1.4em; color:#1858a8; font-weight:600}" +
+    "body dialog .doe-lien a{color:#1858a8; word-break:break-all}";
+  document.head.appendChild(st);
+})();
+
+/* ---------------------------------------------------------------------
+   132.7 · LES POINTS D'ENTRÉE
+   Le panneau de l'enseignant (module 129), le registre DOE (module 61), une
+   commande « doe-equip » — fermée en Vitrine, comme le reste du module
+   Capteur | Réel (même règle que les modules 123 et 131).
+   --------------------------------------------------------------------- */
+T123_SANS_BOUTON["doe-equip"] = "capteurs";
+var _executerAvant132 = executer;
+executer = function(action){
+  if(action === "doe-equip"){
+    if(typeof t123Membre === "function" && !t123Membre()){
+      var k = t123ModuleDeLaCommande(action);
+      if(k && !t123ModulePermis(k)){ t123Dire(PREFS_DEFS[k].nom); return; }
+    }
+    t132Ouvrir();
+    return;
+  }
+  return _executerAvant132.apply(this, arguments);
+};
+var _t129PanneauHTMLAvant132 = t129PanneauHTML;
+t129PanneauHTML = function(){
+  var h = _t129PanneauHTMLAvant132.apply(this, arguments), n = t132Liste(false).length;
+  var bloc = '<div class="t118-ligne"><b>DOE / BIM GEM</b><button class="cap-cmd" id="t132-doe" title="Une fiche produit par équipement réglé ici : produit réel, dimensionné sur ce bâtiment ; numéros de série, dates et entreprises inventés">📄 Fiches des équipements…</button>' +
+    '<span class="t118-note">' + (n ? n + " fiche" + (n > 1 ? "s" : "") + " créée" + (n > 1 ? "s" : "") + " dans le projet" : "Aucune fiche : à créer après l’enquête — elles révèlent le bâtiment réel") + '</span></div>';
+  var i = h.indexOf('<div class="t118-ligne" id="t129-bilan">');
+  return i >= 0 ? h.slice(0, i) + bloc + h.slice(i) : h;
+};
+var _t129LierAvant132 = t129Lier;
+t129Lier = function(){
+  var r = _t129LierAvant132.apply(this, arguments), b = document.getElementById("t132-doe");
+  if(b) b.onclick = function(){ executer("doe-equip"); };
+  return r;
+};
+var _doeRemplirRegistreAvant132 = doeRemplirRegistre;
+doeRemplirRegistre = function(d){
+  var r = _doeRemplirRegistreAvant132.apply(this, arguments);
+  try {
+    var zone = d.querySelector(".doe-outils");
+    if(zone && t132Disponible() && !d.querySelector("#t132-registre")){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn-plein"; b.id = "t132-registre";
+      b.textContent = "Fiches des équipements (Capteur | Réel)…";
+      b.addEventListener("click", function(){ d.close(); executer("doe-equip"); });
+      zone.insertBefore(b, zone.firstChild);
+    }
+  } catch(_e){}
+  return r;
+};
+/* l'aide de Capteur | Réel (module 131) : un paragraphe de plus aux équipements — jamais montré en mode enquête */
+var _t131EquipAvant132 = T131_CONSTRUIT.equip;
+T131_CONSTRUIT.equip = function(){
+  var h = _t131EquipAvant132.apply(this, arguments), d = null;
+  try { d = t131Donnees(); } catch(_e){ d = null; }
+  if(d && d.enquete) return h;
+  return h + '<h4>Les fiches DOE / BIM GEM des équipements</h4>' +
+    '<p>Le bouton « Fiches des équipements… » du panneau de l’enseignant crée, pour chaque équipement posé, la <b>fiche produit</b> du module DOE / BIM GEM : ' +
+    'un produit réel du commerce, dont la puissance, le nombre ou la surface sont <b>dimensionnés sur ce bâtiment</b> (besoin de chaleur, occupants, baies). ' +
+    'Les numéros de série, les dates, les entreprises et les téléphones sont <b>inventés</b> — chaque fiche le dit. Elles sont rangées dans le projet, ' +
+    'ne sont jamais réécrites si on les protège par un mot de passe, et sont masquées en mode enquête, car elles révéleraient le bâtiment réel.</p>';
+};
+
+/* ---------------------------------------------------------------------
+   132.8 · ESSAIS
+   --------------------------------------------------------------------- */
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"9.99 · Fiches DOE / BIM GEM des équipements de Capteur | Réel : un produit pour chaque réglage, dimensionné sur le bâtiment, dates cohérentes, téléphones fictifs, fiche A4 sans texte coupé, registre, fiche protégée respectée, mode enquête",
+    f:function(){
+      var r = [], E0 = JSON.stringify(capteursEtat()), eq0 = S.doeEquip, essai = window.T129_PARC_ESSAI, mode0 = t118ModeProf, auj = doeAujourdhui();
+      try {
+        window.T129_PARC_ESSAI = true;
+        if(!capteursRecalculer(true)) return null;
+        t118ModeProf = function(){ return true; };
+        t129Ecrire({fen:"fe", iso:"ite", vmc:"hygro", chauf:"pac", ecs:"thermo", pv:6, eol:2.5, thermo:true});
+        CAPT.sig = ""; capteursRecalculer(true);
+        var C = t132Contexte();
+        if(!C) return null;
+        delete S.doeEquip;
+        /* 1 · un modèle pour chaque réglage de Capteur | Réel, et rien de laissé en blanc */
+        var paires = [], lire = function(code, liste, sauf){ liste.forEach(function(o){ if(sauf.indexOf(o[0]) < 0) paires.push([code, o[0]]); }); };
+        lire("fen", T129_FEN, ["maquette"]); lire("iso", T129_ISO, ["maquette", "aucune"]); lire("vmc", T129_VMC, ["maquette", "naturelle"]);
+        lire("chauf", T129_CHAUF, ["non"]); lire("ecs", T129_ECS, ["non"]);
+        T129_PV.forEach(function(v){ if(v > 0) paires.push(["pv", String(v)]); });
+        T129_EOL.forEach(function(v){ if(v > 0) paires.push(["eol", String(v)]); });
+        paires.push(["thermo", "std"], ["cptelec", "linky"], ["cpteau", "std"], ["cptgaz", "gazpar"], ["cptprod", "prod"]);
+        T132_CODES.forEach(function(K){ if(!paires.some(function(p){ return p[0] === K[0]; })) r.push("aucun réglage de Capteur | Réel ne mène à l’équipement « " + K[2] + " »"); });
+        var A0 = t132Applicabilite(C);
+        Object.keys(A0).forEach(function(k){
+          if(A0[k].opt !== undefined && !paires.some(function(p){ return p[0] === k && p[1] === String(A0[k].opt); })) r.push("le réglage « " + A0[k].opt + " » de « " + k + " » n’a pas de modèle de fiche");
+        });
+        var cv = document.createElement("canvas"); cv.width = DOE_W; cv.height = DOE_H;
+        var g = cv.getContext("2d"), vu = [];
+        var espion = new Proxy(g, {
+          get:function(o, k){ var v = o[k]; return typeof v === "function" ? function(){ if(k === "fillText") vu.push(String(arguments[0])); return v.apply(o, arguments); } : v; },
+          set:function(o, k, v){ o[k] = v; return true; }});
+        var SERIES = {an6:/^\d{4}-\d{6}$/, hex:/^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/, lot:/^LOT \d{2}-\d{4}-[A-K]$/, prm:/^\d{2}( \d{3}){4}$/, aucun:/^Non documenté$/};
+        paires.forEach(function(p){
+          var nom = p[0] + "/" + p[1], T = null, b = null;
+          try { T = t132Gabarit(p[0], p[1], C); b = t132Construire(p[0], p[1], C, "auto"); } catch(e){ r.push(nom + " : " + e.message); return; }
+          if(!T || !b){ r.push(nom + " : pas de modèle"); return; }
+          if(!T.des || !T.fab || !T.ref) r.push(nom + " : désignation, fabricant ou référence vide");
+          if(!/^Ifc[A-Za-z]+$/.test(T.ifc)) r.push(nom + " : classe IFC « " + T.ifc + " »");
+          if(!DOE_REGIMES[T.regime]) r.push(nom + " : régime « " + T.regime + " » inconnu");
+          if(!SERIES[T.sn]){ r.push(nom + " : type de série « " + T.sn + " » inconnu"); return; }
+          if(T.lien && !/^https:\/\/[^\s"'<>]+$/.test(T.lien)) r.push(nom + " : lien invalide");
+          ["car", "ops", "docs", "obs"].forEach(function(k){ if(!Array.isArray(T[k]) || !T[k].length) r.push(nom + " : « " + k + " » vide"); });
+          var f = b.fiche, brut = JSON.stringify(f);
+          if(/undefined|NaN|\[object|\bnull\b/.test(brut)) r.push(nom + " : valeur non rendue (undefined, NaN, null)");
+          Object.keys(DOE_VIDE).forEach(function(k){ if(typeof f[k] !== "string") r.push(nom + " : champ « " + k + " » absent ou pas du texte"); });
+          if(!SERIES[T.sn].test(f.serie)) r.push(nom + " : n° de série « " + f.serie + " » hors format");
+          (brut.match(/0\d(?: \d\d){4}/g) || []).forEach(function(n){ if(n.indexOf("05 36 49") !== 0) r.push(nom + " : téléphone « " + n + " » hors de la plage de fiction"); });
+          if(JSON.stringify(t132Construire(p[0], p[1], C, "auto").fiche) !== brut) r.push(nom + " : la fiche n’est pas reproductible");
+          var pose = doeDate(f.datePose), rec = doeDate(f.dateReception), lv = f.derniereVisite ? doeDate(f.derniereVisite) : null;
+          if(!pose || !rec || pose > rec || rec > auj) r.push(nom + " : dates de pose et de réception incohérentes (" + f.datePose + ", " + f.dateReception + ")");
+          if(f.derniereVisite && (!lv || lv < pose || lv > auj)) r.push(nom + " : dernière visite hors de la vie de l’équipement (" + f.derniereVisite + ")");
+          var Kx = doeCalculs(f, auj, b.regime);
+          if(Kx.visite.code === "echu" && Kx.prochaine && doeJours(Kx.prochaine, auj) > (parseFloat(f.periodiciteMois) || 0) * 31 + 40) r.push(nom + " : visite en retard de plus d’une période (" + Kx.visite.txt + ")");
+          if(f.garantieAns !== "" && !(parseFloat(f.garantieAns) > 0)) r.push(nom + " : garantie « " + f.garantieAns + " »");
+          if(f.periodiciteMois !== "" && !(parseFloat(f.periodiciteMois) > 0)) r.push(nom + " : périodicité « " + f.periodiciteMois + " »");
+          if(!/fictifs/.test(f.observations)) r.push(nom + " : la fiche ne dit pas que ses données sont inventées");
+          /* le dessin A4 : aucun texte coupé, pictogramme compris */
+          var ent = {kind:"equip", obj:{id:"eq-" + p[0], code:p[0], opt:String(p[1]), ifc:b.ifc, regime:b.regime, desc:b.desc, doe:{v:1, fiche:f}}, niv:null, sel:{equipId:"eq-" + p[0]}, rang:t132Cat(p[0]).rang};
+          vu.length = 0;
+          try { doeDessinerFiche(espion, {identite:doeIdentite(ent), fiche:f, regime:doeRegime(ent)}); } catch(e){ r.push(nom + " : le dessin échoue : " + e.message); return; }
+          var coupes = vu.filter(function(t){ return /…$/.test(t); });
+          if(coupes.length) r.push(nom + " : texte coupé sur la fiche A4 : « " + coupes[0] + " »");
+          if(vu.indexOf("pictogramme · photo du produit à ajouter") < 0) r.push(nom + " : pas de pictogramme à la place de la photo");
+          if(f.lien && !vu.some(function(t){ return t.indexOf(f.lien.slice(0, 12)) === 0; })) r.push(nom + " : le lien n’est pas dessiné sur la fiche");
+        });
+        /* 2 · dimensionné sur le bâtiment : jamais en deçà du besoin */
+        var Cx = function(m){ return Object.assign({}, C, m); }, des = function(code, opt, ctx){ return t132Gabarit(code, opt, ctx).des; }, ref = function(code, opt, ctx){ return t132Gabarit(code, opt, ctx).ref; };
+        if(!/ 5 × 1 500 W/.test(des("chauf", "joule", Cx({pGen:7.3})))) r.push("7,3 kW ne font pas 5 convecteurs de 1 500 W : " + des("chauf", "joule", Cx({pGen:7.3})));
+        if(!/ 6 × 1 500 W/.test(des("chauf", "joule", Cx({pGen:7.6})))) r.push("7,6 kW ne font pas 6 convecteurs de 1 500 W : " + des("chauf", "joule", Cx({pGen:7.6})));
+        [[5.6, "6 kW"], [6.1, "8 kW"], [9.9, "11 kW"], [30, "16 kW"]].forEach(function(x){
+          if(ref("chauf", "pac", Cx({pDim:x[0]})).indexOf(x[1]) < 0) r.push("pompe à chaleur pour " + x[0] + " kW : " + ref("chauf", "pac", Cx({pDim:x[0]})) + " au lieu de " + x[1]);
+        });
+        if(ref("chauf", "gaz", Cx({pGen:24})).indexOf("F 25") < 0 || ref("chauf", "gaz", Cx({pGen:26})).indexOf("F 30") < 0) r.push("la chaudière gaz ne suit pas le besoin (F 25 jusqu’à 24,2 kW, F 30 au-delà)");
+        T129_PV.forEach(function(k){
+          if(!(k > 0)) return;
+          var Pv = t132PvPlan(k);
+          if(Math.abs(Pv.kwc - k) > 0.03 * k || Pv.wc < 370 || Pv.wc > 420 || Pv.n < 1) r.push(k + " kWc : " + Pv.n + " modules de " + Pv.wc + " Wc font " + Pv.kwc + " kWc");
+        });
+        /* 3 · la génération : fiches rangées dans le projet, entrées au registre, entièrement lisibles */
+        var res = t132Generer({tout:true});
+        var attendus = ["fen", "iso", "vmc", "chauf", "thermo", "ecs", "pv", "eol", "cptelec", "cpteau", "cptprod"];
+        if(res.creees.join() !== attendus.join()) r.push("fiches créées : " + res.creees.join() + " au lieu de " + attendus.join());
+        if(!res.sansObjet.some(function(x){ return x.code === "cptgaz"; })) r.push("un bâtiment sans gaz reçoit un compteur de gaz");
+        if((S.doeEquip || []).length !== attendus.length) r.push(((S.doeEquip || []).length) + " fiches dans le projet au lieu de " + attendus.length);
+        if(doeFiches().filter(function(e){ return e.kind === "equip"; }).length !== attendus.length) r.push("les fiches des équipements n’entrent pas toutes au registre");
+        var lr = doeLignesRegistre().filter(function(x){ return x.e.kind === "equip"; });
+        if(lr.length !== attendus.length || lr.some(function(x){ return !x.K || !x.fiche; })) r.push("le registre ne calcule pas les échéances des équipements");
+        var nEchu = lr.filter(function(x){ return x.K.etatFab.code === "echu" || x.K.legales.some(function(l){ return l.etat.code === "echu"; }); }).length;
+        var nRetard = lr.filter(function(x){ return x.K.visite.code === "echu"; }).length;
+        if(!nEchu) r.push("aucune garantie échue parmi les fiches : le registre ne montrerait rien à lire");
+        if(!nRetard) r.push("aucune visite en retard parmi les fiches : le registre ne montrerait rien à lire");
+        var eChauf = doeEntreeParId("eq-chauf");
+        if(!eChauf || !/^Générateur de chauffage E4/.test(doeTitre(eChauf))) r.push("titre de la fiche du générateur : " + (eChauf ? doeTitre(eChauf) : "fiche introuvable"));
+        if(doeRegime(doeEntreeParId("eq-cptelec")) !== "reseau" || doeCalculs(doeFicheClaire(doeEntreeParId("eq-cptelec").obj), null, "reseau").legales.length) r.push("un compteur du distributeur reçoit des garanties de construction");
+        if(doeCalculs(doeFicheClaire(doeEntreeParId("eq-fen").obj), null, doeRegime(doeEntreeParId("eq-fen"))).legales.length !== 3) r.push("des fenêtres perdent l’une de leurs trois garanties légales");
+        if(doeCalculs(doeFicheClaire(eChauf.obj), null, doeRegime(eChauf)).legales.length !== 2) r.push("un générateur de chauffage reçoit une garantie décennale");
+        var img = doeImageFond({type:"doe", elemId:"eq-chauf"});
+        if(!img || img.width !== DOE_W) r.push("la fiche d’un équipement ne se pose pas sur une feuille d’esquisse");
+        if(JSON.parse(instantaneProjet()).doeEquip.length !== attendus.length) r.push("les fiches des équipements ne suivent pas le projet (enregistrement, annulation)");
+        if(t132Generer().creees.length) r.push("une seconde génération crée des fiches déjà là");
+        /* 4 · le réglage change : la fiche se refait ; l'équipement nouveau reçoit la sienne */
+        t129Ecrire({chauf:"gaz"}); CAPT.sig = ""; capteursRecalculer(true);
+        var res2 = t132Generer({codes:["chauf"]});
+        if(res2.remplacees.join() !== "chauf" || t132Enreg("chauf").opt !== "gaz" || !/Chaudière gaz/.test(t132Enreg("chauf").desc)) r.push("changer le générateur ne refait pas sa fiche");
+        var res2b = t132Generer();
+        if(res2b.creees.join() !== "cptgaz") r.push("le gaz posé ne reçoit pas son compteur : " + res2b.creees.join());
+        /* 5 · l'âge de l'installation fixe les garanties échues */
+        t132Generer({codes:["fen"], age:"douze"});
+        var K12 = doeCalculs(doeFicheClaire(t132Enreg("fen")), null, "ouvrage");
+        if(K12.legales.some(function(l){ return l.etat.code !== "echu"; })) r.push("12 ans : une garantie légale n’est pas échue");
+        t132Generer({codes:["fen"], age:"deux"});
+        var K2 = doeCalculs(doeFicheClaire(t132Enreg("fen")), null, "ouvrage");
+        if(K2.legales[0].etat.code !== "echu" || K2.legales[1].etat.code !== "echu" || K2.legales[2].etat.code === "echu") r.push("2 ans : parfait achèvement et biennale échus, décennale en cours attendus");
+        t132Generer({codes:["fen"], age:"neuve"});
+        var K0 = doeCalculs(doeFicheClaire(t132Enreg("fen")), null, "ouvrage");
+        if(K0.legales.some(function(l){ return l.etat.code === "echu"; }) || K0.etatFab.code === "echu") r.push("installation neuve : une garantie est échue");
+        /* 6 · une fiche protégée n'est jamais réécrite */
+        var rv = t132Enreg("vmc"); rv.doe = {v:1, protege:true, iter:1000, sel:"AAAA", iv:"AAAA", chiffre:"QUJDRA=="}; _doeOuvertes.delete(rv.id);
+        var res3 = t132Generer({codes:["vmc", "iso"]});
+        if(res3.protegees.join() !== "vmc" || t132Enreg("vmc").doe.chiffre !== "QUJDRA==") r.push("une fiche protégée est réécrite");
+        if(doeFicheClaire(t132Enreg("vmc"))) r.push("une fiche protégée se lit sans mot de passe");
+        if(t132Supprimer(["vmc"]).protegees.join() !== "vmc" || !t132Enreg("vmc")) r.push("une fiche protégée se supprime depuis la fenêtre des équipements");
+        /* 7 · la fenêtre : une ligne par équipement, les bonnes cases cochées, créer d'un clic */
+        delete S.doeEquip; CAPT.sig = ""; capteursRecalculer(true);
+        var dlg = t132Ouvrir();
+        if(!dlg || !dlg.open) r.push("la fenêtre des fiches ne s’ouvre pas");
+        else {
+          if(dlg.querySelectorAll("tr[data-de-ligne]").length !== T132_CODES.length) r.push("la fenêtre n’a pas une ligne par équipement");
+          if(dlg.querySelectorAll("[data-de-code]:checked").length !== 12) r.push(dlg.querySelectorAll("[data-de-code]:checked").length + " cases cochées au départ, 12 attendues (11 équipements + compteur de gaz)");
+          dlg.querySelector('[data-de="generer"]').click();
+          if((S.doeEquip || []).length !== 12) r.push("« Créer les fiches cochées » : " + (S.doeEquip || []).length + " fiches au lieu de 12");
+          dlg = document.getElementById("dlg-doe-equip");
+          if(!dlg || dlg.querySelectorAll(".doe-b-ok").length !== 12) r.push("la fenêtre ne montre pas les douze fiches créées");
+          if(dlg && dlg.open) dlg.close();
+        }
+        executer("doe-equip");
+        var dlg2 = document.getElementById("dlg-doe-equip");
+        if(!dlg2 || !dlg2.open) r.push("la commande « doe-equip » n’ouvre pas la fenêtre des fiches");
+        if(dlg2 && dlg2.open) dlg2.close();
+        var cmd = t123ModuleDeLaCommande("doe-equip");
+        if(cmd !== "capteurs") r.push("la commande « doe-equip » n’appartient pas au module Capteur | Réel : rien ne la ferme en Vitrine");
+        var reg = doeOuvrirRegistre(), dreg = document.getElementById("dlg-doe-registre");
+        if(!dreg || !dreg.querySelector("#t132-registre")) r.push("le registre DOE n’offre pas la fenêtre des équipements");
+        if(dreg && dreg.open) dreg.close();
+        if(t129PanneauHTML().indexOf('id="t132-doe"') < 0) r.push("le panneau de l’enseignant n’a pas son bouton « Fiches des équipements… »");
+        /* 8 · le mode enquête cache les fiches : elles trahiraient le bâtiment */
+        var nFiches = t132Liste(false).length;
+        t117Prof(true).enquete = true; t118ModeProf = function(){ return false; };
+        if(t132Entrees().length || doeFiches().some(function(e){ return e.kind === "equip"; })) r.push("les fiches des équipements se lisent en mode enquête");
+        if(t132Ouvrir()) r.push("la fenêtre des fiches s’ouvre en mode enquête");
+        if(doeEntreeParId("eq-chauf")) r.push("une fiche d’équipement se retrouve par son identifiant en mode enquête");
+        var he = ""; try { he = T131_CONSTRUIT.equip(); } catch(_e0){}
+        if(/Fiches des équipements|fiches DOE/.test(he)) r.push("l’aide parle des fiches d’équipements en mode enquête");
+        t118ModeProf = function(){ return true; };
+        if(t132Entrees().length !== nFiches) r.push("l’enseignant ne retrouve pas les fiches en mode enquête");
+        if(!/fiches DOE \/ BIM GEM des équipements/i.test(T131_CONSTRUIT.equip())) r.push("l’aide n’explique pas les fiches des équipements");
+        delete t117Prof(true).enquete;
+        /* 9 · le lien : seuls http et https sont cliquables ; le champ existe ; le CSV le porte */
+        if(doeLienHTML({lien:"javascript:alert(1)"}) !== "" || doeLienHTML({lien:"https://exemple.fr/a\"onmouseover=\"x"}) !== "" || doeLienHTML({lien:"data:text/html,x"}) !== "") r.push("un lien dangereux devient cliquable");
+        var lh = doeLienHTML({lien:"https://www.thermor.fr/produits/x"});
+        if(lh.indexOf('<a href="https://www.thermor.fr/produits/x"') < 0 || lh.indexOf('rel="noopener noreferrer"') < 0) r.push("un lien https n’est pas rendu cliquable avec rel=noopener");
+        if(!("lien" in DOE_VIDE)) r.push("la fiche n’a pas de champ « lien »");
+        if(!DOE_CHAMPS[0].champs.some(function(c){ return c[0] === "lien"; })) r.push("le formulaire de la fiche n’a pas le champ « lien »");
+        if(String(doeExporterRegistre).indexOf("Page du fabricant") < 0 || String(doeExporterRegistre).indexOf("f.lien") < 0) r.push("le registre CSV ne porte pas la page du fabricant");
+        return r;
+      } finally {
+        window.T129_PARC_ESSAI = essai; t118ModeProf = mode0;
+        S.capteurs = JSON.parse(E0); CAPT.sig = ""; try { capteursRecalculer(true); } catch(_e){}
+        if(eq0 === undefined) delete S.doeEquip; else S.doeEquip = eq0;
+        _doeOuvertes.clear(); _doeCacheFond.clear();
+        ["dlg-doe-equip", "dlg-doe-registre"].forEach(function(id){ var x = document.getElementById(id); if(x && x.open) x.close(); });
+        try { majTout(); } catch(_e2){}
+      }
+    }});
+}
+/* ===== MODULE 132 : FIN ===== */
 </script>
 <style>
 /* ---- tutoriel d'outil + défis (v3.13) ---- */
