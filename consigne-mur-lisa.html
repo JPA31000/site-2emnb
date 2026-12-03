@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consigne : le mur complet de la maison Lisa · 2EMNB</title>
+<meta name="description" content="Application du projet Restaurant scolaire : analyser le descriptif sommaire de la maison Lisa, identifier les lots qui composent le mur complet, puis faire un croquis légendé avec l’épaisseur des couches.">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7f4ec'/%3E%3Cpath d='M6 25l2-7L21 5l5 5-13 13z' fill='%23f2c14e' stroke='%232a2a2a' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M6 25l2-7 5 5z' fill='%23f1dfc0' stroke='%232a2a2a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* 2EMNB — consigne de l'application « le mur complet de la maison Lisa » (style « carnet de croquis ») */
+:root{--papier:#f7f4ec;--fiche:#fffdf7;--gr:#2a2a2a;--gr2:rgba(42,42,42,.68);--gr3:rgba(42,42,42,.2);--rouge:#c93b31;--bleu:#2f6fd6;--vert:#3d9a5f;--jaune:rgba(255,222,40,.55);--pj:#fff1a8;
+  --main:"Architects Daughter","Segoe Print","Comic Sans MS",cursive;--texte:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--gut:clamp(16px,4vw,56px);--ombre:0 1px 1px rgba(0,0,0,.05),0 22px 40px -28px rgba(0,0,0,.55)}
+*{box-sizing:border-box}
+body{margin:0;font:400 17.5px/1.6 var(--texte);color:var(--gr);background:var(--papier);background-image:linear-gradient(rgba(47,111,214,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,214,.08) 1px,transparent 1px);background-size:22px 22px}
+a{color:var(--bleu)}
+:focus-visible{outline:2.5px dashed var(--bleu);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px var(--gut);border-bottom:1.5px solid var(--gr3)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--gr);text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo b{display:block;font:400 24px/1 var(--main)}
+.logo small{display:block;font:400 13px var(--texte);color:var(--gr2)}
+.retour{font:400 19px var(--main);text-decoration:none}
+main{max-width:880px;margin:0 auto;padding:clamp(24px,5vw,54px) var(--gut) 60px}
+.sur{margin:0;font:400 18px var(--main);color:var(--rouge)}
+h1{margin:4px 0 0;font:400 clamp(2.2rem,5.5vw,3.8rem)/1.08 var(--main)}
+h1 .entoure{position:relative;display:inline-block;color:var(--rouge);padding:0 .08em}
+h1 .entoure svg{position:absolute;left:-6%;top:-8%;width:112%;height:116%;overflow:visible;pointer-events:none}
+h1 .entoure path{fill:none;stroke:var(--rouge);stroke-width:2.4;vector-effect:non-scaling-stroke}
+.doc{display:inline-flex;align-items:center;gap:10px;margin:22px 0 0;padding:10px 18px 11px;font:400 19px var(--main);color:var(--rouge);text-decoration:none;background:var(--fiche);border:1.8px solid var(--rouge);border-radius:12px 15px 11px 14px;box-shadow:var(--ombre)}
+.doc:hover,.doc:focus-visible{background:linear-gradient(var(--jaune),var(--jaune)) 0 100%/100% 40% no-repeat var(--fiche)}
+.probleme{display:block;margin:30px 0 0;padding:16px 20px;background:var(--pj);font:400 20px/1.4 var(--main);box-shadow:0 10px 14px -10px rgba(0,0,0,.45);transform:rotate(-.6deg)}
+.probleme small{display:block;font-size:14px;letter-spacing:.08em;color:var(--rouge)}
+h2{margin:44px 0 14px;font:400 clamp(1.6rem,3vw,2.2rem) var(--main)}
+h2 span{border-bottom:3px solid var(--rouge)}
+ol.etapes{list-style:none;counter-reset:e;margin:0;padding:0;display:grid;gap:18px}
+ol.etapes>li{counter-increment:e;position:relative;padding:18px 22px 18px 78px;background:var(--fiche);box-shadow:var(--ombre);border-radius:3px 7px 5px 6px}
+ol.etapes>li::before{content:counter(e);position:absolute;left:18px;top:16px;display:grid;place-items:center;width:42px;height:42px;font:400 22px var(--main);color:var(--rouge);border:2px solid var(--rouge);border-radius:52% 48% 55% 45%/48% 55% 45% 52%}
+ol.etapes h3{margin:0 0 4px;font:400 22px var(--main)}
+ol.etapes p{margin:6px 0 0;color:var(--gr2)}
+ol.etapes ul{margin:8px 0 0;padding-left:20px;color:var(--gr2)}
+ol.etapes li li{margin:3px 0}
+table{width:100%;margin:12px 0 0;border-collapse:collapse;font-size:15.5px;background:#fff}
+th,td{padding:7px 9px;border:1px solid var(--gr3);text-align:left}
+th{font:400 15px var(--main);background:rgba(47,111,214,.08)}
+td{height:34px}
+.rendu{margin:12px 0 0;padding:16px 20px;background:var(--fiche);box-shadow:var(--ombre);border-left:5px solid var(--vert)}
+.rendu ul{margin:6px 0 0;padding-left:20px}
+.astuce{margin:24px 0 0;padding:14px 18px;border:1.8px dashed var(--bleu);border-radius:10px 13px 9px 12px;font-size:16px;color:var(--gr)}
+.astuce b{font:400 18px var(--main);color:var(--bleu)}
+.pied{padding:26px var(--gut) 34px;border-top:1.5px solid var(--gr3);font-size:14px;color:var(--gr2)}
+.pied__base{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+@media (max-width:600px){ol.etapes>li{padding:16px 16px 16px 64px}ol.etapes>li::before{left:12px;width:38px;height:38px}}
+@media print{.nav,.doc,.pied{display:none}body{background:#fff}ol.etapes>li,.rendu{box-shadow:none;border:1px solid #999}}
+</style>
+</head>
+<body id="haut">
+<header class="nav">
+  <a class="logo" href="index.html" aria-label="2EMNB, retour à l’accueil du carnet">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27l2.6-8.4L21.5 4.7l5.8 5.8L13.4 24.4z" fill="#f2c14e" stroke="#2a2a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27l2.6-8.4 5.8 5.8z" fill="#f1dfc0" stroke="#2a2a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27l1.2-3.9 2.7 2.7z" fill="#2a2a2a"/></svg>
+    <span><b>2EMNB</b><small>projet 01 · application</small></span>
+  </a>
+  <a class="retour" href="index.html#projets">← Accueil du carnet</a>
+</header>
+<main>
+  <p class="sur">Projet 01 · Restaurant scolaire · application</p>
+  <h1>Le mur complet de la maison <span class="entoure">Lisa<svg viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M20 46C14 14 160 0 188 26C212 50 140 80 60 72C10 66 2 40 34 18C56 6 96 6 124 9"/></svg></span></h1>
+  <a class="doc" href="restaurant-scolaire/descriptif-sommaire-lisa.pdf" target="_blank" rel="noopener">Le descriptif sommaire (PDF) ↗<span class="sr"> (nouvel onglet)</span></a>
+  <p class="probleme"><small>PROBLÉMATIQUE</small>De quoi est fait un mur extérieur de la maison, de l’extérieur jusqu’à l’intérieur, et quelle est son épaisseur ?</p>
+
+  <h2><span>Ce que vous devez faire</span></h2>
+  <ol class="etapes">
+    <li>
+      <h3>Analyser le descriptif sommaire</h3>
+      <p>Lisez le descriptif en entier. Il est rangé en <b>articles numérotés</b> (01 Implantation, 02 Terrassements…) : chacun correspond à un <b>lot</b>, c’est-à-dire à une partie des travaux confiée à une entreprise.</p>
+      <p>Surlignez tout ce qui parle des <b>murs extérieurs</b> : la matière, l’épaisseur et la localisation (zone habitable, garage, partie nuit…).</p>
+    </li>
+    <li>
+      <h3>Identifier les lots qui composent le mur complet</h3>
+      <p>Un mur complet est fait de plusieurs couches, posées par plusieurs lots. Retrouvez-les <b>dans l’ordre, de l’extérieur vers l’intérieur</b>, et remplissez le tableau :</p>
+      <table>
+        <thead><tr><th>Ordre</th><th>Couche (matériau)</th><th>N° et nom du lot</th><th>Épaisseur</th></tr></thead>
+        <tbody>
+          <tr><td>1 (extérieur)</td><td></td><td></td><td></td></tr>
+          <tr><td>2</td><td></td><td></td><td></td></tr>
+          <tr><td>3</td><td></td><td></td><td></td></tr>
+          <tr><td>4 (intérieur)</td><td></td><td></td><td></td></tr>
+          <tr><th scope="row" colspan="3">Épaisseur totale du mur</th><td></td></tr>
+        </tbody>
+      </table>
+      <p>Choisissez le mur extérieur de la <b>zone habitable</b>. Toutes les lignes ne seront peut-être pas utiles, ou il en faudra une de plus : c’est le descriptif qui décide.</p>
+    </li>
+    <li>
+      <h3>Faire un croquis légendé du mur</h3>
+      <p>Dessinez à main levée une <b>coupe</b> du mur (le mur vu coupé, comme sur un plan), à une échelle proche du <b>1/5</b> :</p>
+      <ul>
+        <li>une bande par couche, dans l’ordre, de l’extérieur (à gauche) vers l’intérieur (à droite) ;</li>
+        <li>une <b>légende</b> pour chaque couche : le matériau et le numéro du lot ;</li>
+        <li>une <b>cote</b> pour l’<b>épaisseur de chaque couche</b>, puis l’épaisseur totale ;</li>
+        <li>« extérieur » et « intérieur » écrits de chaque côté, un titre, votre nom et la date.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2><span>À rendre</span></h2>
+  <div class="rendu">
+    <ul>
+      <li>le tableau des couches, rempli ;</li>
+      <li>le croquis légendé et coté.</li>
+    </ul>
+  </div>
+  <p class="astuce"><b>Pour aller plus loin.</b> La partie nuit (chambres) n’a pas la même façade : refaites le tableau et le croquis pour ce mur-là, puis comparez les deux épaisseurs.</p>
+</main>
+<footer class="pied">
+  <div class="pied__base"><span>© 2026 · 2EMNB — Lycée Urbain Vitry</span><span>Dessiné à la main · <a href="licence.html">CC BY-NC-SA 4.0</a> <a class="pied__stat" href="stat.html" title="Statistiques de fréquentation (accès enseignant)" style="padding:0 .55em 1px;border:1.4px solid currentColor;border-radius:9px 11px 8px 10px;text-decoration:none">Stat</a></span><a href="#haut">Haut de page ↑</a></div>
+</footer>
+<!--stat--><script src="stats.js"></script><!--/stat--></body>
+</html>
