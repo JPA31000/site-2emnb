@@ -492,7 +492,7 @@ dialog.dlg-accueil .note-dlg{text-align:center}
   <div id="attente-voile"></div>
   <div id="attente-bas">
     <p id="attente-titre">Atelier Maquette Numérique</p>
-    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 9.99</span></p>
+    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 10.2</span></p>
     <div id="attente-licence" role="note">
       <p class="al-titre">Licence Creative Commons <b>CC BY-NC-SA 4.0</b></p>
       <p class="al-texte">Libre pour enseigner et apprendre, à trois conditions : citer l’auteur · pas d’usage commercial · partager les adaptations dans les mêmes conditions.</p>
@@ -7274,6 +7274,8 @@ function dessinerCoupe(w, h){
     const g = geomToit(t);
     const sel = selToit(t.id);
     const perp = surY ? t.sens !== "x" : t.sens === "x";   // profil pentu visible ?
+    if(t.type === "deuxpans" && (t.croupe0 || t.croupe1) && typeof t133CoupeToit === "function" &&
+       t133CoupeToit(t, surY, X, Y, sel, perp, CP().pos - sg*Math.max(0, CP().profondeur))) continue;
     if(t.type === "terrasse"){
       const a = (surY ? t.x0 : t.y0) - 0.05, c = (surY ? t.x1 : t.y1) + 0.05;
       couchesToit(t, [[a, g.zb],[c, g.zb]], X, Y, sel);
@@ -7723,6 +7725,8 @@ function dessinerCharpenteCoupe(X, Y, z, axis, pos, prof){
       const l = Math.max(0.02, b.l || 0.08), h = Math.max(0.02, b.h || 0.08);
       const dv = Math.abs(vOf(b.b) - vOf(b.a));
       const du = Math.hypot(uOf(b.b) - uOf(b.a), b.b[2] - b.a[2]);
+      const biais = typeof t133Oblique === "function" ? t133Oblique(b, l, h, surY, pos, prof) : null;
+      if(biais){ biais.forEach(o => aDessiner.push(Object.assign({sel, coul:b.coul, role:b.role}, o))); continue; }
       if(dv > du){
         /* EN BOUT : la pièce s'enfonce dans la feuille. Sa largeur `l` est
            alors perpendiculaire à son axe, donc parallèle à la feuille. */
@@ -7807,10 +7811,12 @@ function dessinerCharpenteCoupe(X, Y, z, axis, pos, prof){
      dessin se construit comme le chantier — ce qui est devant recouvre. */
   aDessiner.sort((p, q) => (p.coupe ? 1 : 0) - (q.coupe ? 1 : 0) ||
                            Math.abs(q.v - pos) - Math.abs(p.v - pos));
+  const murs133 = typeof t133Masques === "function" ? t133Masques(surY, pos, pos - SENS_COUPE*Math.max(0, prof)) : [];
   for(const it of aDessiner){
     const pts = it.poly.map(([u, zz]) => [X(u), Y(zz)]);
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     ctx.save();
+    if(murs133.length && !it.coupe) t133Masquer(it, X, Y, pos, murs133);
     ctx.beginPath();
     ctx.moveTo(pts[0][0], pts[0][1]);
     for(let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
@@ -17094,7 +17100,7 @@ function dessinerAxo(w, h, zoomForce, nu){
       try { CV = (typeof couvertureDe === "function") ? couvertureDe(t) : null; } catch(_e3){}
       var MCV = CV ? COUVERTURES[CV.type] : null;
       var opCV = 1;
-      try { opCV = (typeof opaciteCouverture === "function") ? opaciteCouverture(t) : 1; }
+      try { opCV = (typeof t133Opacite === "function") ? t133Opacite(t) : opaciteCouverture(t); }
       catch(_e4){ opCV = 1; }
       /* combien de pixels vaut un mètre, ici : c'est ce qui décide du degré
          de détail — inutile de dessiner les joints d'une tuile qui fait deux
@@ -17325,7 +17331,7 @@ function dessinerAxo(w, h, zoomForce, nu){
          ou dans une coupe 3D, où le toit est ouvert exprès. */
       if(tracerOssature && (opCV < 0.95 || clip)){
         ctx.save();
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = opCV < 0.06 ? 1 : opCV < 0.95 ? 0.80 : 0.55;
         tracerOssature();
         ctx.restore();
         ctx.globalAlpha = 1;
@@ -70969,11 +70975,11 @@ function sectionToit3dHTML(){
     '<div class="ligne-prop"><label>Ossature</label><b>' +
     (!aCharp ? "aucune" : (vueCharp ? "affichée" : "masquée")) + '</b></div>';
 
-  if(aCouv && aCharp && vueCharp && tr < 15)
+  if(aCouv && aCharp && vueCharp && tr < 15 && !(typeof t133Visible === "function" && t133Visible()))
     h += '<p class="note" style="border-left:2px solid var(--ambre); padding-left:8px">' +
       'La couverture est <b>pleine</b> : elle cache l’ossature qu’elle porte. ' +
-      'Monter la <b>transparence</b>, dans la section Couverture ci-dessous, ' +
-      'laisse voir la charpente sans la retirer du modèle.</p>';
+      'Cliquer <b>« Charpente »</b> dans la barre de la vue, ou monter la ' +
+      '<b>transparence</b> dans la section Couverture ci-dessous, la laisse voir.</p>';
   else
     h += '<p class="note">En 3D, la toiture se règle <b>sans être sélectionnée</b> — on ne ' +
       'clique pas un versant en volume. Les sections qui suivent — forme, charpente, ' +
@@ -71174,8 +71180,8 @@ function poserBoutonCharpente(){
   b.id = "m-charpente";
   b.type = "button";
   b.dataset.action = "voir-charpente";
-  b.title = "Rendre la couverture translucide pour lire la charpente dessous — " +
-            "en 3D et en façade. Le modèle n’est pas modifié.";
+  b.title = "Voir la charpente sous la toiture, dans les deux vues 3D : la couverture " +
+            "devient translucide, ou se dépose. Cliquer de nouveau referme le toit.";
   b.textContent = "Voir la charpente";
   g.appendChild(b);
   b.addEventListener("click", function(){ executer("voir-charpente"); b.blur(); });
@@ -81813,7 +81819,7 @@ function rbxBarre(sc, chemin, nom, a, b, l, h, mat){
   var d = rbxSous(b, a), L = Math.hypot(d[0], d[1], d[2]);
   if(L < 1e-4) return;
   d = rbxMul(d, 1 / L);
-  var w = Math.abs(d[2]) > 0.999 ? [1, 0, 0] : rbxNorme([-d[1], d[0], 0]);
+  var w = Math.hypot(d[0], d[1]) < 1e-5 ? [1, 0, 0] : rbxNorme([-d[1], d[0], 0]);
   var u = rbxCroix(w, d);
   if(u[2] < 0){ w = rbxMul(w, -1); u = rbxMul(u, -1); }
   var W = rbxMul(w, l / 2), H = rbxMul(u, h / 2);
@@ -101881,7 +101887,7 @@ function tr3dMoteur(){
   gSol.rotateX(-Math.PI / 2);                          // à plat : la normale devient (0, 1, 0)
   var mSol = tr3dNuanceur(null, [TR3D_SOL[0], TR3D_SOL[1], TR3D_SOL[2], 1]);
   mSol.polygonOffset = true; mSol.polygonOffsetFactor = 1; mSol.polygonOffsetUnits = 4;
-  mSol.clipping = false;                               // (9.73) une coupe tranche la maquette, pas le sol
+  t134SolEntier(mSol);                                 // une coupe tranche la maquette, pas le sol
   _tr3d.sol = new THREE.Mesh(gSol, mSol);
   _tr3d.sol.renderOrder = 0;
   _tr3d.scene.add(_tr3d.sol);
@@ -103181,11 +103187,7 @@ if(typeof AUTOTESTS !== "undefined"){
    partagent : régler l'une règle l'autre, en vue double aussi.
 
    La carte graphique fait la coupe (un plan de Three.js, appliqué à tous les
-   matériaux) et le poché par le tampon de gabarit : on compte, pixel par
-   pixel, les faces arrière et avant des volumes coupés ; là où il reste
-   plus de faces arrière, on est dans la matière — un carré noir posé sur le
-   plan ne se peint que là. La maquette de l'export est faite de volumes
-   fermés (murs, dalles, planches) : c'est ce qui rend le compte juste.
+   matériaux) ; le poché des sections est calculé (module 134, v10.1).
 
    Le rayon de la désignation (99.3) ignore ce qui est coupé : un clic sur
    le poché d'un mur désigne ce mur, par sa face du fond.
@@ -103222,52 +103224,12 @@ tr3dVisible = function(x, y, z){
 
 /* ---------------------------------------------------------------------
    100.2 · LE RENDU : COUPE ET POCHÉ
-   Pour chaque objet opaque de la maquette, deux doubles qui partagent sa
-   géométrie : ses faces arrière ajoutent 1 au gabarit, ses faces avant
-   retirent 1, sans rien peindre. Le poché, un grand carré noir sur le
-   plan, ne se peint que là où le compte n'est pas nul. Le verre et le sol,
-   qui ne sont pas des volumes, n'y prennent pas part.
+   La carte reçoit le plan ; la section pochée vient du module 134.
    --------------------------------------------------------------------- */
 var TR3D_POCHE = 0x1d1a17;
-var _tr3dCoupe = {pour:null, gabarit:null, poche:null, mats:null};
-function tr3dMatsCoupe(){
-  if(_tr3dCoupe.mats) return _tr3dCoupe.mats;
-  var gab = function(cote, op){
-    var m = new THREE.MeshBasicMaterial({side:cote, colorWrite:false, depthWrite:false, depthTest:false,
-      stencilWrite:true, stencilFunc:THREE.AlwaysStencilFunc, stencilFail:op, stencilZFail:op, stencilZPass:op});
-    m.toneMapped = false;
-    return m;
-  };
-  var poche = new THREE.MeshBasicMaterial({color:TR3D_POCHE, side:THREE.DoubleSide,
-    stencilWrite:true, stencilRef:0, stencilFunc:THREE.NotEqualStencilFunc,
-    stencilFail:THREE.ReplaceStencilOp, stencilZFail:THREE.ReplaceStencilOp, stencilZPass:THREE.ReplaceStencilOp});
-  poche.toneMapped = false;
-  _tr3dCoupe.mats = {arriere:gab(THREE.BackSide, THREE.IncrementWrapStencilOp),
-                     avant:gab(THREE.FrontSide, THREE.DecrementWrapStencilOp), poche:poche};
-  return _tr3dCoupe.mats;
-}
-/* les doubles du gabarit, refaits avec le maillage */
-function tr3dGabarit(C){
-  if(_tr3dCoupe.pour === C) return;
-  tr3dGabaritLiberer();
-  var M = tr3dMatsCoupe(), g = new THREE.Group();
-  C.groupe.children.forEach(function(me){
-    if(me.material.transparent) return;
-    var a = new THREE.Mesh(me.geometry, M.arriere), b = new THREE.Mesh(me.geometry, M.avant);
-    a.renderOrder = b.renderOrder = 5;
-    a.matrixAutoUpdate = b.matrixAutoUpdate = false;
-    g.add(a, b);
-  });
-  _tr3dCoupe.gabarit = g; _tr3dCoupe.pour = C;
-  _tr3d.scene.add(g);
-}
-function tr3dGabaritLiberer(){
-  if(_tr3dCoupe.gabarit && _tr3dCoupe.gabarit.parent) _tr3dCoupe.gabarit.parent.remove(_tr3dCoupe.gabarit);
-  _tr3dCoupe.gabarit = null; _tr3dCoupe.pour = null;           // les géométries sont celles de la maquette : elles partent avec elle
-}
 var _tr3dLibererAvantCoupe = tr3dLiberer;
 tr3dLiberer = function(garder){
-  tr3dGabaritLiberer();
+  t134Liberer();
   return _tr3dLibererAvantCoupe.apply(this, arguments);
 };
 var _tr3dCleImageAvantCoupe = tr3dCleImage;
@@ -103279,27 +103241,8 @@ var _tr3dAvantRenduAvantCoupe = tr3dAvantRendu;
 tr3dAvantRendu = function(C, W, H){
   _tr3dAvantRenduAvantCoupe.apply(this, arguments);
   var P = tr3dPlanCoupe(), R = _tr3d.R;
+  P = t134Poche(C, P);
   R.clippingPlanes = P ? [P] : [];
-  if(!P){
-    if(_tr3dCoupe.gabarit) _tr3dCoupe.gabarit.visible = false;
-    if(_tr3dCoupe.poche) _tr3dCoupe.poche.visible = false;
-    return;
-  }
-  tr3dGabarit(C);
-  _tr3dCoupe.gabarit.visible = true;
-  if(!_tr3dCoupe.poche){
-    _tr3dCoupe.poche = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tr3dMatsCoupe().poche);
-    _tr3dCoupe.poche.renderOrder = 6;
-    _tr3d.scene.add(_tr3dCoupe.poche);
-  }
-  /* le carré, sur le plan — un millimètre du côté conservé, pour n'être pas coupé lui-même */
-  var Q = _tr3dCoupe.poche, s = C.sphere, t = Math.max(4, s.radius * 3);
-  var o = P.projectPoint(s.center, new THREE.Vector3()).addScaledVector(P.normal, 0.001);
-  Q.position.copy(o);
-  Q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), P.normal);
-  Q.scale.set(t, t, 1);
-  Q.updateMatrix(); Q.updateMatrixWorld(true);
-  Q.visible = true;
 };
 /* le titre le dit, comme celui de la 3D dessinée */
 var _tr3dVueAvantCoupe = tr3dVue;
@@ -105191,7 +105134,7 @@ function mat3dTerrain(C){
   if(!_mat3d.matSol){
     var m = tr3dNuanceur(mat3dTexture(id), [1, 1, 1, 1]);
     m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 4;
-    m.clipping = false;                                               // comme le sol d'origine : une coupe ne tranche pas le terrain
+    t134SolEntier(m);                                                 // comme le sol d'origine : une coupe ne tranche pas le terrain
     m.userData.id = id;
     _mat3d.matSol = m;
   }
@@ -109478,9 +109421,9 @@ function igTourner(nouveau){
 function igModeIfc(on){
   on = !!on && !!igRef();
   if(!!vue.ifcMode === on) return;
-  var cur = {cam:vue.tr3dCam, clip:vue.clip3d, ar:!!vue.tr3dAretes};
-  if(on){ vue.projEtat = cur; var e = vue.ifcEtat || {}; vue.tr3dCam = e.cam; vue.clip3d = e.clip; vue.tr3dAretes = e.ar !== undefined ? e.ar : true; }
-  else { vue.ifcEtat = cur; var p = vue.projEtat || {}; vue.tr3dCam = p.cam; vue.clip3d = p.clip; vue.tr3dAretes = !!p.ar; }
+  var cur = {cam:vue.tr3dCam, clip:vue.clip3d, ar:!!vue.tr3dAretes, st:vue.tr3dStyle};
+  if(on){ vue.projEtat = cur; var e = vue.ifcEtat || {}; vue.tr3dCam = e.cam; vue.clip3d = e.clip; vue.tr3dAretes = e.ar !== undefined ? e.ar : true; vue.tr3dStyle = e.st || null; }
+  else { vue.ifcEtat = cur; var p = vue.projEtat || {}; vue.tr3dCam = p.cam; vue.clip3d = p.clip; vue.tr3dAretes = !!p.ar; vue.tr3dStyle = p.st || null; }
   if(!vue.clip3d) vue.clip3d = {actif:false, axe:"y", pos:4, sens:1};
   vue.ifcMode = on;
 }
@@ -109585,21 +109528,6 @@ var _tr3dSignatureAvantIg = tr3dSignature;
 tr3dSignature = function(){
   if(igIfcAffiche()){ var G = igRef(); return "ifc|" + G.cle + "|" + (+G.rot || 0); }
   return _tr3dSignatureAvantIg.apply(this, arguments);
-};
-/* le poché ne compte que les volumes fermés : ni le verre, ni le terrain */
-tr3dGabarit = function(C){
-  if(_tr3dCoupe.pour === C) return;
-  tr3dGabaritLiberer();
-  var M = tr3dMatsCoupe(), g = new THREE.Group();
-  C.groupe.children.forEach(function(me){
-    if(me.material.transparent || (me.material.userData && me.material.userData.ouvert)) return;
-    var a = new THREE.Mesh(me.geometry, M.arriere), b = new THREE.Mesh(me.geometry, M.avant);
-    a.renderOrder = b.renderOrder = 5;
-    a.matrixAutoUpdate = b.matrixAutoUpdate = false;
-    g.add(a, b);
-  });
-  _tr3dCoupe.gabarit = g; _tr3dCoupe.pour = C;
-  _tr3d.scene.add(g);
 };
 var _tr3dPreparerAvantIg = tr3dPreparer;
 tr3dPreparer = function(){
@@ -112475,7 +112403,7 @@ function ctSimple(P){
 }
 /* le contour reculé de d (m) vers l'extérieur — le débord. Retourne null s'il se
    replie sur lui-même ; l'appelant réduit alors le débord. */
-function ctDecaler(P, d){
+function ctDecaler(P, d, sans){          // sans[i] : ce trait ne recule pas (10.0)
   var n = P.length, out = [], i;
   if(!(d > 1e-9)) return P.map(function(p){ return [p[0], p[1]]; });
   var N = [];
@@ -112488,7 +112416,8 @@ function ctDecaler(P, d){
     var det = a[0]*b[1] - a[1]*b[0];
     if(Math.abs(det) < 1e-9) return null;
     /* le sommet recule de d suivant la vitesse unitaire de l'angle */
-    var vx = (b[1] - a[1])/det, vy = (a[0] - b[0])/det;
+    var ka = sans && sans[(i + n - 1) % n] ? 0 : 1, kb = sans && sans[i] ? 0 : 1;
+    var vx = (ka*b[1] - kb*a[1])/det, vy = (kb*a[0] - ka*b[0])/det;
     out.push([P[i][0] - d*vx, P[i][1] - d*vy]);
   }
   if(ctAire(out) <= 0 || !ctSimple(out)) return null;
@@ -112811,14 +112740,14 @@ var CT_CACHE = (typeof WeakMap === "function") ? new WeakMap() : null;
 function ctCle(t){
   return [t.pts.map(function(p){ return p[0].toFixed(4) + "," + p[1].toFixed(4); }).join(";"),
           (t.bp || []).map(function(b){ return b === false ? 0 : 1; }).join(""), (t.pc || []).join(","),
-          (+t.debord || 0), (typeof zHaut === "function" ? zHaut(t.niveau) : 0) + (+t.decalage || 0)].join("|");
+          (+t.debord || 0), (typeof zHaut === "function" ? zHaut(t.niveau) : 0) + (+t.decalage || 0), t133SansDebord(t, t.pts, t.bp).join("")].join("|");
 }
 function ctCalcul(t){
   var N = ctNormaliser(t.pts, t.bp, t.pc);
   if(!N) return null;
   var d = Math.max(0, +t.debord || 0), Q = null, k;
   for(k = 0; k < 8 && !Q; k++){
-    Q = ctDecaler(N.P, d);
+    Q = ctDecaler(N.P, d, t133SansDebord(t, N.P, N.B));
     if(!Q){ d = d/2; if(d < 1e-3){ Q = ctDecaler(N.P, 0); d = 0; break; } }
   }
   if(!Q) return null;
@@ -112943,15 +112872,7 @@ nomFormeToit = function(t){
   var c = ctCompte(t);
   return "Toiture au contour — " + c.pans + " pan" + (c.pans > 1 ? "s" : "") + (c.pignons ? ", " + c.pignons + " pignon" + (c.pignons > 1 ? "s" : "") : "");
 };
-/* la charpente se règle sur un rectangle : un contour n'en reçoit pas (pour l'instant) */
-(function(){
-  try {
-    var _cm = charpenteMontree;
-    charpenteMontree = function(t){ return ctEstContour(t) ? false : _cm(t); };
-    var _bc = barresCharpente;
-    barresCharpente = function(t){ return ctEstContour(t) ? [] : _bc(t); };
-  } catch(_e){}
-})();
+/* la charpente d'un toit au contour : module 133 (v10.0) */
 
 /* un point est-il sur le toit (clic, survol) ? */
 function toitContient(t, x, y, marge){
@@ -113412,7 +113333,7 @@ function ctMarquerRuban(){
   } catch(_e){}
 })();
 
-/* le panneau : l'outil, puis les propriétés ; la forme et la charpente d'un rectangle ne disent rien d'un contour */
+/* le panneau : l'outil, puis les propriétés ; la forme d'un rectangle ne dit rien d'un contour */
 (function(){
   try {
     var _mp = majPanneau;
@@ -113422,7 +113343,7 @@ function ctMarquerRuban(){
         var t = (typeof toitureSelectionnee === "function") ? toitureSelectionnee() : null;
         if(t && ctEstContour(t)){
           var p = document.getElementById("palette") || panneau;
-          if(p) p.querySelectorAll("[data-sect-pans],[data-sect-charp]").forEach(function(x){ x.remove(); });
+          if(p) p.querySelectorAll("[data-sect-pans]").forEach(function(x){ x.remove(); });
         }
         ctGarnirOutil();
         ctGarnirProps();
@@ -113433,14 +113354,6 @@ function ctMarquerRuban(){
     sectionPansHTML = function(){
       var t = (typeof toitureSelectionnee === "function") ? toitureSelectionnee() : null;
       return ctEstContour(t) ? "" : _sp();
-    };
-    var _sc = sectionCharpenteHTML;
-    sectionCharpenteHTML = function(){
-      var t = (typeof toitureSelectionnee === "function") ? toitureSelectionnee() : null;
-      return ctEstContour(t)
-        ? '<div class="section" data-sect-charp="1"><h3>Charpente</h3><p class="note">La charpente se règle sur un toit rectangulaire (deux pans, croupes). ' +
-          'Pour un toit au contour, la couverture et les pans sont modélisés ; la charpente n’est pas encore dessinée.</p></div>'
-        : _sc();
     };
   } catch(_e){}
 })();
@@ -125413,6 +125326,7 @@ function t120AmbianceFaire(C, cam, W, H){
 var T120_VS_TRAIT =
   "#include <clipping_planes_pars_vertex>\n" +
   "attribute vec3 autre; attribute float cote; uniform vec2 uRes; uniform float uLargeur; uniform float uOrtho; uniform float uNear;\n" +
+  "varying vec4 vMilieu; varying vec4 vFond;\n" +
   "void main(){\n" +
   "  vec4 a = modelViewMatrix * vec4(position, 1.0), b = modelViewMatrix * vec4(autre, 1.0);\n" +
   "  float n = -uNear * 1.05;\n" +
@@ -125426,18 +125340,35 @@ var T120_VS_TRAIT =
   "  vec4 pa = projectionMatrix * mvPosition, pb = projectionMatrix * bb;\n" +
   "  vec2 sa = pa.xy / pa.w * uRes * 0.5, sb = pb.xy / pb.w * uRes * 0.5;\n" +
   "  vec2 u = sb - sa; float l = length(u); u = l > 0.00001 ? u / l : vec2(1.0, 0.0);\n" +
+  "  vMilieu = pa; vFond = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 1.5, 0.0));\n" +
   "  vec2 dec = (vec2(-u.y, u.x) * cote - u * 0.5) * uLargeur * 0.5;\n" +
   "  pa.xy += dec / (uRes * 0.5) * pa.w;\n" +
   "  gl_Position = derriere ? vec4(0.0, 0.0, 2.0, 1.0) : pa;\n" +
   "#include <clipping_planes_vertex>\n}";
-var T120_FS_TRAIT =
+/* Un trait fait deux pixels : de loin, c'est plus que l'épaisseur d'une couverture, et les chevrons perçaient les
+   tuiles. La face vue de chaque côté du trait (à gauche, à droite, dessous, dessus) est prolongée jusqu'à son milieu.
+   Il reste si deux d'entre elles ne passent pas devant lui, ou si un côté est dégagé (1,5 m derrière au moins). */
+var T120_FS_TRAIT = T120_LECTURE +
   "#include <clipping_planes_pars_fragment>\n" +
-  "uniform vec3 uCoul; uniform float uOpacite;\n" +
-  "void main(){\n#include <clipping_planes_fragment>\n gl_FragColor = vec4(uCoul, uOpacite); }";
+  "uniform vec3 uCoul; uniform float uOpacite; uniform highp sampler2D uProf; uniform vec2 uProfTaille; uniform float uProfPrete;\n" +
+  "varying vec4 vMilieu; varying vec4 vFond;\n" +
+  "float prof(vec2 c){ return T120_LIRE(uProf, c / uProfTaille).x; }\n" +
+  "float faceVue(vec2 c, vec2 f, vec2 vers){\n" +
+  "  vec2 t = abs(vers.yx); float k = dot(f, t); vec2 s = k < 0.0 ? -t : t; k = abs(k);\n" +
+  "  float p1 = mix(prof(c + vers), prof(c + vers + s), k), p2 = mix(prof(c + vers * 2.0), prof(c + vers * 2.0 + s), k);\n" +
+  "  return p1 + (p1 - p2) * (1.0 - dot(f, vers));\n}\n" +
+  "void main(){\n#include <clipping_planes_fragment>\n" +
+  "  if(uProfPrete > 0.5){\n" +
+  "    vec3 m = vMilieu.xyz / vMilieu.w * 0.5 + 0.5; vec2 p = m.xy * uProfTaille, c = floor(p) + 0.5, f = p - c;\n" +
+  "    vec4 v = vec4(faceVue(c, f, vec2(1.0, 0.0)), faceVue(c, f, vec2(-1.0, 0.0)), faceVue(c, f, vec2(0.0, 1.0)), faceVue(c, f, vec2(0.0, -1.0)));\n" +
+  "    if(dot(step(vec4(m.z), v) + step(vec4(vFond.z / vFond.w * 0.5 + 0.5), v), vec4(1.0)) < 1.5) discard;\n" +
+  "  }\n" +
+  "  gl_FragColor = vec4(uCoul, uOpacite);\n}";
 function t120MatTrait(){
   var m = new THREE.ShaderMaterial({
     uniforms:{uRes:{value:new THREE.Vector2(1, 1)}, uLargeur:{value:2}, uOrtho:{value:0}, uNear:{value:0.1},
-              uCoul:{value:new THREE.Vector3(0.14, 0.12, 0.10)}, uOpacite:{value:0.9}},
+              uCoul:{value:new THREE.Vector3(0.14, 0.12, 0.10)}, uOpacite:{value:0.9},
+              uProf:{value:null}, uProfTaille:{value:new THREE.Vector2(1, 1)}, uProfPrete:{value:0}},
     vertexShader:T120_VS_TRAIT, fragmentShader:T120_FS_TRAIT, side:THREE.DoubleSide, clipping:true,
     transparent:true, depthTest:true, depthWrite:false});
   m.toneMapped = false;
@@ -125672,7 +125603,7 @@ function t120TraitsRendre(C, cam, W, H){
   if(!_t120.sceneTraits) _t120.sceneTraits = new THREE.Scene();
   var S3 = _t120.sceneTraits;
   while(S3.children.length) S3.remove(S3.children[0]);
-  var dpr = t120Uniformes().uDpr.value;
+  var dpr = t120Uniformes().uDpr.value, prof = t135Profondeur(C, cam, W, H);
   quoi.forEach(function(k){
     var M = t120TraitsFaire(C, k), u = M.material.uniforms;
     u.uRes.value.set(W, H);
@@ -125681,6 +125612,8 @@ function t120TraitsRendre(C, cam, W, H){
     if(k === "esquisse") u.uCoul.value.set(0.20, 0.17, 0.14); else u.uCoul.value.set(0.10, 0.09, 0.08);
     u.uOrtho.value = cam.isOrthographicCamera ? 1 : 0;
     u.uNear.value = cam.near;
+    u.uProfPrete.value = prof ? 1 : 0;
+    if(prof){ u.uProf.value = prof.depthTexture; u.uProfTaille.value.set(prof.width, prof.height); }
     S3.add(M);
   });
   var auto0 = R.autoClear;
@@ -130095,7 +130028,7 @@ if(typeof AUTOTESTS !== "undefined"){
 
    Il se charge depuis la page d'accueil, à côté du pavillon d'exemple.
    ===================================================================== */
-const PAVILLON_EXEMPLE_2 = {"nom":"pavillon-exemple-2","infos":{"nomProjet":"Pavillon d’exemple 2 — R+1, aile de nuit en biais et double garage","adresse":"Landes — architecture landaise (exemple pédagogique)","moa":"","moe":"Dessin d’étude refait d’après un plan de maison publié par PAP — usage pédagogique","betStructure":"","betThermique":"","controle":"","version":"A","format":"A3","orientation":"paysage","echelle":"100"},"niveaux":[{"id":"e63","nom":"RDC","h":2.7,"planchers":[{"id":"e80","type":1,"decalage":0,"points":[[7.57,7.76],[10.61,7.76],[10.61,8.58],[12.63,8.58],[12.63,7.76],[18.54,7.76],[18.54,7.68],[22.75,7.68],[22.75,11.21],[26.93,11.21],[26.93,14.98],[9.29,14.98],[9.29,15.06],[4.77,19.58],[0.26,15.07]],"info":{}},{"id":"e81","type":0,"decalage":0,"points":[[16.63,0.15],[26.93,0.15],[26.93,11.21],[22.75,11.21],[22.75,7.68],[18.54,7.68],[18.54,7.76],[16.63,7.76]],"info":{}}],"cotes":[],"murs":[{"id":"e1","x1":16.63,"y1":0.15,"x2":26.93,"y2":0.15,"cat":"porteur","type":3,"ouvertures":[{"id":"e2","pos":1.4,"l":3,"info":{},"type":"porte","h":2.2,"allege":0,"mat":"Aluminium","garage":true},{"id":"e3","pos":5.91,"l":3,"info":{},"type":"porte","h":2.2,"allege":0,"mat":"Aluminium","garage":true}],"info":{},"porteuse":"beton"},{"id":"e4","x1":16.63,"y1":0.15,"x2":16.63,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[{"id":"e5","pos":3.37,"l":0.8,"info":{},"type":"fenetre","h":0.9,"allege":1.3,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e6","x1":26.93,"y1":0.15,"x2":26.93,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e7","pos":3.39,"l":0.8,"info":{},"type":"fenetre","h":0.9,"allege":1.3,"mat":"PVC","vantaux":1},{"id":"e8","pos":12.14,"l":1.45,"info":{},"type":"fenetre","h":1.15,"allege":0.95,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e9","x1":9.29,"y1":14.98,"x2":26.93,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e10","pos":1.2,"l":3,"info":{},"type":"fenetre","h":2.15,"allege":0,"mat":"Aluminium","vantaux":2},{"id":"e11","pos":5.26,"l":3,"info":{},"type":"fenetre","h":2.15,"allege":0,"mat":"Aluminium","vantaux":2},{"id":"e12","pos":9.63,"l":1.8,"info":{},"type":"fenetre","h":1.15,"allege":0.95,"mat":"PVC","vantaux":2},{"id":"e13","pos":13.54,"l":2.4,"info":{},"type":"fenetre","h":2.15,"allege":0,"mat":"Aluminium","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e14","x1":7.57,"y1":7.76,"x2":10.61,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[{"id":"e15","pos":0.52,"l":0.6,"info":{},"type":"fenetre","h":0.6,"allege":1.5,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e16","x1":10.61,"y1":7.76,"x2":10.61,"y2":8.58,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e17","x1":10.61,"y1":8.58,"x2":12.63,"y2":8.58,"cat":"porteur","type":3,"ouvertures":[{"id":"e18","pos":0.88,"l":1,"info":{},"type":"porte","h":2.15,"allege":0,"mat":"Aluminium"}],"info":{},"porteuse":"beton"},{"id":"e19","x1":12.63,"y1":8.58,"x2":12.63,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e20","x1":12.63,"y1":7.76,"x2":18.54,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e21","x1":18.54,"y1":7.68,"x2":22.75,"y2":7.68,"cat":"porteur","type":1,"ouvertures":[{"id":"e22","pos":3.23,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{}},{"id":"e23","x1":18.54,"y1":7.76,"x2":18.54,"y2":12.59,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e24","x1":22.75,"y1":7.68,"x2":22.75,"y2":11.21,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e25","x1":18.54,"y1":11.25,"x2":22.75,"y2":11.25,"cat":"cloison","type":0,"ouvertures":[{"id":"e26","pos":3.21,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e27","x1":22.75,"y1":11.21,"x2":26.93,"y2":11.21,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e28","x1":9.29,"y1":11.13,"x2":9.29,"y2":14.98,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e29","x1":7.57,"y1":7.76,"x2":0.26,"y2":15.07,"cat":"porteur","type":3,"ouvertures":[{"id":"e30","pos":6.29,"l":0.9,"info":{},"type":"fenetre","h":0.9,"allege":1.2,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e31","x1":0.26,"y1":15.07,"x2":4.77,"y2":19.58,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e32","x1":4.77,"y1":19.58,"x2":9.29,"y2":15.06,"cat":"porteur","type":3,"ouvertures":[{"id":"e33","pos":0.86,"l":1.8,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2},{"id":"e34","pos":3.7,"l":1.8,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e35","x1":3.19,"y1":12.13,"x2":4.53,"y2":13.47,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e36","x1":6.73,"y1":8.59,"x2":8.07,"y2":9.93,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e37","x1":4.78,"y1":14.76,"x2":7.19,"y2":17.16,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e38","x1":1.54,"y1":16.35,"x2":8.02,"y2":9.87,"cat":"cloison","type":0,"ouvertures":[{"id":"e39","pos":2.32,"l":0.8,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"},{"id":"e40","pos":6.25,"l":0.85,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e41","x1":4.78,"y1":14.76,"x2":9.17,"y2":10.37,"cat":"cloison","type":0,"ouvertures":[{"id":"e42","pos":3.51,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e43","x1":9.29,"y1":7.76,"x2":9.29,"y2":10.26,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e44","x1":8.08,"y1":9.94,"x2":9.29,"y2":9.94,"cat":"cloison","type":0,"ouvertures":[{"id":"e45","pos":0.18,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"}],"pieces":[{"id":"e64","nom":"Garage","points":[[16.78,0.3],[26.79,0.3],[26.79,11.11],[22.85,11.11],[22.85,7.58],[16.78,7.58]]},{"id":"e65","nom":"Cellier","points":[[18.67,7.78],[22.66,7.78],[22.66,11.22],[18.67,11.22]]},{"id":"e66","nom":"Salon-Séjour","points":[[9.4,7.93],[10.43,7.93],[10.43,8.75],[12.81,8.75],[12.81,7.93],[18.41,7.93],[18.41,14.8],[9.4,14.8]]},{"id":"e67","nom":"Cuisine","points":[[18.67,11.3],[26.79,11.3],[26.79,14.75],[18.41,14.75],[18.41,12.59],[18.67,12.59]]},{"id":"e68","nom":"SdB","points":[[0.51,15.07],[3.29,12.28],[4.4,13.4],[1.62,16.18]]},{"id":"e69","nom":"Dressing","points":[[3.34,12.23],[6.82,8.75],[7.94,9.87],[4.46,13.35]]},{"id":"e70","nom":"Ch. 1","points":[[1.71,16.27],[3.97,14],[7.04,17.07],[4.77,19.33]]},{"id":"e71","nom":"Ch. 2","points":[[4.85,14.77],[8.8,10.82],[9.17,11.19],[9.17,14.94],[7.09,17.01]]},{"id":"e72","nom":"WC","points":[[7.64,7.93],[9.17,7.93],[9.17,9.94],[8.15,9.94],[6.89,8.68]]},{"id":"e73","nom":"Dgt","points":[[8.21,10],[9.17,10],[9.17,10.3],[4.75,14.72],[4.07,14.03],[8.16,9.94]]}],"escaliers":[{"id":"e104","x":14.899,"y":8.385,"ang":0,"type":"quart","largeur":0.9,"tourne":"droite","rep":0.5625,"info":{}}],"tremies":[],"poteaux":[{"id":"e83","x":21.11,"y":19.27,"type":0,"ang":0,"info":{}},{"id":"e84","x":26.92,"y":19.27,"type":0,"ang":0,"info":{}}],"poutres":[],"gardecorps":[]},{"id":"e74","nom":"Étage","h":3,"planchers":[{"id":"e82","type":1,"decalage":0,"points":[[9.29,7.76],[18.54,7.76],[18.54,14.98],[9.29,14.98]],"info":{}}],"cotes":[],"murs":[{"id":"e46","x1":9.29,"y1":7.76,"x2":18.54,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[{"id":"e47","pos":1.29,"l":0.6,"info":{},"type":"fenetre","h":0.9,"allege":1.2,"mat":"PVC","vantaux":1},{"id":"e48","pos":2.4,"l":1.3,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e49","x1":9.29,"y1":14.98,"x2":18.54,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e50","pos":1.72,"l":1.9,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2},{"id":"e51","pos":5.6,"l":1.9,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e52","x1":9.29,"y1":7.76,"x2":9.29,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e53","x1":18.54,"y1":7.76,"x2":18.54,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e54","pos":3.34,"l":0.65,"info":{},"type":"fenetre","h":1.1,"allege":0.9,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e55","x1":9.45,"y1":10.91,"x2":11.32,"y2":10.91,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e56","x1":13.91,"y1":11.94,"x2":13.91,"y2":14.81,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e57","x1":11.32,"y1":7.92,"x2":11.32,"y2":11.9,"cat":"cloison","type":0,"ouvertures":[{"id":"e58","pos":2.03,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"},{"id":"e59","pos":3.01,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e60","x1":9.45,"y1":11.94,"x2":18.37,"y2":11.94,"cat":"cloison","type":0,"ouvertures":[{"id":"e61","pos":3.5,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"},{"id":"e62","pos":4.58,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"}],"pieces":[{"id":"e75","nom":"SdE","points":[[9.45,7.93],[11.28,7.93],[11.28,10.87],[9.45,10.87]]},{"id":"e76","nom":"WC","points":[[9.45,10.95],[11.28,10.95],[11.28,11.84],[9.45,11.84]]},{"id":"e77","nom":"Mezzanine","points":[[11.36,7.93],[13.17,7.93],[13.17,10.88],[18.37,10.88],[18.37,11.9],[11.36,11.9]]},{"id":"e78","nom":"Ch. 3","points":[[9.45,11.99],[13.86,11.99],[13.86,14.81],[9.45,14.81]]},{"id":"e79","nom":"Ch. 4","points":[[13.97,11.99],[18.37,11.99],[18.37,14.81],[13.97,14.81]]}],"tremies":[{"id":"e105","x0":13.17,"y0":7.93,"x1":18.43,"y1":10.88}],"escaliers":[],"poteaux":[],"poutres":[],"gardecorps":[]}],"nivActif":0,"toitures":[{"id":"e106","type":"contour","pts":[[9.29,7.76],[18.54,7.76],[18.54,14.98],[9.29,14.98]],"bp":[true,true,true,true],"pc":[37,37,37,37],"pente":20.3,"sens":"x","debord":0.65,"decalage":0,"epChev":0.12,"epCouv":0.05,"niveau":1,"info":{},"x0":9.29,"x1":18.54,"y0":7.76,"y1":14.98},{"id":"e107","type":"contour","pts":[[16.63,7.76],[16.63,0.15],[26.93,0.15],[26.93,19.27],[21.11,19.27],[21.11,14.98],[18.54,14.98],[18.54,7.76]],"bp":[true,true,true,true,true,true,false,false],"pc":[37,37,37,37,37,37,37,37],"pente":20.3,"sens":"x","debord":0.65,"decalage":0,"epChev":0.12,"epCouv":0.05,"niveau":0,"info":{},"x0":16.63,"x1":26.93,"y0":0.15,"y1":19.27},{"id":"e108","type":"contour","pts":[[9.29,7.76],[9.29,15.06],[4.77,19.58],[0.26,15.07],[7.57,7.76]],"bp":[false,true,true,true,true],"pc":[37,37,37,37,37],"pente":20.3,"sens":"x","debord":0.65,"decalage":0,"epChev":0.12,"epCouv":0.05,"niveau":0,"info":{},"x0":0.26,"x1":9.29,"y0":7.76,"y1":19.58}],"coupes":[{"id":"e109","nom":"AA","axis":"y","pos":11,"profondeur":6,"sens":1,"t0":-0.5,"t1":28.5},{"id":"e110","nom":"BB","axis":"x","pos":22,"profondeur":6,"sens":1,"t0":-0.5,"t1":21.5}],"coupeActive":0};
+const PAVILLON_EXEMPLE_2 = {"nom":"pavillon-exemple-2","infos":{"nomProjet":"Pavillon d’exemple 2 — R+1, aile de nuit en biais et double garage","adresse":"Landes — architecture landaise (exemple pédagogique)","moa":"","moe":"Dessin d’étude refait d’après un plan de maison publié par PAP — usage pédagogique","betStructure":"","betThermique":"","controle":"","version":"A","format":"A3","orientation":"paysage","echelle":"100"},"niveaux":[{"id":"e63","nom":"RDC","h":2.7,"planchers":[{"id":"e80","type":1,"decalage":0,"points":[[7.57,7.76],[10.61,7.76],[10.61,8.58],[12.63,8.58],[12.63,7.76],[18.54,7.76],[18.54,7.68],[22.75,7.68],[22.75,11.21],[26.93,11.21],[26.93,14.98],[9.29,14.98],[9.29,15.06],[4.77,19.58],[0.26,15.07]],"info":{}},{"id":"e81","type":0,"decalage":0,"points":[[16.63,0.15],[26.93,0.15],[26.93,11.21],[22.75,11.21],[22.75,7.68],[18.54,7.68],[18.54,7.76],[16.63,7.76]],"info":{}}],"cotes":[],"murs":[{"id":"e1","x1":16.63,"y1":0.15,"x2":26.93,"y2":0.15,"cat":"porteur","type":3,"ouvertures":[{"id":"e2","pos":1.4,"l":3,"info":{},"type":"porte","h":2.2,"allege":0,"mat":"Aluminium","garage":true},{"id":"e3","pos":5.91,"l":3,"info":{},"type":"porte","h":2.2,"allege":0,"mat":"Aluminium","garage":true}],"info":{},"porteuse":"beton"},{"id":"e4","x1":16.63,"y1":0.15,"x2":16.63,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[{"id":"e5","pos":3.37,"l":0.8,"info":{},"type":"fenetre","h":0.9,"allege":1.3,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e6","x1":26.93,"y1":0.15,"x2":26.93,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e7","pos":3.39,"l":0.8,"info":{},"type":"fenetre","h":0.9,"allege":1.3,"mat":"PVC","vantaux":1},{"id":"e8","pos":12.14,"l":1.45,"info":{},"type":"fenetre","h":1.15,"allege":0.95,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e9","x1":9.29,"y1":14.98,"x2":26.93,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e10","pos":1.2,"l":3,"info":{},"type":"fenetre","h":2.15,"allege":0,"mat":"Aluminium","vantaux":2},{"id":"e11","pos":5.26,"l":3,"info":{},"type":"fenetre","h":2.15,"allege":0,"mat":"Aluminium","vantaux":2},{"id":"e12","pos":9.63,"l":1.8,"info":{},"type":"fenetre","h":1.15,"allege":0.95,"mat":"PVC","vantaux":2},{"id":"e13","pos":13.54,"l":2.4,"info":{},"type":"fenetre","h":2.15,"allege":0,"mat":"Aluminium","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e14","x1":7.57,"y1":7.76,"x2":10.61,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[{"id":"e15","pos":0.52,"l":0.6,"info":{},"type":"fenetre","h":0.6,"allege":1.5,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e16","x1":10.61,"y1":7.76,"x2":10.61,"y2":8.58,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e17","x1":10.61,"y1":8.58,"x2":12.63,"y2":8.58,"cat":"porteur","type":3,"ouvertures":[{"id":"e18","pos":0.88,"l":1,"info":{},"type":"porte","h":2.15,"allege":0,"mat":"Aluminium"}],"info":{},"porteuse":"beton"},{"id":"e19","x1":12.63,"y1":8.58,"x2":12.63,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e20","x1":12.63,"y1":7.76,"x2":18.54,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e21","x1":18.54,"y1":7.68,"x2":22.75,"y2":7.68,"cat":"porteur","type":1,"ouvertures":[{"id":"e22","pos":3.23,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{}},{"id":"e23","x1":18.54,"y1":7.76,"x2":18.54,"y2":12.59,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e24","x1":22.75,"y1":7.68,"x2":22.75,"y2":11.21,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e25","x1":18.54,"y1":11.25,"x2":22.75,"y2":11.25,"cat":"cloison","type":0,"ouvertures":[{"id":"e26","pos":3.21,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e27","x1":22.75,"y1":11.21,"x2":26.93,"y2":11.21,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e28","x1":9.29,"y1":11.13,"x2":9.29,"y2":14.98,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e29","x1":7.57,"y1":7.76,"x2":0.26,"y2":15.07,"cat":"porteur","type":3,"ouvertures":[{"id":"e30","pos":6.29,"l":0.9,"info":{},"type":"fenetre","h":0.9,"allege":1.2,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e31","x1":0.26,"y1":15.07,"x2":4.77,"y2":19.58,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e32","x1":4.77,"y1":19.58,"x2":9.29,"y2":15.06,"cat":"porteur","type":3,"ouvertures":[{"id":"e33","pos":0.86,"l":1.8,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2},{"id":"e34","pos":3.7,"l":1.8,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e35","x1":3.19,"y1":12.13,"x2":4.53,"y2":13.47,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e36","x1":6.73,"y1":8.59,"x2":8.07,"y2":9.93,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e37","x1":4.78,"y1":14.76,"x2":7.19,"y2":17.16,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e38","x1":1.54,"y1":16.35,"x2":8.02,"y2":9.87,"cat":"cloison","type":0,"ouvertures":[{"id":"e39","pos":2.32,"l":0.8,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"},{"id":"e40","pos":6.25,"l":0.85,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e41","x1":4.78,"y1":14.76,"x2":9.17,"y2":10.37,"cat":"cloison","type":0,"ouvertures":[{"id":"e42","pos":3.51,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e43","x1":9.29,"y1":7.76,"x2":9.29,"y2":10.26,"cat":"porteur","type":1,"ouvertures":[],"info":{}},{"id":"e44","x1":8.08,"y1":9.94,"x2":9.29,"y2":9.94,"cat":"cloison","type":0,"ouvertures":[{"id":"e45","pos":0.18,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"}],"pieces":[{"id":"e64","nom":"Garage","points":[[16.78,0.3],[26.79,0.3],[26.79,11.11],[22.85,11.11],[22.85,7.58],[16.78,7.58]]},{"id":"e65","nom":"Cellier","points":[[18.67,7.78],[22.66,7.78],[22.66,11.22],[18.67,11.22]]},{"id":"e66","nom":"Salon-Séjour","points":[[9.4,7.93],[10.43,7.93],[10.43,8.75],[12.81,8.75],[12.81,7.93],[18.41,7.93],[18.41,14.8],[9.4,14.8]]},{"id":"e67","nom":"Cuisine","points":[[18.67,11.3],[26.79,11.3],[26.79,14.75],[18.41,14.75],[18.41,12.59],[18.67,12.59]]},{"id":"e68","nom":"SdB","points":[[0.51,15.07],[3.29,12.28],[4.4,13.4],[1.62,16.18]]},{"id":"e69","nom":"Dressing","points":[[3.34,12.23],[6.82,8.75],[7.94,9.87],[4.46,13.35]]},{"id":"e70","nom":"Ch. 1","points":[[1.71,16.27],[3.97,14],[7.04,17.07],[4.77,19.33]]},{"id":"e71","nom":"Ch. 2","points":[[4.85,14.77],[8.8,10.82],[9.17,11.19],[9.17,14.94],[7.09,17.01]]},{"id":"e72","nom":"WC","points":[[7.64,7.93],[9.17,7.93],[9.17,9.94],[8.15,9.94],[6.89,8.68]]},{"id":"e73","nom":"Dgt","points":[[8.21,10],[9.17,10],[9.17,10.3],[4.75,14.72],[4.07,14.03],[8.16,9.94]]}],"escaliers":[{"id":"e104","x":14.899,"y":8.385,"ang":0,"type":"quart","largeur":0.9,"tourne":"droite","rep":0.5625,"info":{}}],"tremies":[],"poteaux":[{"id":"e83","x":21.11,"y":19.27,"type":0,"ang":0,"info":{}},{"id":"e84","x":26.92,"y":19.27,"type":0,"ang":0,"info":{}}],"poutres":[],"gardecorps":[]},{"id":"e74","nom":"Étage","h":3,"planchers":[{"id":"e82","type":1,"decalage":0,"points":[[9.29,7.76],[18.54,7.76],[18.54,14.98],[9.29,14.98]],"info":{}}],"cotes":[],"murs":[{"id":"e46","x1":9.29,"y1":7.76,"x2":18.54,"y2":7.76,"cat":"porteur","type":3,"ouvertures":[{"id":"e47","pos":1.29,"l":0.6,"info":{},"type":"fenetre","h":0.9,"allege":1.2,"mat":"PVC","vantaux":1},{"id":"e48","pos":2.4,"l":1.3,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e49","x1":9.29,"y1":14.98,"x2":18.54,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e50","pos":1.72,"l":1.9,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2},{"id":"e51","pos":5.6,"l":1.9,"info":{},"type":"fenetre","h":1.35,"allege":0.9,"mat":"PVC","vantaux":2}],"info":{},"porteuse":"beton"},{"id":"e52","x1":9.29,"y1":7.76,"x2":9.29,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[],"info":{},"porteuse":"beton"},{"id":"e53","x1":18.54,"y1":7.76,"x2":18.54,"y2":14.98,"cat":"porteur","type":3,"ouvertures":[{"id":"e54","pos":3.34,"l":0.65,"info":{},"type":"fenetre","h":1.1,"allege":0.9,"mat":"PVC","vantaux":1}],"info":{},"porteuse":"beton"},{"id":"e55","x1":9.45,"y1":10.91,"x2":11.32,"y2":10.91,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e56","x1":13.91,"y1":11.94,"x2":13.91,"y2":14.81,"cat":"cloison","type":0,"ouvertures":[],"info":{},"j2":"onglet"},{"id":"e57","x1":11.32,"y1":7.92,"x2":11.32,"y2":11.9,"cat":"cloison","type":0,"ouvertures":[{"id":"e58","pos":2.03,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"},{"id":"e59","pos":3.01,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"},{"id":"e60","x1":9.45,"y1":11.94,"x2":18.37,"y2":11.94,"cat":"cloison","type":0,"ouvertures":[{"id":"e61","pos":3.5,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"},{"id":"e62","pos":4.58,"l":0.83,"info":{},"type":"porte","h":2.04,"allege":0,"mat":"Bois"}],"info":{},"j2":"onglet"}],"pieces":[{"id":"e75","nom":"SdE","points":[[9.45,7.93],[11.28,7.93],[11.28,10.87],[9.45,10.87]]},{"id":"e76","nom":"WC","points":[[9.45,10.95],[11.28,10.95],[11.28,11.84],[9.45,11.84]]},{"id":"e77","nom":"Mezzanine","points":[[11.36,7.93],[13.17,7.93],[13.17,10.88],[18.37,10.88],[18.37,11.9],[11.36,11.9]]},{"id":"e78","nom":"Ch. 3","points":[[9.45,11.99],[13.86,11.99],[13.86,14.81],[9.45,14.81]]},{"id":"e79","nom":"Ch. 4","points":[[13.97,11.99],[18.37,11.99],[18.37,14.81],[13.97,14.81]]}],"tremies":[{"id":"e105","x0":13.17,"y0":7.93,"x1":18.43,"y1":10.88}],"escaliers":[],"poteaux":[],"poutres":[],"gardecorps":[]}],"nivActif":0,"toitures":[{"id":"e106","type":"contour","pts":[[9.29,7.76],[18.54,7.76],[18.54,14.98],[9.29,14.98]],"bp":[true,true,true,true],"pc":[37,37,37,37],"pente":20.3,"sens":"x","debord":0.65,"decalage":0,"epChev":0.12,"epCouv":0.05,"niveau":1,"charpente":{"type":"traditionnelle","montrer":true},"info":{},"x0":9.29,"x1":18.54,"y0":7.76,"y1":14.98},{"id":"e107","type":"contour","pts":[[16.63,7.76],[16.63,0.15],[26.93,0.15],[26.93,19.27],[21.11,19.27],[21.11,14.98],[18.54,14.98],[18.54,7.76]],"bp":[true,true,true,true,true,true,false,false],"pc":[37,37,37,37,37,37,37,37],"pente":20.3,"sens":"x","debord":0.65,"decalage":0,"epChev":0.12,"epCouv":0.05,"niveau":0,"charpente":{"type":"traditionnelle","montrer":true},"info":{},"x0":16.63,"x1":26.93,"y0":0.15,"y1":19.27},{"id":"e108","type":"contour","pts":[[9.29,7.76],[9.29,15.06],[4.77,19.58],[0.26,15.07],[7.57,7.76]],"bp":[false,true,true,true,true],"pc":[37,37,37,37,37],"pente":20.3,"sens":"x","debord":0.65,"decalage":0,"epChev":0.12,"epCouv":0.05,"niveau":0,"charpente":{"type":"traditionnelle","montrer":true},"info":{},"x0":0.26,"x1":9.29,"y0":7.76,"y1":19.58}],"coupes":[{"id":"e109","nom":"AA","axis":"y","pos":11,"profondeur":6,"sens":1,"t0":-0.5,"t1":28.5},{"id":"e110","nom":"BB","axis":"x","pos":22,"profondeur":6,"sens":1,"t0":-0.5,"t1":21.5}],"coupeActive":0};
 /* le compteur d'identifiants repart au-dessus du plus grand id du fichier */
 const PAVILLON_EXEMPLE_2_IDC = 112;
 function chargerExemple2(){
@@ -132138,6 +132071,1316 @@ if(typeof AUTOTESTS !== "undefined"){
     }});
 }
 /* ===== MODULE 132 : FIN ===== */
+
+/* =====================================================================
+   MODULE 133 (v10.0) — LA CHARPENTE SOUS LA TOITURE
+
+   Demande de JP, le 4 décembre : « la charpente n'apparaît plus sous la
+   toiture… corrige et améliore ». Trois causes, qui s'ajoutaient :
+
+     · la 3D temps réel ignorait la transparence de la couverture :
+       « Voir la charpente » n'y changeait rien ;
+     · une toiture au contour n'avait pas de charpente du tout — ni en
+       3D, ni en coupe, ni sous le toit quand on entre dans le comble ;
+     · un toit sans couverture choisie restait opaque, quoi qu'on règle.
+
+   Ce que le module apporte :
+
+     133.1  la charpente d'un toit au contour, pan par pan
+     133.2  l'état de la vue : toit plein, couverture translucide, déposée
+     133.3  la 3D temps réel suit cet état
+     133.4  le bouton « Charpente » des deux vues 3D, le ruban, le panneau
+     133.5  la coupe suit la croupe, et le toit vu derrière le plan
+     133.6  autotests
+   L'état est un réglage de VUE : le projet n'est pas modifié. Une
+   couverture pleine cache toujours sa charpente au départ (9.41).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   133.1 · LA CHARPENTE D'UN TOIT AU CONTOUR
+   Les pans, les arêtes et le contour des murs viennent du module 113.
+   Les pannes sont posées aux MÊMES ALTITUDES sur tous les pans : elles se
+   rejoignent donc sur l'arêtier et dans la noue, quelle que soit la forme.
+   --------------------------------------------------------------------- */
+/* les tronçons d'une droite (A + s·d) à l'intérieur d'un polygone quelconque */
+function t133Troncons(A, d, poly){
+  var X = [], n = poly.length, i;
+  for(i = 0; i < n; i++){
+    var P = poly[i], Q = poly[(i + 1) % n];
+    var fP = d[0]*(P[1] - A[1]) - d[1]*(P[0] - A[0]), fQ = d[0]*(Q[1] - A[1]) - d[1]*(Q[0] - A[0]);
+    if((fP <= 0 && fQ > 0) || (fQ <= 0 && fP > 0)){
+      var k = fP/(fP - fQ), x = P[0] + (Q[0] - P[0])*k, y = P[1] + (Q[1] - P[1])*k;
+      X.push((x - A[0])*d[0] + (y - A[1])*d[1]);
+    }
+  }
+  X.sort(function(a, b){ return a - b; });
+  var T = [];
+  for(i = 0; i + 1 < X.length; i += 2) if(X[i + 1] - X[i] > 1e-4) T.push([X[i], X[i + 1]]);
+  return T;
+}
+/* UN PIGNON ADOSSÉ À UN MUR DE L'ÉTAGE N'A PAS DE DÉBORD : le toit d'un garage s'arrêtait 65 cm
+   plus loin que le mur, donc dans la chambre. Lu par `ctCalcul` et par sa clé (module 113). */
+function t133ContreMur(t, A, B){
+  var niv = S.niveaux[(t.niveau | 0) + 1], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), couvert = 0;
+  if(!niv || L < 0.2) return false;
+  (niv.murs || []).forEach(function(m){
+    if(Math.abs((m.x1 - A[0])*dy - (m.y1 - A[1])*dx) > 0.30*L || Math.abs((m.x2 - A[0])*dy - (m.y2 - A[1])*dx) > 0.30*L) return;
+    var a = ((m.x1 - A[0])*dx + (m.y1 - A[1])*dy)/L, b = ((m.x2 - A[0])*dx + (m.y2 - A[1])*dy)/L;
+    couvert += Math.max(0, Math.min(L, Math.max(a, b)) - Math.max(0, Math.min(a, b)));
+  });
+  return couvert > 0.6*L;
+}
+function t133SansDebord(t, P, bp){
+  return P.map(function(p, i){ return bp && bp[i] === false && t133ContreMur(t, p, P[(i + 1) % P.length]) ? 1 : 0; });
+}
+function t133Coef(k){ return Math.sqrt(1 + k*k); }
+/* le rampant le plus long : il donne le nombre de rangs de pannes */
+function t133Rampant(R){
+  var m = 0;
+  R.pans.forEach(function(pn){
+    var zt = R.zb;
+    pn.pts.forEach(function(q){ zt = Math.max(zt, zPlan(pn.plan, q[0], q[1])); });
+    if(pn.plan.k > 1e-6) m = Math.max(m, (zt - R.zb)/pn.plan.k*t133Coef(pn.plan.k));
+  });
+  return m;
+}
+/* les morceaux de faîtage entre les murs porteurs : c'est là que vont les fermes */
+function t133Faitages(R){
+  var L = [];
+  R.aretes.forEach(function(a){
+    if(a.nature !== "faîtage") return;
+    var lg = Math.hypot(a.B[0] - a.A[0], a.B[1] - a.A[1]);
+    if(lg < 0.05) return;
+    var f = [(a.B[0] - a.A[0])/lg, (a.B[1] - a.A[1])/lg];
+    var dans = t133Troncons(a.A, f, R.exact.P).map(function(T){ return [Math.max(0, T[0]), Math.min(lg, T[1])]; })
+      .filter(function(T){ return T[1] - T[0] > 0.2; });
+    L.push({A:a.A, B:a.B, f:f, lg:lg, dans:dans});
+  });
+  return L;
+}
+function t133Portees(t){
+  var R = ctCalc(t), C = charpenteDe(t), M = C ? CHARPENTES[C.type] : null;
+  var lgF = 0, lgMur = 0;
+  t133Faitages(R).forEach(function(F){ F.dans.forEach(function(T){ lgF = Math.max(lgF, T[1] - T[0]); }); });
+  R.exact.P.forEach(function(p, i){ var q = R.exact.P[(i + 1) % R.exact.P.length]; lgMur = Math.max(lgMur, Math.hypot(q[0] - p[0], q[1] - p[1])); });
+  if(!lgF) lgF = Math.min(lgMur, 5);
+  var rampant = t133Rampant(R), kMax = 0;
+  R.pans.forEach(function(pn){ kMax = Math.max(kMax, pn.plan.k); });
+  var portee = M && M.entraxe ? lgF/Math.max(1, Math.round(lgF/M.entraxe)) : lgF;
+  var n = Math.max(1, Math.ceil(rampant/ENTRAXE_PANNE));
+  return {lgFaitage:lgF, demiPortee:rampant/t133Coef(kMax), rampant:rampant, porteePanne:portee, nPannes:n,
+          entraxePanne:rampant/n, section:sectionPanne(portee), horsPortee:portee > PORTEE_PANNE_MAX + 1e-6};
+}
+var _t133PorteesAvant = porteesCharpente;
+porteesCharpente = function(t){
+  return ctEstContour(t) && ctCalc(t) ? t133Portees(t) : _t133PorteesAvant.apply(this, arguments);
+};
+
+/* UNE FERME, dans son plan vertical : `v` se compte depuis le faîtage, le long de n.
+   Les règles sont celles de la ferme d'un toit rectangulaire (6.68 → 7.5) : l'arbalétrier
+   porte la panne, chaque pièce s'arrête sur celle qu'elle rejoint, toutes ont la même
+   épaisseur. Ici, les deux versants peuvent avoir deux pentes et deux portées. */
+function t133Ferme(pousser, type, sec, o, n, vG0, vD0, zToit2, zMur, hPan){
+  var XY = function(v){ return [o[0] + n[0]*v, o[1] + n[1]*v]; };
+  var P3 = function(v, z){ var c = XY(v); return [c[0], c[1], z]; };
+  var zF = zToit2(0), zaE = zMur + sec.ent/2, zhE = zMur + sec.ent, epF = sec.larg, zTete = zF - hPan;
+  var cote = function(vM){
+    var k = Math.abs(zF - zToit2(vM))/Math.max(0.01, Math.abs(vM)), rac = t133Coef(k), s = vM < 0 ? -1 : 1;
+    var zs = function(v){ return zF - k*Math.abs(v); };
+    var axe = function(v){ return zs(v) - hPan - sec.arb/2*rac; };
+    var recul = k > 1e-6 ? (zhE - (zs(vM) - hPan - sec.arb*rac))/k - sec.arb*k/(2*rac) : 0;
+    recul = Math.max(0, Math.min(recul, Math.abs(vM)*0.55));
+    return {axe:axe, sous:function(v){ return axe(v) - sec.arb/2*rac; }, pied:vM - s*recul, s:s};
+  };
+  var G = cote(vG0), D = cote(vD0);
+  /* une pièce verticale : un cheveu d'inclinaison dans le plan de la ferme lui donne son sens */
+  var montant = function(role, v, z0, z1, pf){
+    if(z1 - z0 > 0.04) pousser(role, P3(v, z0), P3(v + 6e-4, z1), epF, pf);
+  };
+  pousser("entrait", P3(vG0, zaE), P3(vD0, zaE), epF, sec.ent);
+  if(type === "traditionnelle" || type === "pannesMurs" || type === "lamelle"){
+    montant("poinçon", 0, zhE, zTete, sec.poi);
+    [G, D].forEach(function(c){
+      var vm = c.pied/2;
+      pousser("contre-fiche", P3(c.s*sec.poi/2, zhE), P3(vm, c.axe(vm)), epF, sec.cf);
+    });
+  } else if(type === "fermette"){
+    montant("montant", 0, zhE, zTete, sec.poi);
+    [G, D].forEach(function(c){
+      var vq = c.pied/2;
+      montant("fiche", vq, zhE, c.axe(vq), sec.arb);
+      pousser("diagonale", P3(0, zhE + 0.06), P3(vq, c.axe(vq)), epF, sec.arb);
+    });
+  } else if(type === "fermetteAmenageable"){
+    var zTop = Math.min(G.sous(0), D.sous(0)), zr = Math.min(zTop - 0.25, zhE + 2.20);
+    var frac = Math.max(0.15, Math.min(0.9, (zr - zhE)/Math.max(0.2, zTop - zhE)));
+    var r0 = G.pied*(1 - frac), r1 = D.pied*(1 - frac);
+    pousser("entrait retroussé", P3(r0, zr), P3(r1, zr), epF, sec.ent);
+    montant("montant", r0, zhE, G.axe(r0), sec.arb);
+    montant("montant", r1, zhE, D.axe(r1), sec.arb);
+  } else if(type === "metallique"){
+    [G, D].forEach(function(c){
+      for(var q = 1; q < 4; q++) montant("montant", c.pied*(1 - q/4), zhE, c.axe(c.pied*(1 - q/4)), sec.cf);
+    });
+    montant("montant", 0, zhE, zTete, sec.poi);
+  }
+  /* les arbalétriers en dernier : la pièce qui reçoit recouvre celles qui s'y assemblent */
+  [G, D].forEach(function(c){ pousser("arbaletrier", P3(c.pied, c.axe(c.pied)), P3(0, c.axe(0)), epF, sec.arb); });
+}
+var T133_SECTIONS = {
+  fermette:           {larg:0.036, ent:0.10, arb:0.10, poi:0.036, cf:0.036},
+  fermetteAmenageable:{larg:0.036, ent:0.10, arb:0.10, poi:0.036, cf:0.036},
+  metallique:         {larg:0.08, ent:0.16, arb:0.16, poi:0.08, cf:0.07},
+  lamelle:            {larg:0.14, ent:0.30, arb:0.50, poi:0.14, cf:0.12},
+  bois:               {larg:0.10, ent:0.22, arb:0.22, poi:0.12, cf:0.10}
+};
+function t133BarresContour(t){
+  var C = charpenteDe(t), R = ctCalc(t);
+  if(!C || !R) return [];
+  var M = CHARPENTES[C.type], Q = t133Portees(t), secP = Q.section, B = [], zb = R.zb;
+  var pousser = function(role, a, b, l, h){ B.push({role:role, a:a, b:b, l:l, h:h, coul:M.bois}); };
+  var P = R.exact.P, n = P.length;
+
+  /* 1 · la sablière, sur chaque mur qui reçoit un bas de pente */
+  P.forEach(function(p, i){
+    if(!R.exact.B[i]) return;
+    var q = P[(i + 1) % n];
+    pousser("sablière", [p[0], p[1], zb + 0.05], [q[0], q[1], zb + 0.05], 0.05, 0.10);
+  });
+
+  /* 2 · les pannes, aux mêmes altitudes partout, et les chevrons, sur une même trame */
+  var pasZ = (R.hf - zb)/Math.max(1, Q.nPannes), pasC = M.chevronnage || 0.45;
+  var aFaitage = function(pn, z){                 // ce pan monte-t-il jusqu'à un faîtage à cette altitude ?
+    return R.aretes.some(function(a){
+      return a.nature === "faîtage" && Math.abs(a.zA - z) < 0.03 &&
+             Math.abs(zPlan(pn.plan, a.A[0], a.A[1]) - a.zA) < 0.02 && Math.abs(zPlan(pn.plan, a.B[0], a.B[1]) - a.zB) < 0.02;
+    });
+  };
+  R.pans.forEach(function(pn){
+    var pl = pn.plan, k = Math.hypot(pl.a, pl.b);
+    if(k < 1e-6) return;
+    var e = [pl.a/k, pl.b/k], f = [-e[1], e[0]], cosT = 1/t133Coef(k);
+    var fMin = Infinity, fMax = -Infinity, eMin = Infinity, eMax = -Infinity, zMax = -Infinity;
+    pn.pts.forEach(function(q){
+      var ff = q[0]*f[0] + q[1]*f[1], ee = q[0]*e[0] + q[1]*e[1];
+      fMin = Math.min(fMin, ff); fMax = Math.max(fMax, ff); eMin = Math.min(eMin, ee); eMax = Math.max(eMax, ee);
+      zMax = Math.max(zMax, zPlan(pl, q[0], q[1]));
+    });
+    var rang = function(z){
+      var ee = (z - pl.c)/k;                      // z = c + k·e
+      t133Troncons([e[0]*ee, e[1]*ee], f, pn.pts).forEach(function(T){
+        if(T[1] - T[0] < 0.25) return;
+        var p = function(s){ return [e[0]*ee + f[0]*s, e[1]*ee + f[1]*s, z - secP.h/2]; };
+        pousser("panne", p(T[0]), p(T[1]), secP.l, secP.h);
+      });
+    };
+    for(var j = 1; zb + j*pasZ < zMax - 0.12; j++) rang(zb + j*pasZ);
+    if(!aFaitage(pn, zMax)) rang(zMax - 0.03);    // une pente seule : la panne du haut, contre le mur
+    var demi = 0.08/2/cosT, posC = [];
+    for(var c = Math.ceil((fMin + 0.14)/pasC); c*pasC < fMax - 0.14; c++) posC.push(c*pasC);
+    posC.push(fMin + 0.03); posC.push(fMax - 0.03);
+    posC.forEach(function(s){
+      t133Troncons([f[0]*s, f[1]*s], e, pn.pts).forEach(function(T){
+        if(T[1] - T[0] < 0.20) return;
+        var p = function(u){ var x = f[0]*s + e[0]*u, y = f[1]*s + e[1]*u; return [x, y, zPlan(pl, x, y) + demi]; };
+        pousser(T[1] - T[0] < eMax - eMin - 0.15 ? "empannon" : "chevron", p(T[0]), p(T[1]), 0.06, 0.08);
+      });
+    });
+  });
+
+  /* 3 · faîtières, arêtiers et noues */
+  R.aretes.forEach(function(a){
+    if(a.nature === "faîtage"){
+      var hF = Math.max(secP.h, 0.22), lF = Math.max(secP.l, 0.10);
+      pousser("panne faîtière", [a.A[0], a.A[1], a.zA - hF/2], [a.B[0], a.B[1], a.zB - hF/2], lF, hF);
+    } else pousser(a.nature, [a.A[0], a.A[1], a.zA - 0.06], [a.B[0], a.B[1], a.zB - 0.06], 0.075, 0.20);
+  });
+
+  /* 4 · les fermes, sous les faîtages, là où les deux versants descendent jusqu'à un mur */
+  if(M.entraxe > 0){
+    var sec = T133_SECTIONS[C.type] || T133_SECTIONS.bois;
+    t133Faitages(R).forEach(function(F){
+      var nv = [-F.f[1], F.f[0]];
+      F.dans.forEach(function(T){
+        var lg = T[1] - T[0], nf = Math.max(1, Math.round(lg/M.entraxe)), saut = nf > 90 ? 3 : nf > 45 ? 2 : 1;
+        for(var kf = 0; kf <= nf; kf += saut){
+          /* aux deux bouts, la ferme rentre d'un doigt : elle est dans le mur, pas au-delà */
+          var s = T[0] + Math.max(0.01, Math.min(lg - 0.01, lg*kf/nf));
+          var o = [F.A[0] + F.f[0]*s, F.A[1] + F.f[1]*s];
+          var tr = t133Troncons(o, nv, P).filter(function(I){ return I[0] < -0.3 && I[1] > 0.3; })[0];
+          if(!tr) continue;
+          var z = function(v){ return ctZ(t, o[0] + nv[0]*v, o[1] + nv[1]*v); };
+          var tombe = function(vM){               // le versant descend-il tout droit jusqu'au mur ?
+            var z0 = z(0), zM = z(vM), zm = z(vM/2);
+            return z0 - zM > 0.2 && Math.abs((z0 + zM)/2 - zm) < 0.03;
+          };
+          if(!tombe(tr[0]) || !tombe(tr[1])) continue;
+          t133Ferme(pousser, C.type, sec, o, nv, tr[0], tr[1], z, zb, secP.h);
+        }
+      });
+    });
+  }
+  return B;
+}
+/* LES LIENS DE FAÎTAGE : deux bras obliques, du poinçon à la panne faîtière. Les fermes tiennent
+   chacune dans leur plan ; ce sont eux qui les empêchent de se coucher comme des dominos. */
+var T133_LIEN = 0.75;
+function t133Liens(t, B){
+  var C = charpenteDe(t), ar = [];
+  if(!C || C.type !== "traditionnelle") return B;
+  try { ar = aretesToit(t); } catch(_e){}
+  var F = ar.filter(function(a){ return a.nature === "faîtage"; }), L = [];
+  B.forEach(function(b){
+    if(b.role !== "poinçon") return;
+    var x = b.a[0], y = b.a[1], haut = b.b[2];
+    if(haut - b.a[2] < 1.1) return;
+    for(var i = 0; i < F.length; i++){
+      var dx = F[i].B[0] - F[i].A[0], dy = F[i].B[1] - F[i].A[1], lg = Math.hypot(dx, dy) || 1, f = [dx/lg, dy/lg];
+      var s = (x - F[i].A[0])*f[0] + (y - F[i].A[1])*f[1], e = Math.abs((x - F[i].A[0])*f[1] - (y - F[i].A[1])*f[0]);
+      if(e > 0.02 || s < -0.02 || s > lg + 0.02) continue;
+      [-1, 1].forEach(function(g){
+        if((g < 0 ? s : lg - s) < T133_LIEN + 0.35) return;
+        L.push({role:"lien", a:[x + f[0]*g*0.05, y + f[1]*g*0.05, haut - T133_LIEN],
+                b:[x + f[0]*g*T133_LIEN, y + f[1]*g*T133_LIEN, haut - 0.02], l:0.08, h:0.10, coul:b.coul});
+      });
+      break;
+    }
+  });
+  return B.concat(L);
+}
+/* le pied d'un arêtier ou d'une noue est taillé d'aplomb, en retrait de l'égout : coupé d'équerre au
+   coin du toit, son dessous ressortait au-delà de la couverture */
+function t133Pieds(B){
+  return B.map(function(b){
+    if(b.role !== "arêtier" && b.role !== "noue") return b;
+    var aBas = b.a[2] < b.b[2], p = aBas ? b.a : b.b, q = aBas ? b.b : b.a;
+    var dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+    if(L < 0.5) return b;
+    var k = 0.10/L, r = [p[0] + dx*k, p[1] + dy*k, p[2] + (q[2] - p[2])*k];
+    return Object.assign({}, b, aBas ? {a:r} : {b:r});
+  });
+}
+/* le calcul d'un toit au contour est gardé tant que le toit ne change pas */
+var _t133Cache = typeof WeakMap === "function" ? new WeakMap() : null;
+var _t133BarresAvant = barresCharpente;
+barresCharpente = function(t){
+  if(!ctEstContour(t)) return t133Pieds(t133Liens(t, _t133BarresAvant.apply(this, arguments)));
+  var C = charpenteDe(t);
+  if(!C) return [];
+  var cle = ctCle(t) + "|" + C.type, g = _t133Cache ? _t133Cache.get(t) : null;
+  if(g && g.cle === cle) return g.B.slice();
+  var B = t133Pieds(t133Liens(t, t133BarresContour(t)));
+  if(_t133Cache) _t133Cache.set(t, {cle:cle, B:B});
+  return B.slice();
+};
+var _t133BilanAvant = bilanCharpente;
+bilanCharpente = function(t){
+  var b = _t133BilanAvant.apply(this, arguments);
+  if(b && ctEstContour(t)) b.surface = ctSurface(t);
+  return b;
+};
+
+/* ---------------------------------------------------------------------
+   133.2 · L'ÉTAT DE LA VUE
+   `vue.charp3D` : vide, les toits sont pleins ; « voile », la couverture
+   est translucide ; « nue », elle est déposée.
+   Un toit dont on a retiré la charpente exprès s'en souvient.
+   --------------------------------------------------------------------- */
+var T133_VOILE = 0.35;
+var T133_MODES = {voile:"Couverture translucide", nue:"Couverture déposée"};
+var _t133Dernier = "voile", _t133Essai = 0;
+function t133Etat(){
+  if(typeof _t121Suspendu !== "undefined" && _t121Suspendu && !_t133Essai) return "";      // les essais partent d'une vue neutre
+  return T133_MODES[vue.charp3D] ? vue.charp3D : "";
+}
+function t133Opacite(t){
+  var op = 1, e = t133Etat();
+  try { op = opaciteCouverture(t); } catch(_e){}
+  if(!e || !t || t.type === "terrasse" || !charpenteMontree(t)) return op;
+  if(e === "nue") return 0;
+  return op < 0.95 ? op : T133_VOILE;
+}
+function t133Toits(){ return (S.toitures || []).filter(function(t){ return t && t.type !== "terrasse"; }); }
+function t133Visible(){
+  return t133Toits().some(function(t){ return charpenteMontree(t) && t133Opacite(t) < 0.95; });
+}
+var _t133PoserAvant = poserCharpente;
+poserCharpente = function(t, type){
+  var r = _t133PoserAvant.apply(this, arguments);
+  if(t){ if(type) delete t.sansCharpente; else t.sansCharpente = true; }
+  return r;
+};
+function t133Redessiner(){
+  try { t115Redessiner(); } catch(_e){ try { majSousControles(); dessiner(); } catch(_e2){} }
+  try { majPanneau(); } catch(_e3){}
+}
+function t133En3D(){ return [vue.mode, vue.mode2].some(function(m){ return m === "axo" || m === TR3D; }); }
+/* a-t-on le droit de poser une charpente ? pas pendant Capteur | Réel, ni à la place de l'élève dans une mission */
+function t133PeutPoser(){
+  try { if(t121Verrouillee()) return false; } catch(_e){}
+  try { if(t123Mission()) return false; } catch(_e2){}
+  return true;
+}
+function t133Basculer(){
+  var L = t133Toits();
+  if(t133Visible()){
+    var op = L.filter(function(t){ return t.couverture && t.couverture.opacite < 0.95; });
+    if(op.length){ pousserHistorique(); op.forEach(function(t){ t.couverture.opacite = 1; }); }
+    vue.charp3D = "";
+    t133Redessiner();
+    statut("Toiture refermée : la couverture cache la charpente qui la porte.");
+    return;
+  }
+  if(!L.length){ statut("Aucune toiture en pente dans ce projet : tracez-en une (onglet Architecture, « Toit » ou « Toit contour »)."); return; }
+  var sans = L.filter(function(t){ return !charpenteDe(t) && !t.sansCharpente; }), poses = 0;
+  var caches = L.filter(function(t){ return charpenteDe(t) && t.charpente.montrer === false; });
+  if((sans.length && t133PeutPoser()) || caches.length){
+    pousserHistorique();
+    caches.forEach(function(t){ t.charpente.montrer = true; });
+    if(t133PeutPoser()) sans.forEach(function(t){ poserCharpente(t, "traditionnelle"); poses++; });
+  }
+  var n = L.filter(function(t){ return charpenteDe(t); }).length;
+  if(!n){ statut("Aucun toit n’a de charpente : la choisir dans les propriétés de la toiture, section « Charpente »."); return; }
+  vue.charp3D = _t133Dernier;
+  if(!t133En3D()) changerVue(typeof _tr3d !== "undefined" && !_tr3d.raison ? TR3D : "axo");
+  t133Redessiner();
+  statut("Charpente visible sur " + n + (n > 1 ? " toits" : " toit") + " — " + T133_MODES[vue.charp3D].toLowerCase() +
+         (poses ? ". Charpente traditionnelle posée sur " + (poses > 1 ? poses + " toits qui n’en avaient" : "un toit qui n’en avait") +
+                  " pas (Ctrl+Z pour l’enlever ; le type se choisit dans les propriétés)." : "."));
+}
+function t133Couverture(){
+  _t133Dernier = t133Etat() === "nue" ? "voile" : "nue";
+  vue.charp3D = _t133Dernier;
+  t133Redessiner();
+  statut(_t133Dernier === "nue" ? "Couverture déposée : la charpente se voit seule." : "Couverture translucide : le toit garde sa forme, la charpente se lit dessous.");
+}
+/* « Voir la charpente » (onglet Vue) : le même geste, dans les deux vues 3D */
+basculerVoirCharpente = t133Basculer;
+
+/* ---------------------------------------------------------------------
+   133.3 · LA 3D TEMPS RÉEL SUIT
+   La couverture garde sa matière, à demi transparente ; sa sous-face en
+   voliges, qui cacherait tout, est retirée. Déposée : rien que le bois.
+   --------------------------------------------------------------------- */
+function t133OpMaillage(g){
+  var id = g && !g.ifc && g.src && g.src.sel && g.src.sel.toitureId;
+  if(!id || !/^Toiture /.test(String(g.nom))) return 1;
+  var t = (S.toitures || []).filter(function(x){ return x.id === id; })[0];
+  return t && t.type !== "terrasse" ? t133Opacite(t) : 1;
+}
+var _t133SignatureAvant = tr3dSignature;
+tr3dSignature = function(){
+  var s = _t133SignatureAvant.apply(this, arguments), e = t133Etat();
+  return e ? s + "|charp:" + e : s;
+};
+var _t133ConstruireAvant = rbxConstruire;
+rbxConstruire = function(opts){
+  var sc = _t133ConstruireAvant.apply(this, arguments);
+  if(opts !== TR3D_OPTIONS || !sc || !sc.maillages) return sc;
+  sc.maillages = sc.maillages.filter(function(g){
+    var op = t133OpMaillage(g);
+    return op >= 0.95 || (op > 0.06 && g.mat !== "volige");
+  });
+  return sc;
+};
+var _t133MatFinalAvant = tr3dMatFinal;
+tr3dMatFinal = function(g, ctx){
+  var mat = _t133MatFinalAvant.apply(this, arguments), op = t133OpMaillage(g);
+  return op < 0.95 ? "toit" + Math.round(op*100) + "|" + mat : mat;
+};
+var _t133MateriauAvant = tr3dMateriau;
+tr3dMateriau = function(mat){
+  var m = /^toit(\d+)\|([\s\S]+)$/.exec(String(mat));
+  if(!m) return _t133MateriauAvant.apply(this, arguments);
+  if(_tr3d.mats[mat]) return _tr3d.mats[mat];
+  /* la même matière, en double : l'autre, opaque, peut servir à un toit voisin */
+  var base = m[2], m0 = _tr3d.mats[base], t0 = _tr3d.tex[base];
+  delete _tr3d.mats[base]; delete _tr3d.tex[base];
+  var M = tr3dMateriau(base), T = _tr3d.tex[base], al = (+m[1])/100;
+  delete _tr3d.mats[base]; delete _tr3d.tex[base];
+  if(m0){ _tr3d.mats[base] = m0; _tr3d.tex[base] = t0; }
+  M.transparent = true; M.depthWrite = false;
+  if(M.uniforms && M.uniforms.uC) M.uniforms.uC.value.w = al;
+  if(M.uniforms && M.uniforms.uArgile) M.uniforms.uArgile.value.w = al;
+  _tr3d.mats[mat] = M; _tr3d.tex[mat] = T;
+  return M;
+};
+
+/* ---------------------------------------------------------------------
+   133.4 · LES COMMANDES
+   --------------------------------------------------------------------- */
+function t133Puces(puce){
+  var vis = t133Visible();
+  var h = puce("charpente", "Charpente", vis, t133Toits().length
+    ? "Voir la charpente sous la toiture : la couverture devient translucide, ou se dépose"
+    : "Aucune toiture en pente dans ce projet");
+  if(vis && t133Etat()) h += puce("couvcharp", T133_MODES[t133Etat()], false,
+    "La couverture est translucide, ou déposée — cliquer pour changer");
+  return h;
+}
+t115Barre.push(function(){ return '<span class="ss-sep"></span>' + t133Puces(t115Puce); });
+t115Actions.charpente = t133Basculer;
+t115Actions.couvcharp = t133Couverture;
+t115Ruban.push({id:"tr3d-rb-charpente", texte:function(){ return "Charpente " + (t133Visible() ? "✓" : "✗"); },
+  titre:"Voir la charpente sous la toiture dans la 3D temps réel (couverture translucide ou déposée)", clic:t133Basculer});
+t115Legendes.push(function(){
+  return t133Visible() && t133Etat() ? "Charpente visible — " + T133_MODES[t133Etat()].toLowerCase() : "";
+});
+t115PoserRuban();
+/* la barre de la 3D dessinée reçoit les mêmes boutons */
+function t133PuceAxo(cle, texte, actif, titre){
+  return '<button data-t133="' + cle + '" class="' + (actif ? "actif" : "") + '" aria-pressed="' + (actif ? "true" : "false") +
+    '" title="' + echap(titre) + '">' + texte + '</button>';
+}
+var _t133SousControlesAvant = majSousControles;
+majSousControles = function(){
+  var r = _t133SousControlesAvant.apply(this, arguments);
+  try {
+    if(vue.mode !== "axo" && vue.mode2 !== "axo") return r;
+    var cible = null, z = document.getElementById("ss-volets");
+    if(vue.mode2 && z && z.style.display !== "none"){
+      var vol = z.querySelectorAll(".ssv-volet")[vue.mode === "axo" ? 0 : 1];
+      cible = vol ? vol.querySelector(".ssv-corps") : null;
+    } else if(!vue.mode2 || !(z && z.style.display !== "none")) cible = sscontrols;
+    if(!cible || cible.querySelector("[data-t133]")) return r;
+    var t = document.createElement("span");
+    t.innerHTML = '<span class="ss-sep"></span>' + t133Puces(t133PuceAxo);
+    while(t.firstChild) cible.appendChild(t.firstChild);
+    cible.querySelectorAll("[data-t133]").forEach(function(el){
+      el.onclick = function(){ (el.dataset.t133 === "charpente" ? t133Basculer : t133Couverture)(); };
+    });
+  } catch(_e){}
+  return r;
+};
+/* au panneau : choisir une charpente la montre ; choisir une couverture referme le toit */
+var _t133AppliquerAvant = appliquerCharpente;
+appliquerCharpente = function(type){
+  if(type) vue.charp3D = t133Etat() || _t133Dernier;
+  return _t133AppliquerAvant.apply(this, arguments);
+};
+var _t133CouvrirAvant = appliquerCouverture;
+appliquerCouverture = function(type){
+  if(type) vue.charp3D = "";
+  return _t133CouvrirAvant.apply(this, arguments);
+};
+var _t133GarnirAvant = garnirCharpente;
+garnirCharpente = function(){
+  var r = _t133GarnirAvant.apply(this, arguments);
+  var v = document.getElementById("charp-voir");
+  if(v){
+    v.checked = t133Visible();
+    v.onchange = function(){ if(v.checked !== t133Visible()) t133Basculer(); };
+  }
+  return r;
+};
+
+/* ---------------------------------------------------------------------
+   133.5 · LA COUPE SUIT LA CROUPE
+   Le toit tranché se lisait sur le profil d'un toit à deux pignons : une
+   coupe en long passait tout droit au-dessus de la croupe, loin de ses
+   arêtiers et de ses chevrons. Le profil se lit maintenant sur les pans.
+   Et ce que le toit montre DERRIÈRE le plan se dessine au trait fin, sous
+   un voile, à sa vraie silhouette.
+   --------------------------------------------------------------------- */
+function t133ProfilCoupe(pans, surY, pos){
+  var A = surY ? [0, pos] : [pos, 0], d = surY ? [1, 0] : [0, 1], L = [];
+  pans.forEach(function(pn){
+    t133Troncons(A, d, pn.pts).forEach(function(T){
+      if(T[1] - T[0] < 0.01) return;
+      var z = function(u){ return surY ? zPlan(pn.plan, u, pos) : zPlan(pn.plan, pos, u); };
+      L.push([[T[0], z(T[0])], [T[1], z(T[1])]]);
+    });
+  });
+  L.sort(function(a, b){ return a[0][0] - b[0][0]; });
+  var P = [];                                     // des tronçons qui se suivent ; un trou (noue voisine) en ouvre un autre
+  L.forEach(function(s){
+    var c = P[P.length - 1], f = c && c[c.length - 1];
+    if(f && Math.abs(f[0] - s[0][0]) < 0.02) c.push(s[1]);
+    else P.push([s[0], s[1]]);
+  });
+  return P;
+}
+/* les murs vus de face derrière le plan : ils cachent ce qui est plus loin qu'eux */
+function t133Masques(surY, pos, fond){
+  var M = [], v0 = Math.min(pos, fond), v1 = Math.max(pos, fond);
+  S.niveaux.forEach(function(niv, i){
+    (niv.murs || []).forEach(function(m){
+      var ua = surY ? m.x1 : m.y1, ub = surY ? m.x2 : m.y2, va = surY ? m.y1 : m.x1, vb = surY ? m.y2 : m.x2;
+      var L = Math.hypot(ub - ua, vb - va), v = (va + vb)/2;
+      if(L < 0.3 || Math.abs(vb - va) > 0.05*L || v < v0 || v > v1 || Math.abs(v - pos) < 0.10) return;
+      M.push({u0:Math.min(ua, ub), u1:Math.max(ua, ub), z0:zNiveau(i), z1:zHaut(i), p:Math.abs(v - pos)});
+    });
+  });
+  return M;
+}
+function t133Cache(u, z, v, pos, M){
+  var p = Math.abs(v - pos) + 0.08;
+  for(var i = 0; i < M.length; i++)
+    if(M[i].p < p && u > M[i].u0 && u < M[i].u1 && z > M[i].z0 && z < M[i].z1) return true;
+  return false;
+}
+/* UNE PIÈCE DE BIAIS (arêtier, chevron d'une aile à 45°) n'est ni en bout ni en profil : on garde
+   d'elle ce qui est derrière le plan, et là où il la traverse on poche sa section, élargie par le biais.
+   Rend null pour une pièce droite : le dessin de toujours sait faire. */
+function t133Oblique(b, l, h, surY, pos, prof){
+  var u = function(p){ return surY ? p[0] : p[1]; }, v = function(p){ return surY ? p[1] : p[0]; };
+  var A = b.a, B = b.b, du = u(B) - u(A), dv = v(B) - v(A), dz = B[2] - A[2], Lh = Math.hypot(du, dv);
+  if(Lh < 0.05 || Math.abs(du) < 0.12*Lh || Math.abs(dv) < 0.12*Lh) return null;
+  var fond = pos - SENS_COUPE*Math.max(0, prof), bas = Math.min(pos, fond), haut = Math.max(pos, fond);
+  var k = [(bas - v(A))/dv, (haut - v(A))/dv].sort(function(p, q){ return p - q; });
+  var k0 = Math.max(0, k[0]), k1 = Math.min(1, k[1]), L = [];
+  if(k1 - k0 > 1e-3){
+    var uA = u(A) + du*k0, uB = u(A) + du*k1, zA = A[2] + dz*k0, zB = A[2] + dz*k1;
+    var n = Math.hypot(uB - uA, zB - zA) || 1, oU = -(zB - zA)/n*h/2, oZ = (uB - uA)/n*h/2;
+    L.push({coupe:false, v:v(A) + dv*(k0 + k1)/2, poly:[[uA + oU, zA + oZ], [uB + oU, zB + oZ], [uB - oU, zB - oZ], [uA - oU, zA - oZ]]});
+  }
+  var kc = (pos - v(A))/dv;
+  if(kc > 0 && kc < 1){
+    var uc = u(A) + du*kc, zc = A[2] + dz*kc, w = Math.min(l*Lh/Math.abs(dv), 6*l)/2, hz = h/2*Math.hypot(Lh, dz)/Lh;
+    L.push({coupe:true, v:pos, poly:[[uc - w, zc + hz], [uc + w, zc + hz], [uc + w, zc - hz], [uc - w, zc - hz]]});
+  }
+  return L;
+}
+/* ce qui est peint derrière un mur ne se voit pas : on retire le mur de la découpe */
+function t133Masquer(it, X, Y, pos, M){
+  var p = Math.abs(it.v - pos) + 0.08, L = M.filter(function(m){ return m.p < p; });
+  if(!L.length) return;
+  L.forEach(function(m){
+    var xa = X(m.u0), xb = X(m.u1), ya = Y(m.z1), yb = Y(m.z0);
+    ctx.beginPath();
+    ctx.rect(-1e5, -1e5, 2e5, 2e5);
+    ctx.rect(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya));
+    ctx.clip("evenodd");
+  });
+}
+function t133Silhouette(pans, surY, pos, fond){
+  var a = Infinity, b = -Infinity, H = [], zBas = Infinity;
+  pans.forEach(function(pn){ pn.pts.forEach(function(q){ var u = surY ? q[0] : q[1]; a = Math.min(a, u); b = Math.max(b, u); }); });
+  var v0 = Math.min(pos, fond), v1 = Math.max(pos, fond), NU = 96, NV = 28;
+  if(!(b > a) || v1 - v0 < 0.05) return null;
+  var M = t133Masques(surY, pos, fond);
+  for(var i = 0; i <= NU; i++){
+    var u = a + (b - a)*Math.min(1 - 1e-6, Math.max(1e-6, i/NU)), z = -Infinity;
+    for(var j = 0; j <= NV; j++){
+      var v = v0 + (v1 - v0)*j/NV, x = surY ? u : v, y = surY ? v : u;
+      for(var k = 0; k < pans.length; k++){
+        if(!pointDansPoly(x, y, pans[k].pts)) continue;
+        var zz = zPlan(pans[k].plan, x, y);
+        if(t133Cache(u, zz, v, pos, M)) break;     // un mur passe devant
+        if(zz > z) z = zz;
+        if(zz < zBas) zBas = zz;
+        break;
+      }
+    }
+    H.push(z > -1e6 ? [u, z] : null);
+  }
+  return {H:H, zBas:zBas};
+}
+function t133VolumeVu(Si, epT, X, Y, sel){
+  if(!Si) return;
+  var run = [], fin = function(){
+    if(run.length > 1 && run.some(function(p){ return p[1] - Si.zBas > 0.05; })){
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(X(run[0][0]), Y(Si.zBas));
+      run.forEach(function(p){ ctx.lineTo(X(p[0]), Y(p[1] + epT)); });
+      ctx.lineTo(X(run[run.length - 1][0]), Y(Si.zBas));
+      ctx.closePath();
+      ctx.globalAlpha = 0.16; ctx.fillStyle = "#c9ac8c"; ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = sel ? "#c8501e" : "#7a5a30"; ctx.lineWidth = sel ? PLUME.moyen : PLUME.fin; ctx.stroke();
+      ctx.restore();
+    }
+    run = [];
+  };
+  Si.H.forEach(function(p){ if(p) run.push(p); else fin(); });
+  fin();
+}
+/* un toit à croupe, tranché ; rend faux si le profil ordinaire dit déjà juste */
+function t133CoupeToit(t, surY, X, Y, sel, perp, fond){
+  var pans = [], pos = CP().pos, g = geomToit(t);
+  try { pans = pansToit(t); } catch(_e){}
+  if(!pans.length) return false;
+  var P = t133ProfilCoupe(pans, surY, pos), zMax = -Infinity;
+  if(!P.length) return false;
+  P.forEach(function(c){ c.forEach(function(q){ zMax = Math.max(zMax, q[1]); }); });
+  if(perp && zMax > g.hf - 0.03) return false;     // en travers, loin de la croupe : le profil est celui de toujours
+  t133VolumeVu(t133Silhouette(pans, surY, pos, fond), g.epT, X, Y, sel);
+  P.forEach(function(c){ couchesToit(t, c, X, Y, sel); });
+  var u0 = P[0][0][0];
+  etiquette(X(u0) + 6, Y(zMax + g.epT) - 8, (perp ? "croupe coupée" : "toit vu en long (coupe parallèle au faîtage)") +
+            " · h. coupe " + zMax.toFixed(2).replace(".", ",") + " m");
+  return true;
+}
+/* un toit au contour : le même volume, derrière sa tranche */
+var _t133CoupeContourAvant = ctCoupeToit;
+ctCoupeToit = function(t, surY, X, Y, sel){
+  try {
+    var R = ctCalc(t), cp = CP(), g = geomToit(t);
+    if(R && t133ProfilCoupe(R.pans, surY, cp.pos).length)
+      t133VolumeVu(t133Silhouette(R.pans, surY, cp.pos, cp.pos - sensCoupe(cp)*Math.max(0, cp.profondeur)), g.epT, X, Y, sel);
+  } catch(_e){}
+  return _t133CoupeContourAvant.apply(this, arguments);
+};
+
+/* ---------------------------------------------------------------------
+   133.6 · ESSAIS
+   --------------------------------------------------------------------- */
+/* un projet d'essai, puis tout remis : projet, annulations, vue */
+function t133SurEssai(json, f){
+  var S0 = S, u0 = undoStack.slice(), r0 = redoStack.slice(), m0 = modifie, e0 = vue.charp3D, mode0 = vue.mode, mode20 = vue.mode2, d0 = _t133Dernier;
+  var id0 = idc, K0 = vue.clip3d ? Object.assign({}, vue.clip3d) : null, sel0 = selection;
+  _t133Essai++;
+  try { S = migrerProjet(JSON.parse(JSON.stringify(json))); idc = Math.max(idc, 5000); vue.charp3D = ""; if(vue.clip3d) vue.clip3d.actif = false; return f(); }
+  finally {
+    _t133Essai--;
+    S = S0; idc = id0; modifie = m0; vue.charp3D = e0; _t133Dernier = d0; vue.mode2 = mode20; selection = sel0;
+    if(K0) Object.assign(vue.clip3d, K0);
+    undoStack.length = 0; Array.prototype.push.apply(undoStack, u0);
+    redoStack.length = 0; Array.prototype.push.apply(redoStack, r0);
+    try { changerVue(mode0); } catch(_e){}
+  }
+}
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"10.0 · Charpente d’un toit au contour : sept types, toutes les pièces sous la couverture et dans le contour, pannes qui se rejoignent, aucune pièce dans la chambre voisine",
+    f:function(){
+      return t133SurEssai(PAVILLON_EXEMPLE_2, function(){
+        var r = [], L = S.toitures.filter(ctEstContour);
+        if(L.length !== 3) r.push(L.length + " toits au contour au lieu de 3");
+        L.forEach(function(t, i){
+          if(!charpenteDe(t) || !charpenteMontree(t)) r.push("toit " + (i + 1) + " : sans charpente");
+          var R = ctCalc(t), P = R.contour;
+          ordreCharpentes().forEach(function(type){
+            t.charpente.type = type;
+            var B = barresCharpente(t), vus = {}, ou = "toit " + (i + 1) + ", " + type + " : ";
+            B.forEach(function(b){ vus[b.role] = (vus[b.role] || 0) + 1; });
+            if(!vus["sablière"] || !vus["panne"] || !vus["panne faîtière"] || !vus["arêtier"] || !(vus["empannon"] || vus["chevron"])) r.push(ou + "pièces manquantes (" + Object.keys(vus).join(", ") + ")");
+            if(CHARPENTES[type].entraxe > 0 && !vus["entrait"]) r.push(ou + "aucune ferme");
+            var pire = 0, dehors = 0, mauvais = 0;
+            B.forEach(function(b){
+              [b.a, b.b].forEach(function(p){
+                if(!isFinite(p[0] + p[1] + p[2])) mauvais++;
+                var m = [(b.a[0] + b.b[0])/2*0.02 + p[0]*0.98, (b.a[1] + b.b[1])/2*0.02 + p[1]*0.98];
+                if(!pointDansPoly(m[0], m[1], P)) dehors++;
+                pire = Math.max(pire, p[2] - ctZ(t, p[0], p[1]));
+              });
+            });
+            if(mauvais) r.push(ou + mauvais + " coordonnées impossibles");
+            if(dehors) r.push(ou + dehors + " bouts de pièce hors du toit");
+            if(pire > 0.06) r.push(ou + "une pièce sort de la couverture de " + (pire*100).toFixed(1) + " cm");
+          });
+          t.charpente.type = "traditionnelle";
+          /* les pannes de deux pans voisins se rejoignent sur l'arêtier (contre un mur, la muralière peut être à 25 cm) */
+          var pannes = barresCharpente(t).filter(function(b){ return b.role === "panne"; }), bouts = [];
+          pannes.forEach(function(b){ bouts.push(b.a, b.b); });
+          var seuls = 0;
+          R.aretes.filter(function(a){ return a.nature === "arêtier"; }).forEach(function(a){
+            bouts.forEach(function(p, k){
+              var dx = a.B[0] - a.A[0], dy = a.B[1] - a.A[1], lg = Math.hypot(dx, dy), s = ((p[0] - a.A[0])*dx + (p[1] - a.A[1])*dy)/lg;
+              if(s < 0.3 || s > lg - 0.3 || Math.abs((p[0] - a.A[0])*dy - (p[1] - a.A[1])*dx)/lg > 0.01) return;
+              if(!bouts.some(function(q, j){ return j !== k && Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < 0.3; })) seuls++;
+            });
+          });
+          if(seuls) r.push("toit " + (i + 1) + " : " + seuls + " pannes s’arrêtent seules sur un arêtier");
+          /* le plancher de l'étage : 9,29 – 18,54 × 7,76 – 14,98 ; un toit du rez-de-chaussée n'y entre pas */
+          if((t.niveau | 0) === 0){
+            var dans = barresCharpente(t).filter(function(b){ var x = (b.a[0] + b.b[0])/2, y = (b.a[1] + b.b[1])/2; return x > 9.5 && x < 18.35 && y > 7.95 && y < 14.8; }).length;
+            if(dans) r.push("toit " + (i + 1) + " : " + dans + " pièces dans les chambres de l’étage");
+          }
+          var q = porteesCharpente(t), b = bilanCharpente(t);
+          if(!(q.porteePanne > 0.5 && q.nPannes > 1 && q.section.h > 0.1)) r.push("toit " + (i + 1) + " : portées illisibles");
+          if(!b || Math.abs(b.surface - ctSurface(t)) > 0.01 || !(b.volume > 0.5)) r.push("toit " + (i + 1) + " : bilan faux");
+        });
+        return r;
+      });
+    }
+  });
+  AUTOTESTS.push({
+    nom:"10.0 · « Charpente » : cachée sous le toit plein, visible sous une couverture translucide ou déposée, dans la 3D dessinée comme dans la 3D temps réel ; un toit sans charpente en reçoit une",
+    f:function(){
+      return t133SurEssai(PAVILLON_EXEMPLE, function(){
+        var r = [], t = S.toitures.filter(function(x){ return x.charpente; })[0];
+        var noms = function(){
+          var o = {toit:0, sous:0, bois:0};
+          rbxConstruire(TR3D_OPTIONS).maillages.forEach(function(g){
+            if(!g.idx.length || !g.src || !g.src.sel || g.src.sel.toitureId !== t.id) return;
+            if(/^Charpente /.test(g.nom)) o.bois++; else if(g.mat === "volige") o.sous++; else if(/^Toiture /.test(g.nom)) o.toit++;
+          });
+          return [o.toit > 0, o.sous > 0, o.bois > 0].join();
+        };
+        var nat = barresCharpente, nb = 0, traces = function(){ nb = 0; barresCharpente = function(){ nb++; return nat.apply(this, arguments); };
+          try { dessiner(); } finally { barresCharpente = nat; } return nb; };
+        changerVue("axo"); cadrer();
+        var attendu = {"":["true,true,true", 1, false], voile:["true,false,true", T133_VOILE, true], nue:["false,false,true", 0, true]};
+        Object.keys(attendu).forEach(function(e){
+          vue.charp3D = e;
+          var A = attendu[e], ou = "« " + (T133_MODES[e] || "toit plein") + " » : ";
+          if(t133Opacite(t) !== A[1]) r.push(ou + "opacité " + t133Opacite(t));
+          if((traces() > 0) !== A[2]) r.push(ou + "la 3D dessinée " + (A[2] ? "ne montre pas la charpente" : "montre la charpente"));
+          if(noms() !== A[0]) r.push(ou + "3D temps réel (couverture, voliges, bois) = " + noms());
+          var sig = tr3dSignature(); vue.charp3D = e ? "" : "voile";
+          if(tr3dSignature() === sig) r.push(ou + "la 3D temps réel ne se refait pas");
+        });
+        /* la matière translucide : celle du toit, sans toucher à l'opaque */
+        if(typeof THREE !== "undefined" && tr3dMoteur()){
+          var opaque = tr3dMateriau("couv_tuileMeca"), voile = tr3dMateriau("toit35|couv_tuileMeca");
+          if(opaque.transparent || !voile.transparent || opaque === voile || tr3dMateriau("couv_tuileMeca") !== opaque) r.push("la matière translucide abîme la matière opaque");
+        }
+        /* le bouton : la pose quand il n'y en a pas, et n'insiste pas si on l'a retirée */
+        vue.charp3D = ""; delete t.charpente; t.couverture.opacite = 1;
+        t133Basculer();
+        if(!charpenteDe(t) || !t133Visible()) r.push("un toit sans charpente n’en reçoit pas");
+        t133Basculer();
+        if(t133Visible()) r.push("le second clic ne referme pas le toit");
+        poserCharpente(t, null); t133Basculer();
+        if(charpenteDe(t)) r.push("une charpente retirée exprès est reposée");
+        poserCharpente(t, "fermette");
+        t.couverture.opacite = 0.4;                // un ancien réglage de transparence se referme aussi
+        t133Basculer();
+        if(t133Visible() || t.couverture.opacite !== 1) r.push("un toit déjà transparent ne se referme pas");
+        /* les boutons sont dans la barre */
+        vue.charp3D = "nue"; changerVue("axo");
+        if(!sscontrols.querySelector('[data-t133="charpente"].actif') || !sscontrols.querySelector('[data-t133="couvcharp"]')) r.push("pas de bouton « Charpente » dans la barre de la 3D dessinée");
+        return r;
+      });
+    }
+  });
+  AUTOTESTS.push({
+    nom:"10.0 · Coupe : le toit tranché suit la croupe, les pièces de biais s’arrêtent au plan, et un pignon adossé à un mur de l’étage n’a pas de débord",
+    f:function(){
+      var r = t133SurEssai(PAVILLON_EXEMPLE, function(){
+        var r = [], t = S.toitures.filter(function(x){ return x.type === "deuxpans"; })[0], cp = CP(), surY = cp.axis === "y";
+        var P = t133ProfilCoupe(pansToit(t), surY, cp.pos), g = geomToit(t);
+        if(!(t.croupe0 || t.croupe1)) r.push("le pavillon n’a plus de croupe");
+        if(P.length !== 1 || P[0].length < 3) r.push("le profil en long ne montre pas la croupe");
+        else {
+          var bas = Math.min(P[0][0][1], P[0][P[0].length - 1][1]), haut = Math.max.apply(null, P[0].map(function(q){ return q[1]; }));
+          if(Math.abs(bas - g.zb) > 0.02) r.push("la croupe ne descend pas à l’égout");
+          if(haut - bas < 1) r.push("le profil est plat");
+        }
+        /* une pièce à 45° qui traverse le plan : rien devant lui, une section sur lui */
+        var ob = t133Oblique({a:[0, cp.pos - 2, 3], b:[4, cp.pos + 2, 3]}, 0.1, 0.2, true, cp.pos, 6);
+        if(!ob || ob.length !== 2 || ob.filter(function(o){ return o.coupe; }).length !== 1) r.push("une pièce de biais n’est pas coupée au plan");
+        else if(Math.abs(ob[1].poly[0][0] + ob[1].poly[1][0] - 4) > 0.01) r.push("la section d’une pièce de biais est mal placée");
+        if(t133Oblique({a:[0, 1, 3], b:[4, 1, 3]}, 0.1, 0.2, true, 1, 6) !== null) r.push("une pièce droite passe pour une pièce de biais");
+        changerVue("coupe"); dessiner();
+        return r;
+      });
+      return r.concat(t133SurEssai(PAVILLON_EXEMPLE_2, function(){
+        var r = [];
+        S.toitures.forEach(function(t, i){
+          if((t.niveau | 0) !== 0) return;
+          var f = t133SansDebord(t, t.pts, t.bp);
+          if(f.indexOf(1) < 0) r.push("toit " + (i + 1) + " : le côté adossé à l’étage garde son débord");
+          ctCalc(t).pans.forEach(function(pn){ pn.pts.forEach(function(q){
+            if(q[0] > 9.5 && q[0] < 18.35 && q[1] > 7.95 && q[1] < 14.8) r.push("toit " + (i + 1) + " : la couverture entre dans l’étage en " + q[0].toFixed(2) + " ; " + q[1].toFixed(2));
+          }); });
+          /* sans étage au-dessus, le débord revient */
+          var m = S.niveaux[1].murs; S.niveaux[1].murs = [];
+          if(t133SansDebord(t, t.pts, t.bp).indexOf(1) >= 0) r.push("toit " + (i + 1) + " : plus de mur, et toujours pas de débord");
+          S.niveaux[1].murs = m;
+        });
+        changerVue("coupe"); dessiner();
+        return r;
+      }));
+    }
+  });
+}
+
+/* ===== MODULE 133 : FIN ===== */
+
+/* =====================================================================
+   MODULE 134 (v10.1) — LA COUPE 3D SANS TACHES NOIRES
+
+   Demande de JP, le 4 décembre : en 3D temps réel, « Coupe 3D » semait des
+   taches noires sur les toits et les murs.
+
+   LA CAUSE. Depuis la 9.73, la carte graphique comptait, pixel par pixel,
+   les faces arrière et avant de TOUTE la maquette derrière le plan ; un
+   compte non nul se peignait en noir. Ce compte n'est juste que si chaque
+   volume est fermé. Or le dessous d'un mur passe aussi sous ses portes, la
+   tête d'un pignon ne rejoint pas ses faces au millimètre, et deux
+   triangles voisins laissent parfois un pixel entre eux. Chaque défaut
+   ressortait en noir sur le plan, même caché derrière un mur.
+
+   LA RÈGLE. La section est maintenant calculée : chaque ouvrage est tranché
+   par le plan, et la matière est remplie entre la face où l'on y entre et
+   la face où l'on en sort. Une face seule n'enferme rien : elle ne peint
+   rien. Le calcul n'est refait que si le plan ou la maquette change.
+
+   LE SOL. Le disque du sol ne doit pas être coupé, mais il partageait son
+   programme de carte graphique avec les murs : dès la deuxième image, il
+   recevait leur plan de coupe. Il a maintenant le sien.
+
+     134.1  les traits de section, ouvrage par ouvrage
+     134.2  le remplissage
+     134.3  le poché dans la scène, et le sol entier
+     134.4  essais
+   Rien n'entre dans le projet : la coupe reste un réglage de vue.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   134.1 · LES TRAITS DE SECTION, OUVRAGE PAR OUVRAGE
+   `a` : l'axe coupé (0, 1, 2 dans le repère de la 3D temps réel) ; `s0` : la
+   position du plan. Dans le plan, u est horizontal et v monte. Un trait dit
+   si, en montant, on entre dans la matière (1) ou si l'on en sort (-1).
+   Ni le verre ni le terrain, qui ne sont pas des volumes, n'y prennent part.
+   --------------------------------------------------------------------- */
+function t134Traits(C, a, s0){
+  var u = a === 0 ? 2 : 0, v = a === 1 ? 2 : 1, w1 = (v + 1) % 3, w2 = (v + 2) % 3, par = new Map();
+  C.groupe.children.forEach(function(me){
+    var m = me.material, B = me.geometry.boundingBox;
+    if(m.transparent || (m.userData && m.userData.ouvert)) return;
+    if(B && (B.min.getComponent(a) > s0 || B.max.getComponent(a) < s0)) return;
+    var pos = me.geometry.attributes.position.array, idx = me.geometry.index.array, k = 0;
+    var sources = me.userData.sources || [{src:null, n:idx.length / 3}];
+    sources.forEach(function(so){
+      var fin = k + so.n * 3, L = null;
+      for(; k < fin; k += 3){
+        var i = idx[k] * 3, j = idx[k + 1] * 3, l = idx[k + 2] * 3;
+        var hi = pos[i + a] > s0, hj = pos[j + a] > s0, hl = pos[l + a] > s0;
+        if(hi === hj && hj === hl) continue;
+        /* p : le sommet seul de son côté ; une arête se coupe toujours de bas en haut, pour que deux triangles voisins tombent juste */
+        var p = hj === hl ? i : hi === hl ? j : l, q = p === i ? j : i, r = p === l ? j : l, seul = pos[p + a] > s0;
+        var b1 = seul ? q : p, h1 = seul ? p : q, b2 = seul ? r : p, h2 = seul ? p : r;
+        var t1 = (s0 - pos[b1 + a]) / (pos[h1 + a] - pos[b1 + a]), t2 = (s0 - pos[b2 + a]) / (pos[h2 + a] - pos[b2 + a]);
+        var uA = pos[b1 + u] + (pos[h1 + u] - pos[b1 + u]) * t1, vA = pos[b1 + v] + (pos[h1 + v] - pos[b1 + v]) * t1;
+        var uB = pos[b2 + u] + (pos[h2 + u] - pos[b2 + u]) * t2, vB = pos[b2 + v] + (pos[h2 + v] - pos[b2 + v]) * t2;
+        if(Math.abs(uB - uA) < 1e-6) continue;             // un trait vertical ne borne rien en montant
+        var nv = (pos[j + w1] - pos[i + w1]) * (pos[l + w2] - pos[i + w2]) - (pos[j + w2] - pos[i + w2]) * (pos[l + w1] - pos[i + w1]);
+        if(!L){
+          var cle = so.src ? tr3dCleSel(so.src.sel) : "";
+          L = par.get(cle);
+          if(!L) par.set(cle, L = []);
+        }
+        L.push(uA < uB ? {u0:uA, v0:vA, u1:uB, v1:vB, s:nv < 0 ? 1 : -1} : {u0:uB, v0:vB, u1:uA, v1:vA, s:nv < 0 ? 1 : -1});
+      }
+      k = fin;
+    });
+  });
+  return par;
+}
+
+/* ---------------------------------------------------------------------
+   134.2 · LE REMPLISSAGE
+   Par bandes, entre deux ruptures des traits : chaque sortie ferme la
+   dernière entrée encore ouverte, et une entrée ou une sortie restée seule
+   ne peint rien. Une bande qui continue la précédente la prolonge.
+   --------------------------------------------------------------------- */
+function t134Remplir(T, poser){
+  if(T.length < 2) return;
+  var X = [], U = [], en = [], i = 0, bandes = new Map();
+  T.sort(function(p, q){ return p.u0 - q.u0; });
+  T.forEach(function(s, n){ s.n = n; X.push(s.u0, s.u1); });
+  X.sort(function(x, y){ return x - y; });
+  X.forEach(function(x){ if(!U.length || x - U[U.length - 1] > 1e-5) U.push(x); });
+  var z = function(s, x){ return s.v0 + (s.v1 - s.v0) * Math.max(0, Math.min(1, (x - s.u0) / (s.u1 - s.u0))); };
+  var fermer = function(b){ poser(b.u0, b.u1, z(b.bas, b.u0), z(b.bas, b.u1), z(b.haut, b.u0), z(b.haut, b.u1)); };
+  var bande = function(ua, ub, reste){
+    var x = (ua + ub) / 2, pile = [], P = [], suite = new Map();
+    en.sort(function(p, q){ return z(p, x) - z(q, x); });
+    for(var k = 0; reste && k + 1 < en.length; k++){        // deux traits se croisent : la bande se partage là
+      var da = z(en[k + 1], ua) - z(en[k], ua), db = z(en[k + 1], ub) - z(en[k], ub);
+      if(da >= -1e-6 && db >= -1e-6) continue;
+      var xc = ua + (ub - ua) * da / (da - db);
+      if(xc > ua + 1e-5 && xc < ub - 1e-5){ bande(ua, xc, reste - 1); bande(xc, ub, reste - 1); return; }
+    }
+    en.forEach(function(s){
+      if(s.s > 0){ pile.push({s:s, m:P.length}); return; }
+      var e = pile.pop();
+      if(e){ P.length = e.m; P.push([e.s, s]); }            // ce qu'elle enferme est déjà compris dedans
+    });
+    P.forEach(function(p){
+      var c = p[0].n + ":" + p[1].n, b = bandes.get(c);
+      if(b){ bandes.delete(c); b.u1 = ub; } else b = {u0:ua, u1:ub, bas:p[0], haut:p[1]};
+      suite.set(c, b);
+    });
+    bandes.forEach(fermer);
+    bandes = suite;
+  };
+  for(var n = 0; n + 1 < U.length; n++){
+    var m = (U[n] + U[n + 1]) / 2;
+    while(i < T.length && T[i].u0 <= m) en.push(T[i++]);
+    en = en.filter(function(s){ return s.u1 > m; });
+    bande(U[n], U[n + 1], 40);
+  }
+  bandes.forEach(fermer);
+}
+
+/* ---------------------------------------------------------------------
+   134.3 · LE POCHÉ DANS LA SCÈNE, ET LE SOL ENTIER
+   Un plan posé pile sur une face (le dessus d'un plancher, le nu d'un mur)
+   la laissait à moitié coupée, en poivre et sel. Il se décale donc d'un
+   demi-millimètre, du côté où il coupe le moins de matière : sur un
+   plancher, on voit le plancher. Le poché se pose juste devant le plan, sans
+   être coupé lui-même, et chaque bande déborde de 0,3 mm : aucun jour.
+   --------------------------------------------------------------------- */
+var T134_PAS = 0.0005, T134_DEVANT = 0.0002, T134_BORD = 0.0003;
+var _t134 = {pour:null, cle:"", maille:null, mat:null, plan:null, aire:0};
+/* la section à la position `s0` de l'axe `a`, dessinée en `pose` */
+function t134Section(C, a, s0, pose){
+  var u = a === 0 ? 2 : 0, v = a === 1 ? 2 : 1, pos = [], aire = 0, e = T134_BORD;
+  var sommet = function(x, y){ var p = [0, 0, 0]; p[a] = pose; p[u] = x; p[v] = y; pos.push(p[0], p[1], p[2]); };
+  t134Traits(C, a, s0).forEach(function(T){
+    t134Remplir(T, function(x0, x1, b0, b1, h0, h1){
+      if(h0 - b0 < 1e-5 && h1 - b1 < 1e-5) return;
+      aire += (x1 - x0) * (h0 - b0 + h1 - b1) / 2;
+      sommet(x0 - e, b0 - e); sommet(x1 + e, b1 - e); sommet(x1 + e, h1 + e);
+      sommet(x0 - e, b0 - e); sommet(x1 + e, h1 + e); sommet(x0 - e, h0 + e);
+    });
+  });
+  return {pos:new Float32Array(pos), aire:aire, s0:s0};
+}
+function t134Liberer(){
+  if(_t134.maille){
+    _t134.maille.geometry.dispose();
+    if(_t134.maille.parent) _t134.maille.parent.remove(_t134.maille);
+  }
+  _t134.maille = null; _t134.pour = null; _t134.cle = "";
+}
+/* le poché du plan `P` (null : pas de coupe) ; rend le plan que la carte doit appliquer */
+function t134Poche(C, P){
+  if(!P){ if(_t134.maille) _t134.maille.visible = false; return null; }
+  var cle = [P.normal.x, P.normal.y, P.normal.z, P.constant].join(",");
+  if(_t134.pour !== C || _t134.cle !== cle){
+    var n = [P.normal.x, P.normal.y, P.normal.z], a = n[0] ? 0 : n[1] ? 1 : 2, s = -P.constant / n[a];
+    var L = [T134_PAS, -T134_PAS].map(function(d){ return t134Section(C, a, s + d, s + d - n[a] * T134_DEVANT); });
+    var S2 = L[0].aire <= L[1].aire ? L[0] : L[1], g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(S2.pos, 3));
+    t134Liberer();
+    if(!_t134.mat){
+      _t134.mat = new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(TR3D_POCHE)}}, side:THREE.DoubleSide,
+        vertexShader:"void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader:"uniform vec3 uC; void main(){ gl_FragColor = vec4(uC, 1.0); }"});
+      _t134.mat.toneMapped = false;
+    }
+    _t134.maille = new THREE.Mesh(g, _t134.mat);
+    _t134.maille.frustumCulled = false;
+    _t134.maille.matrixAutoUpdate = false;
+    _t134.maille.renderOrder = 6;
+    _tr3d.scene.add(_t134.maille);
+    _t134.pour = C; _t134.cle = cle; _t134.aire = S2.aire;
+    _t134.plan = new THREE.Plane(P.normal.clone(), -n[a] * S2.s0);
+  }
+  _t134.maille.visible = true;
+  return _t134.plan;
+}
+/* une coupe tranche la maquette, pas le sol : son nuanceur ne lit pas le plan, donc son programme n'est qu'à lui */
+function t134SolEntier(m){
+  m.clipping = false;
+  m.fragmentShader = m.fragmentShader.replace("#include <clipping_planes_fragment>", "");
+}
+
+/* ---------------------------------------------------------------------
+   134.4 · ESSAIS
+   --------------------------------------------------------------------- */
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"10.1 · Coupe 3D sans taches : un plan qui ne coupe rien ne peint rien en noir sur les deux pavillons, et le sol reste entier",
+    f:function(){
+      var rendre = tr3dEssaiNeutre(), infra0 = vue.tr3dInfra;
+      try {
+        return rtEssaiScene(function(){
+          var r = [], toile = document.createElement("canvas");
+          toile.width = 480; toile.height = 320;
+          vue.tr3dInfra = false;                               // un terrain opaque
+          var image = function(){
+            tr3dEssaiPeindre(toile, TR3D);
+            return toile.getContext("2d").getImageData(0, 0, toile.width, toile.height).data;
+          };
+          var noir = function(d, i){ return Math.abs(d[i] - 29) < 6 && Math.abs(d[i + 1] - 26) < 6 && Math.abs(d[i + 2] - 23) < 6; };
+          var P = [["pavillon 1", PAVILLON_EXEMPLE], ["pavillon 2", PAVILLON_EXEMPLE_2]];
+          for(var k = 0; k < P.length; k++){
+            S = migrerProjet(JSON.parse(JSON.stringify(P[k][1])));
+            vue.tr3dCam = null; vue.clip3d = {actif:false, axe:"x", pos:0, sens:1};
+            var d0 = image().slice();
+            if(!_tr3d.R || _tr3d.perdu) return null;           // sans WebGL : l'essai 9.71 le dit
+            var B = _tr3d.cache.boite;
+            /* le plan passe devant la maquette, du côté de la caméra, sans la toucher : rien ne doit changer au-delà du titre */
+            [["x", B.max.x + 0.4], ["y", B.max.z + 0.4], ["z", B.max.y + 0.4]].forEach(function(c){
+              vue.clip3d = {actif:true, axe:c[0], pos:c[1], sens:1};
+              image();                                         // la deuxième image : c'est elle qui rognait le sol
+              vue.clip3d.pos += 0.01;
+              var d = image(), taches = 0, sol = 0;
+              for(var i = 70 * 480 * 4; i < 290 * 480 * 4; i += 4){          // entre le titre et la légende
+                if(noir(d, i) && !noir(d0, i)) taches++;
+                else if(Math.abs(d[i] - d0[i]) + Math.abs(d[i + 1] - d0[i + 1]) + Math.abs(d[i + 2] - d0[i + 2]) > 24) sol++;
+              }
+              if(taches) r.push(P[k][0] + ", plan " + c[0] + " hors du bâtiment : " + taches + " pixels noirs en trop");
+              if(sol > 20) r.push(P[k][0] + ", plan " + c[0] + " hors du bâtiment : " + sol + " pixels changés (sol rogné ?)");
+            });
+          }
+          return r;
+        });
+      } finally { vue.tr3dInfra = infra0; rendre(); }
+    }});
+  AUTOTESTS.push({
+    nom:"10.1 · Coupe 3D : la section d’un mur a sa vraie surface, le vide d’une porte n’est pas poché, et un plan posé sur une face ne la coupe pas",
+    f:function(){
+      var rendre = tr3dEssaiNeutre();
+      try {
+        return rtEssaiScene(function(n){
+          var r = [], toile = document.createElement("canvas");
+          toile.width = 480; toile.height = 320;
+          var m = rtEssaiMur(n, 0, 0, 6, 0);
+          m.ouvertures.push({id:uid(), type:"porte", pos:2, l:0.9, h:2.1, allege:0, mat:"Bois"});
+          vue.tr3dCam = null; vue.clip3d = null;
+          tr3dEssaiPeindre(toile, TR3D);
+          if(!_tr3d.R || _tr3d.perdu) return null;
+          var I = tr3dIndex(_tr3d.cache), ie = I.parCle[tr3dCleSel({murId:m.id})], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+          for(var k = I.debut[ie]; k < I.debut[ie + 1]; k++) for(var j = 0; j < 9; j++){
+            var v = I.P[I.liste[k] * 9 + j];
+            lo[j % 3] = Math.min(lo[j % 3], v); hi[j % 3] = Math.max(hi[j % 3], v);
+          }
+          var ep = hi[2] - lo[2], h = hi[1] - lo[1];
+          var aire = function(axe, pos, sens){                 // la surface pochée de ce mur seul
+            var P, A = 0;
+            vue.clip3d = {actif:true, axe:axe, pos:pos, sens:sens || 1};
+            P = tr3dPlanCoupe();
+            tr3dEssaiPeindre(toile, TR3D);
+            var n3 = [P.normal.x, P.normal.y, P.normal.z], a = n3[0] ? 0 : n3[1] ? 1 : 2, s0 = -_t134.plan.constant / n3[a];
+            var T = t134Traits(_tr3d.cache, a, s0).get(tr3dCleSel({murId:m.id}));
+            if(T) t134Remplir(T, function(x0, x1, b0, b1, h0, h1){ A += (x1 - x0) * (h0 - b0 + h1 - b1) / 2; });
+            return A;
+          };
+          var voir = function(quoi, lu, attendu){
+            if(Math.abs(lu - attendu) > 0.02) r.push(quoi + " : " + lu.toFixed(3) + " m² pochés au lieu de " + attendu.toFixed(3));
+          };
+          voir("coupe en plein mur", aire("x", 1), ep * h);
+          voir("coupe dans la porte (le linteau seul)", aire("x", 2.45), ep * (h - 2.1));
+          voir("coupe horizontale à 1 m", aire("z", lo[1] + 1), ep * (6 - 0.9));
+          voir("coupe le long du mur", aire("y", (lo[2] + hi[2]) / 2), 6 * h - 0.9 * 2.1);
+          voir("plan posé sur le nu du mur, mur gardé", aire("y", hi[2], 1), 0);
+          voir("plan posé sur le nu du mur, mur retiré", aire("y", lo[2], 1), 0);
+          voir("plan posé sur la tête du mur", aire("z", hi[1], 1), 0);
+          /* la carte reçoit ce plan décalé d'un cheveu, et la coupe s'éteint sans rien laisser */
+          vue.clip3d = {actif:false, axe:"x", pos:1, sens:1};
+          tr3dEssaiPeindre(toile, TR3D);
+          if(_tr3d.R.clippingPlanes.length || (_t134.maille && _t134.maille.visible)) r.push("la coupe éteinte laisse son plan ou son poché");
+          return r;
+        });
+      } finally { rendre(); }
+    }});
+}
+
+/* ===== MODULE 134 : FIN ===== */
+
+/* =====================================================================
+   MODULE 135 (v10.2) — LA 3D TEMPS RÉEL S'OUVRE EN MAQUETTE BLANCHE
+   ---------------------------------------------------------------------
+   Demande de JP (4/12/2026) : la vue « 3D temps réel » s'ouvre avec les
+   ombres portées, l'ombre ambiante, les arêtes marquées et sans matériaux.
+   C'est le préréglage « Maquette blanche » de la fenêtre « Vue » (module
+   120). Ce que l'élève y change ensuite vaut pour toute la séance.
+
+   · La maquette IFC de référence garde ses couleurs : chaque contenu de la
+     vue a désormais son affichage, comme sa caméra et sa coupe (107.9).
+   · Poser un matériau retire « Sans matériaux » : on voit ce qu'on pose.
+   · Vus de loin, les traits des chevrons perçaient la couverture (un trait
+     de deux pixels y est plus large que les tuiles ne sont épaisses). Un
+     trait se juge maintenant à son milieu : voir t135Profondeur.
+   ===================================================================== */
+function t135Ouverture(){
+  var v = {};
+  T120_REGLAGES.forEach(function(r){ v[r[0]] = T120_PREREGLAGES.blanche.on.indexOf(r[0]) >= 0; });
+  return v;
+}
+vue.tr3dStyle = t135Ouverture();
+
+var _mat3dPoserAvant135 = mat3dPoser;
+mat3dPoser = function(){
+  var pose = _mat3dPoserAvant135.apply(this, arguments);
+  if(pose && t120Visible() && t120Etat().sansMat){
+    var dit = document.getElementById("st-aide");
+    dit = dit ? dit.textContent + " " : "";
+    t120Regler({sansMat:false});
+    t120Appliquer();
+    statut(dit + "L’affichage « Sans matériaux » est retiré.");
+  }
+  return pose;
+};
+/* les essais posent des matériaux : ils rendent l'affichage de l'élève */
+var _lancerAutotestsAvant135 = lancerAutotests;
+lancerAutotests = function(){
+  var s0 = vue.tr3dStyle;
+  try { return _lancerAutotestsAvant135.apply(this, arguments); }
+  finally { vue.tr3dStyle = s0; }
+};
+
+/* La profondeur des grandes faces opaques — toits, murs, dalles — vue par la caméra : les traits s'y mesurent
+   (120.4). Les pièces minces n'y sont pas : elles n'ont rien à cacher, et leurs bords fausseraient la mesure. */
+var T135_LARGE = 0.25, _t135 = {pour:null, maille:null, scene:null, mat:null, rt:null};
+function t135Faces(C){
+  var pos = [];
+  C.groupe.children.forEach(function(me){
+    if(me.material.transparent || (me.material.userData && me.material.userData.ouvert)) return;
+    var p = me.geometry.attributes.position.array, ix = me.geometry.index ? me.geometry.index.array : null;
+    for(var i = 0, n = ix ? ix.length : p.length / 3; i + 2 < n; i += 3){
+      var a = (ix ? ix[i] : i) * 3, b = (ix ? ix[i + 1] : i + 1) * 3, c = (ix ? ix[i + 2] : i + 2) * 3;
+      var ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      var vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      var aire2 = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+      var long = Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz));
+      if(aire2 < T135_LARGE * long) continue;              // plus étroite que 25 cm
+      pos.push(p[a], p[a + 1], p[a + 2], p[b], p[b + 1], p[b + 2], p[c], p[c + 1], p[c + 2]);
+    }
+  });
+  return pos;
+}
+function t135Profondeur(C, cam, W, H){
+  if(!t120AmbiancePossible()) return null;                 // pas de lecture de la profondeur : les traits d'avant
+  var R = _tr3d.R, D = _t135;
+  if(!D.scene){ D.scene = new THREE.Scene(); D.mat = t120MatProfondeur(); }
+  if(D.pour !== C){
+    t135Liberer();
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(t135Faces(C), 3));
+    D.maille = new THREE.Mesh(g, D.mat);
+    D.maille.frustumCulled = false;
+    D.scene.add(D.maille);
+    D.pour = C;
+  }
+  if(!D.rt || D.rt.width !== W || D.rt.height !== H){
+    if(D.rt){ D.rt.depthTexture.dispose(); D.rt.dispose(); }
+    D.rt = new THREE.WebGLRenderTarget(W, H, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter,
+      depthBuffer:true, stencilBuffer:false});
+    D.rt.depthTexture = new THREE.DepthTexture(W, H);
+    D.rt.depthTexture.type = THREE.UnsignedIntType;
+  }
+  var cible = R.getRenderTarget();
+  try {
+    R.setRenderTarget(D.rt);
+    R.clear(true, true, false);
+    _t120.rendu0.call(R, D.scene, cam);
+  } finally { R.setRenderTarget(cible); }
+  return D.rt;
+}
+function t135Liberer(){
+  if(_t135.maille){ _t135.scene.remove(_t135.maille); _t135.maille.geometry.dispose(); }
+  _t135.maille = null; _t135.pour = null;
+}
+var _t120TraitsLibererAvant135 = t120TraitsLiberer;
+t120TraitsLiberer = function(){
+  t135Liberer();
+  return _t120TraitsLibererAvant135.apply(this, arguments);
+};
+
+/* ---------------------------------------------------------------------
+   135.1 · ESSAIS
+   --------------------------------------------------------------------- */
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"10.2 · La 3D temps réel s’ouvre en maquette blanche ; poser un matériau retire « Sans matériaux », et lui seul",
+    f:function(){
+      var s0 = vue.tr3dStyle, repli = vue.mat3dReplie;
+      try {
+        return rtEssaiScene(function(){
+          var r = [], allumes = function(){
+            var E = t120Etat();
+            return T120_REGLAGES.filter(function(x){ return E[x[0]]; }).map(function(x){ return x[0]; }).sort().join(" ");
+          };
+          tr3dEssaiPavillon();
+          vue.mode2 = null; vue.mode = TR3D;
+          vue.tr3dStyle = t135Ouverture();
+          if(allumes() !== "ambiance marquees ombres sansMat") r.push("à l’ouverture : " + allumes());
+          if(t120Prereglage() !== "blanche") r.push("la fenêtre « Vue » ne montre pas « Maquette blanche »");
+          viderSel();
+          if(!mat3dPoser("enduit-chaux", [])) r.push("le matériau n’est pas posé");
+          if(allumes() !== "ambiance marquees ombres") r.push("un matériau posé, il reste : " + allumes());
+          vue.tr3dStyle = t135Ouverture(); vue.mode = "plan";
+          mat3dPoser("brique-rouge", []);
+          if(allumes() !== "ambiance marquees ombres sansMat") r.push("un matériau posé hors de la vue change son affichage");
+          return r;
+        });
+      } finally { vue.tr3dStyle = s0; vue.mat3dReplie = repli; try { mat3dMaj(); } catch(_e){} }
+    }});
+  AUTOTESTS.push({
+    nom:"10.2 · Arêtes marquées : aucun trait de charpente ne perce la couverture, vue de loin",
+    f:function(){
+      var rendre = tr3dEssaiNeutre(), infra0 = vue.tr3dInfra;
+      try {
+        return rtEssaiScene(function(){
+          var r = [], toile = document.createElement("canvas"), W = 480, H = 320;
+          toile.width = W; toile.height = H;
+          vue.tr3dInfra = false;
+          S = migrerProjet(JSON.parse(JSON.stringify(PAVILLON_EXEMPLE_2)));
+          vue.tr3dCam = null;
+          var image = function(style){
+            vue.tr3dStyle = style;
+            tr3dEssaiPeindre(toile, TR3D);
+            return toile.getContext("2d").getImageData(0, 0, W, H).data;
+          };
+          var d0 = image(null).slice();
+          if(!_tr3d.R || _tr3d.perdu) return null;             // sans WebGL : l'essai 9.71 le dit
+          if(!t120AmbiancePossible()) return null;             // pas de lecture de la profondeur sur ce poste
+          var T = t120Triangles(_tr3d.cache), cam = _tr3d.cam, O = cam.position.toArray();
+          /* la face vue à ce pixel */
+          var face = function(x, y){
+            var v = new THREE.Vector3(x / W * 2 - 1, 1 - y / H * 2, 0.5).unproject(cam), D = [v.x - O[0], v.y - O[1], v.z - O[2]];
+            var mieux = 1e9, qui = null;
+            for(var i = 0; i < T.length; i++){
+              var t = T[i], n = t.n, c = n[0] * D[0] + n[1] * D[1] + n[2] * D[2];
+              if(Math.abs(c) < 1e-12) continue;
+              var k = (t.d - n[0] * O[0] - n[1] * O[1] - n[2] * O[2]) / c;
+              if(k <= 0 || k >= mieux) continue;
+              var Q = [O[0] + D[0] * k, O[1] + D[1] * k, O[2] + D[2] * k], s = 0, dedans = true;
+              for(var e = 0; e < 3 && dedans; e++){
+                var A = t.P[e], B = t.P[(e + 1) % 3];
+                var ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], wx = Q[0] - A[0], wy = Q[1] - A[1], wz = Q[2] - A[2];
+                var z = (uy * wz - uz * wy) * n[0] + (uz * wx - ux * wz) * n[1] + (ux * wy - uy * wx) * n[2];
+                if(s && z * s < 0) dedans = false;
+                if(!s) s = z;
+              }
+              if(dedans){ mieux = k; qui = t; }
+            }
+            return qui;
+          };
+          var memePan = function(a, b){ return !!b && Math.abs(a.d - b.d) < 0.02 && a.n[0] * b.n[0] + a.n[1] * b.n[1] + a.n[2] * b.n[2] > 0.999; };
+          var traits = function(d){                            // les pixels noircis en plein milieu d'un pan de toit
+            var n = 0, vus = 0, ou = [];
+            for(var y = 70; y < 290; y++) for(var x = 8; x < W - 8; x++){
+              var i = (y * W + x) * 4;
+              if(d[i] > 110 || d0[i] < 130) continue;
+              var t = face(x + 0.5, y + 0.5);
+              if(!t || t.n[1] < 0.5) continue;
+              vus++;
+              if([[-4, 0], [4, 0], [0, -4], [0, 4]].every(function(o){ return memePan(t, face(x + 0.5 + o[0], y + 0.5 + o[1])); })){ n++; ou.push(x + "," + y); }
+            }
+            return {n:n, vus:vus, ou:ou.slice(0, 6).join(" ; ")};
+          };
+          var a = traits(image({marquees:true}));
+          if(!a.vus) r.push("aucune arête marquée au bord des toits : l’essai ne voit rien");
+          if(a.n > 30) r.push(a.n + " pixels de traits au milieu des pans de toit (" + a.ou + ")");      // 5 354 en 10.1
+          return r;
+        });
+      } finally { vue.tr3dInfra = infra0; rendre(); }
+    }});
+  AUTOTESTS.push({
+    nom:"10.2 · La maquette IFC et le projet ont chacun leur affichage dans la 3D temps réel",
+    f:function(){
+      var v0 = {st:vue.tr3dStyle, cam:vue.tr3dCam, clip:vue.clip3d, ar:vue.tr3dAretes, p:vue.projEtat, i:vue.ifcEtat, m:vue.ifcMode}, ref = igRef;
+      try {
+        var r = [];
+        igRef = function(){ return {}; };
+        vue.ifcMode = false; vue.ifcEtat = null; vue.tr3dStyle = t135Ouverture();
+        igModeIfc(true);
+        if(t120Actif()) r.push("la maquette IFC s’ouvre sans ses couleurs");
+        t120Regler({ombres:true});
+        igModeIfc(false);
+        if(t120Prereglage() !== "blanche") r.push("le projet ne retrouve pas son affichage");
+        igModeIfc(true);
+        var E = t120Etat();
+        if(!E.ombres || E.sansMat) r.push("la maquette IFC ne retrouve pas le sien");
+        return r;
+      } finally {
+        igRef = ref;
+        vue.tr3dStyle = v0.st; vue.tr3dCam = v0.cam; vue.clip3d = v0.clip; vue.tr3dAretes = v0.ar;
+        vue.projEtat = v0.p; vue.ifcEtat = v0.i; vue.ifcMode = v0.m;
+      }
+    }});
+}
+
+/* ===== MODULE 135 : FIN ===== */
 </script>
 <style>
 /* ---- tutoriel d'outil + défis (v3.13) ---- */
