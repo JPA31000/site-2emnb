@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le jumeau pédagogique · 2EMNB · 1AA</title>
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+<meta name="description" content="Le jumeau pédagogique : des séquences de pédagogie active pour la seconde Bac Pro EMNB et les 1AA, construites sur le pavillon d’exemple 2 de BIM Educ, avec un aller-retour permanent entre le cours et la maquette numérique.">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7f4ec'/%3E%3Cpath d='M6 25l2-7L21 5l5 5-13 13z' fill='%23f2c14e' stroke='%232a2a2a' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M6 25l2-7 5 5z' fill='%23f1dfc0' stroke='%232a2a2a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* =====================================================================
+   2EMNB — Le jumeau pédagogique : le sommaire des séquences (style « carnet de croquis »)
+   ===================================================================== */
+:root{
+  --papier:#f7f4ec;--fiche:#fffdf7;--gr:#2a2a2a;--gr2:rgba(42,42,42,.66);--gr3:rgba(42,42,42,.2);
+  --rouge:#c93b31;--rouge2:#d6453a;--bleu:#2f6fd6;--vert:#3d9a5f;--jaune:rgba(255,222,40,.72);
+  --pj:#fff1a8;--pr:#ffd8cf;--pb:#d8e7ff;--pv:#d5f0da;--po:#ffe6cc;--et-wc:#677634;--et-sup:#365162;--et-td:#c4708e;
+  --main:"Architects Daughter","Segoe Print","Comic Sans MS",cursive;
+  --texte:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --gut:clamp(16px,4vw,56px);--maxw:1180px;
+  --ombre:0 1px 1px rgba(0,0,0,.05),0 22px 40px -28px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--gr);font:400 17px/1.6 var(--texte);background-color:var(--papier);
+  background-image:linear-gradient(rgba(47,111,214,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,214,.07) 1px,transparent 1px);background-size:22px 22px}
+a{color:inherit}
+.evite{position:absolute;left:-999px}.evite:focus{left:12px;top:12px;z-index:9;padding:8px 12px;background:var(--fiche)}
+:focus-visible{outline:2px dashed var(--bleu);outline-offset:3px}
+.code-lisible{font-family:var(--texte)!important;font-weight:700}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:12px var(--gut);background:rgba(247,244,236,.92);backdrop-filter:blur(4px);border-bottom:1px solid var(--gr3)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo b{display:block;font:400 25px/1 var(--main)}
+.logo small{display:block;font-size:13px;color:var(--gr2)}
+.nav__liens{display:flex;flex-wrap:wrap;gap:6px 22px;margin-left:auto;font:400 18px var(--main)}
+.nav__liens a{text-decoration:none}
+.nav__liens a:hover{color:var(--rouge)}
+main{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut) 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(30px,6vw,70px) 0 30px}
+.lycee{margin:0 0 10px;font:400 16px var(--main);color:var(--gr2)}
+h1{margin:0 0 26px;font:400 clamp(2.6rem,6vw,4.6rem)/1.04 var(--main)}
+.entoure{position:relative;color:var(--rouge);white-space:nowrap}
+.entoure::after{content:"";position:absolute;left:-4%;right:-4%;top:2%;bottom:-6%;border:2.4px solid var(--rouge2);border-radius:50% 46% 52% 44%/58% 50% 54% 46%;transform:rotate(-3deg)}
+.chapo{max-width:52ch;margin:0 0 18px;font-size:clamp(16.5px,1.3vw,18.5px)}
+.chapo strong{color:var(--rouge);font:400 1.08em var(--main)}
+.cta{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border:2px solid var(--gr);border-radius:4px 10px 5px 9px;font:400 20px/1 var(--main);text-decoration:none;background:var(--fiche);transform:rotate(-.6deg);transition:transform .3s}
+.btn:hover{transform:rotate(0) translateY(-2px)}
+.btn--plein{border-color:var(--rouge2);color:var(--rouge)}
+.btn--vert{border-color:var(--vert);color:var(--vert)}
+.boucle{position:relative;padding:24px 22px 20px;background:var(--fiche);box-shadow:var(--ombre);transform:rotate(1deg)}
+.boucle::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(255,222,40,.6);transform:rotate(-2deg)}
+.boucle svg{display:block;width:100%;height:auto}
+.boucle text{font-family:var(--main)}
+.boucle figcaption{margin-top:8px;font:400 15px var(--main);color:var(--gr2);text-align:center}
+.section{padding:40px 0 10px}
+.sur{margin:0 0 6px;font:400 17px var(--main);color:var(--rouge)}
+h2{margin:0 0 10px;font:400 clamp(2rem,4vw,3rem)/1.1 var(--main)}
+.souligne{background:linear-gradient(transparent 62%,var(--jaune) 62%,var(--jaune) 92%,transparent 92%)}
+.chapo-sec{max-width:70ch;margin:0 0 26px;color:var(--gr2)}
+.temps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;margin:0;padding:0;list-style:none;counter-reset:t}
+.temps li{counter-increment:t;position:relative;padding:18px 16px 14px;background:var(--fiche);box-shadow:var(--ombre);border-top:5px solid var(--c);transform:rotate(var(--r,0deg))}
+.temps li::before{content:counter(t);position:absolute;right:12px;top:8px;font:400 30px/1 var(--main);color:var(--c);opacity:.8}
+.temps h3{margin:0 0 2px;font:400 20px/1.2 var(--main)}
+.temps .etq{display:inline-block;margin-bottom:6px;padding:1px 8px;font:400 13.5px var(--main);color:#fff;background:var(--c);border-radius:3px}
+.temps p{margin:0;font-size:15px;line-height:1.5;color:var(--gr2)}
+.aller{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:10px}
+.fiche{position:relative;padding:24px 26px 20px;background:var(--fiche);box-shadow:var(--ombre);transform:rotate(var(--r,-.5deg))}
+.fiche h3{margin:0 0 8px;font:400 23px/1.2 var(--main)}
+.fiche p,.fiche li{line-height:1.6}
+.fiche ul{margin:0;padding-left:20px}
+.fiche--bim{background:#eef5ee;border:2px solid var(--vert)}
+.sequences{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px;margin:0;padding:0;list-style:none}
+.seq{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 22px 18px;background:var(--fiche);box-shadow:var(--ombre);transform:rotate(var(--r,0deg));text-decoration:none;transition:transform .35s}
+a.seq:hover{transform:rotate(0) translateY(-4px)}
+.seq::before{content:"";position:absolute;top:-9px;left:28px;width:62px;height:18px;background:rgba(214,230,255,.8);transform:rotate(-3deg)}
+.seq__code{font:400 15px var(--main);color:var(--gr2)}
+.seq h3{margin:0;font:400 23px/1.15 var(--main)}
+.seq .pb{margin:0;padding:8px 10px;background:var(--pj);font:400 15.5px/1.4 var(--main);transform:rotate(-.6deg)}
+.seq .lien2{margin-top:auto;font:400 17px var(--main);color:var(--rouge)}
+.seq--bientot{opacity:.62}
+.seq--bientot .lien2{color:var(--gr2)}
+.seq__2emnb{font-size:14px;color:var(--gr2)}
+.tampon{position:absolute;right:14px;top:14px;padding:2px 9px;border:2px solid var(--vert);color:var(--vert);font:400 14px var(--main);transform:rotate(6deg)}
+.tampon--gris{border-color:var(--gr2);color:var(--gr2)}
+.pied{margin-top:50px;padding:26px var(--gut);border-top:1px solid var(--gr3);font-size:14.5px;color:var(--gr2);text-align:center}
+.pied a{color:inherit}
+@media (max-width:980px){.hero,.aller{grid-template-columns:minmax(0,1fr)}.temps{grid-template-columns:repeat(2,minmax(0,1fr))}.sequences{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.nav__liens{display:none}.temps,.sequences{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.seq{transition:none}}
+</style>
+</head>
+<body>
+<a class="evite" href="#sequences">Aller aux séquences</a>
+<header class="nav">
+  <a class="logo" href="index.html" aria-label="2EMNB, retour à l’accueil du carnet">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27l2.6-8.4L21.5 4.7l5.8 5.8L13.4 24.4z" fill="#f2c14e" stroke="#2a2a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27l2.6-8.4 5.8 5.8z" fill="#f1dfc0" stroke="#2a2a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27l1.2-3.9 2.7 2.7z" fill="#2a2a2a"/></svg>
+    <span><b>2EMNB</b><small>le jumeau pédagogique</small></span>
+  </a>
+  <nav class="nav__liens" aria-label="Sections">
+    <a href="#format">Le format</a><a href="#pavillon">Le pavillon 2</a><a href="#sequences">Les séquences</a>
+    <a href="index.html">Accueil 2EMNB</a><a href="1aa.html">Accueil <span class="code-lisible">1AA</span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="t-accueil">
+    <div>
+      <p class="lycee">Seconde Bac Pro EMNB · <span class="code-lisible">1AA</span> · lycée Urbain Vitry</p>
+      <h1 id="t-accueil">Le jumeau <span class="entoure">pédagogique</span></h1>
+      <p class="chapo"><strong>Un cours qui a son double numérique.</strong> Chaque séquence suit la progression de 2EMNB, part d’une vraie question de client et fait sans cesse l’aller-retour entre le carnet (le cours, les schémas, les exercices) et la maquette du <b>pavillon d’exemple&nbsp;2</b> dans BIM Educ.</p>
+      <div class="cta">
+        <a class="btn btn--plein" href="jumeau-plans.html">Commencer&nbsp;: lire les plans</a>
+        <a class="btn btn--vert" href="atelier-maquette.html" target="_blank" rel="noopener">Ouvrir BIM Educ ↗<span class="evite"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+    <figure class="boucle">
+      <svg viewBox="0 0 420 262" role="img" aria-label="Une boucle : le carnet de cours d’un côté, la maquette BIM Educ de l’autre, reliés par deux flèches, aller et retour.">
+        <g fill="none" stroke="#2a2a2a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 60h120v130H30z" fill="#fffdf7"/><path d="M30 60c14-4 26 4 40 0" stroke="#c93b31"/><path d="M44 92h88M44 110h88M44 128h70M44 146h88M44 164h56" stroke="rgba(42,42,42,.4)"/>
+          <path d="M330 70l58 32v64l-58 32-58-32v-64z" fill="#eef5ee" stroke="#3d9a5f"/><path d="M272 102l58 32 58-32M330 134v64" stroke="#3d9a5f"/>
+          <path d="M160 92C210 60 240 62 266 86" stroke="#2f6fd6" stroke-width="2.2"/><path d="M256 76l12 11-15 4" stroke="#2f6fd6" stroke-width="2.2"/>
+          <path d="M266 176C230 206 200 206 160 172" stroke="#c93b31" stroke-width="2.2"/><path d="M170 186l-12-13 16-3" stroke="#c93b31" stroke-width="2.2"/>
+        </g>
+        <text x="90" y="216" text-anchor="middle" font-size="17" fill="#2a2a2a">le carnet</text>
+        <text x="330" y="226" text-anchor="middle" font-size="17" fill="#3d9a5f">la maquette</text>
+        <text x="214" y="50" text-anchor="middle" font-size="15" fill="#2f6fd6">aller : vérifier, relever</text>
+        <text x="214" y="254" text-anchor="middle" font-size="15" fill="#c93b31">retour : expliquer, conclure</text>
+      </svg>
+      <figcaption>Un pavillon, deux supports qui se répondent</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="format" aria-labelledby="t-format">
+    <p class="sur">le format</p>
+    <h2 id="t-format">Une séquence, <span class="souligne">huit temps</span></h2>
+    <p class="chapo-sec">Toutes les séquences du jumeau pédagogique suivent le même déroulé de pédagogie active. Les élèves cherchent d’abord, le cours vient ensuite mettre des mots justes, puis on pratique dans la maquette et on revient à la question de départ.</p>
+    <ol class="temps">
+      <li style="--c:var(--rouge);--r:-.8deg"><span class="etq">Lancer</span><h3>La problématique</h3><p>Une question de client posée au départ. Chacun écrit sa réponse «&nbsp;à chaud&nbsp;».</p></li>
+      <li style="--c:var(--et-wc);--r:.6deg"><span class="etq">Découvrir</span><h3>Le World café</h3><p>Quatre tables, quatre documents ou vues de la maquette, huit minutes par table.</p></li>
+      <li style="--c:var(--bleu);--r:-.4deg"><span class="etq">Comprendre</span><h3>Le cours interactif</h3><p>Schémas à manipuler et encadrés «&nbsp;Dans BIM Educ&nbsp;» pour vérifier sur la maquette.</p></li>
+      <li style="--c:var(--et-td);--r:.9deg"><span class="etq">S’entraîner</span><h3>Le TD</h3><p>Des exercices sur papier, corrigés et expliqués par la page.</p></li>
+      <li style="--c:var(--vert);--r:.5deg"><span class="etq">Pratiquer</span><h3>Le TP dans BIM Educ</h3><p>Des missions sur le pavillon 2&nbsp;: on relève des valeurs, la page les vérifie.</p></li>
+      <li style="--c:#c77a1e;--r:-.7deg"><span class="etq">Synthétiser</span><h3>L’activité de synthèse</h3><p>Classer, relier, trier&nbsp;: on organise ce qu’on a appris.</p></li>
+      <li style="--c:var(--et-sup);--r:.4deg"><span class="etq">Retenir</span><h3>La synthèse de cours</h3><p>La fiche à garder, imprimable, avec les chiffres du pavillon.</p></li>
+      <li style="--c:var(--rouge);--r:-.5deg"><span class="etq">Vérifier, conclure</span><h3>QCM et retour au problème</h3><p>Le QCM, puis la réponse finale au client, comparée à celle du début.</p></li>
+    </ol>
+  </section>
+
+  <section class="section" id="pavillon" aria-labelledby="t-pavillon">
+    <p class="sur">le fil rouge</p>
+    <h2 id="t-pavillon">Le pavillon <span class="souligne">d’exemple&nbsp;2</span></h2>
+    <div class="aller">
+      <div class="fiche" style="--r:-.6deg">
+        <h3>Une maison landaise R+1</h3>
+        <ul>
+          <li>Un rez-de-chaussée de <b>2,70&nbsp;m</b> et un étage de <b>3,00&nbsp;m</b>.</li>
+          <li>Une <b>aile de nuit en biais</b>, à 45°&nbsp;: suite parentale, seconde chambre, dégagement.</li>
+          <li>Un séjour de près de <b>60&nbsp;m²</b> avec escalier quart tournant et mezzanine.</li>
+          <li>Une cuisine ouverte, un cellier, un <b>double garage de 86&nbsp;m²</b>.</li>
+          <li>Trois toitures à pans multiples, pente de <b>37&nbsp;%</b>.</li>
+        </ul>
+      </div>
+      <div class="fiche fiche--bim" style="--r:.6deg">
+        <h3>Dans BIM Educ</h3>
+        <p>Cliquez <b>Entrer</b>, puis <b>Ouvrir le pavillon d’exemple&nbsp;2</b>. Chaque élève travaille sur une copie&nbsp;: il peut explorer, mesurer et modifier sans rien casser.</p>
+        <p><a class="btn btn--vert" href="atelier-maquette.html" target="_blank" rel="noopener">Ouvrir BIM Educ ↗<span class="evite"> (nouvel onglet)</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sequences" aria-labelledby="t-sequences">
+    <p class="sur">la progression</p>
+    <h2 id="t-sequences">Les séquences, <span class="souligne">dans l’ordre de 2EMNB</span></h2>
+    <p class="chapo-sec">Chaque séquence reprend une activité de la progression de seconde, appliquée au pavillon 2. Les séquences grisées sont en préparation.</p>
+    <ul class="sequences">
+      <li><a class="seq" href="jumeau-plans.html" style="--r:-.7deg"><span class="tampon">disponible</span><span class="seq__code">séquence 1 · lecture de plans</span><h3>Lire les plans du pavillon 2</h3><p class="pb">Comment lire les plans pour répondre, sans se tromper, aux questions des futurs propriétaires&nbsp;?</p><span class="seq__2emnb">2EMNB · SQ01, activité 2 «&nbsp;Lire les plans d’un projet&nbsp;»</span><span class="lien2">Ouvrir la séquence →</span></a></li>
+      <li><div class="seq seq--bientot" style="--r:.6deg"><span class="tampon tampon--gris">bientôt</span><span class="seq__code">séquence 2 · acteurs</span><h3>Qui construit le pavillon 2&nbsp;?</h3><p class="pb">Quel est le rôle de chaque intervenant selon la phase du projet&nbsp;?</p><span class="seq__2emnb">2EMNB · SQ01, activité 1</span><span class="lien2">en préparation</span></div></li>
+      <li><div class="seq seq--bientot" style="--r:-.4deg"><span class="tampon tampon--gris">bientôt</span><span class="seq__code">séquence 3 · CCTP et maquette</span><h3>Où sont les informations techniques&nbsp;?</h3><p class="pb">Comment la maquette du pavillon 2 décrit-elle ses ouvrages&nbsp;?</p><span class="seq__2emnb">2EMNB · SQ01, activité 3</span><span class="lien2">en préparation</span></div></li>
+      <li><div class="seq seq--bientot" style="--r:.8deg"><span class="tampon tampon--gris">bientôt</span><span class="seq__code">séquence 4 · ouvrages</span><h3>Murs, cloisons, planchers, toitures</h3><p class="pb">De quels ouvrages le pavillon 2 est-il fait, et comment les décrire&nbsp;?</p><span class="seq__2emnb">2EMNB · SQ01, activité 4</span><span class="lien2">en préparation</span></div></li>
+      <li><div class="seq seq--bientot" style="--r:-.6deg"><span class="tampon tampon--gris">bientôt</span><span class="seq__code">séquence 5 · réglementation</span><h3>Escalier, accessibilité, incendie</h3><p class="pb">Le pavillon 2 respecte-t-il les règles de construction&nbsp;?</p><span class="seq__2emnb">2EMNB · SQ01, activité 5</span><span class="lien2">en préparation</span></div></li>
+      <li><div class="seq seq--bientot" style="--r:.5deg"><span class="tampon tampon--gris">bientôt</span><span class="seq__code">séquence 6 · métré</span><h3>Métrer et chiffrer le pavillon 2</h3><p class="pb">Comment la maquette donne-t-elle les quantités pour chiffrer&nbsp;?</p><span class="seq__2emnb">2EMNB · SQ01, activité 6</span><span class="lien2">en préparation</span></div></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pied">
+  <p>Le jumeau pédagogique · <a href="index.html">Accueil 2EMNB</a> · <a href="1aa.html">Accueil <span class="code-lisible">1AA</span></a> · <a href="bim-education.html">BIM Éducation</a></p>
+  <p>© 2026 · 2EMNB — Lycée Urbain Vitry · Sur une idée de&nbsp;: <b>Jean-Philippe Amat</b> | Créateur&nbsp;: <b>Claude</b> | <a href="licence.html">Licence CC BY-NC-SA 4.0</a></p>
+</footer>
+<!--stat--><script src="stats.js"></script><!--/stat--></body>
+</html>
