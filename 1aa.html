@@ -118,6 +118,7 @@ mark{color:inherit;background:linear-gradient(100deg,transparent 2%,var(--jaune)
 .pret .chapo mark{background-size:100% 58%}
 .pret .chapo mark:nth-of-type(1){transition-delay:1.2s}.pret .chapo mark:nth-of-type(2){transition-delay:1.6s}.pret .chapo mark:nth-of-type(3){transition-delay:2s}
 .cta{display:flex;flex-wrap:wrap;gap:22px}
+.cta__saut{flex-basis:100%;height:0;margin-top:-22px}
 .btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:13px 22px;font:400 21px/1 var(--main);isolation:isolate}
 .btn::before{content:"";position:absolute;left:3px;right:3px;top:18%;bottom:14%;z-index:-2;background:var(--jaune);transform:scaleX(0) skewX(-10deg);transform-origin:0 50%;transition:transform .45s var(--e-out)}
 .btn:hover::before,.btn:focus-visible::before{transform:scaleX(1) skewX(-10deg)}
@@ -606,6 +607,8 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
       <div class="cta">
         <a class="btn btn--plein" id="cta-progression">Découvrir le projet</a>
         <a class="btn" id="cta-cahier" href="cahier-de-texte.html?n=1aa">Cahier de texte</a>
+        <span class="cta__saut" aria-hidden="true"></span>
+        <a class="btn" id="cta-epi" href="https://docs.google.com/spreadsheets/d/1p2VDeodrn-4AhMOWNo0xiTNqKFseLorFAWyyz3vf9Kc/edit?usp=sharing" target="_blank" rel="noopener">Suivi EPI · sortie Campus / INSA / IUT<svg class="fl" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15C7 11 10 8 15 3M7.5 3.2c2.6-.3 5-.2 7.5 0 .2 2.5.3 5 0 7.6"/></svg></a>
       </div>
     </div>
     <figure class="croquis" aria-label="Croquis en perspective à deux points de fuite des quatre projets : l’école Jean Zay, l’épreuve E2 (la variante du parking), l’épreuve E3 et l’évaluation (une maison R+1)">
