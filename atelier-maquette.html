@@ -492,7 +492,7 @@ dialog.dlg-accueil .note-dlg{text-align:center}
   <div id="attente-voile"></div>
   <div id="attente-bas">
     <p id="attente-titre">Atelier Maquette Numérique</p>
-    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 10.2</span></p>
+    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 10.3</span></p>
     <div id="attente-licence" role="note">
       <p class="al-titre">Licence Creative Commons <b>CC BY-NC-SA 4.0</b></p>
       <p class="al-texte">Libre pour enseigner et apprendre, à trois conditions : citer l’auteur · pas d’usage commercial · partager les adaptations dans les mêmes conditions.</p>
@@ -133381,6 +133381,694 @@ if(typeof AUTOTESTS !== "undefined"){
 }
 
 /* ===== MODULE 135 : FIN ===== */
+
+/* =====================================================================
+   MODULE 136 (v10.3) — LE TRAIT D'AIDE DEVIENT UNE RÉFÉRENCE
+
+   Demande de JP : « lorsque l'on sélectionne le trait d'aide, la cote
+   devient éditable. Si l'on met une cote, elle peut accrocher le trait
+   d'aide. L'intersection de 2 traits d'aide et le trait d'aide sont des
+   points d'accroche des éléments. »
+
+   C'est le plan de référence de Revit. Trois gestes :
+     136.1  le tracé des éléments s'accroche au trait d'aide et, plus fort
+            encore, au croisement de deux traits d'aide (ou d'un trait
+            d'aide et d'une file) ;
+     136.2  une cote posée sur un trait d'aide s'y accroche : le trait
+            bouge, la cote suit ;
+     136.3  un trait d'aide sélectionné montre ses cotes en bleu — jusqu'au
+            mur, au trait d'aide ou à la file parallèle le plus proche de
+            chaque côté, et celles qui lui sont accrochées. On clique la
+            valeur, on tape : le trait se place. Le |↔| la rend permanente.
+   Le trait d'aide reste une annotation du plan : il n'est pas un ouvrage,
+   ne se chiffre pas, et se masque comme avant (Vue › Lignes d'aide).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   136.0 · LES TRAITS D'AIDE DU PLAN, EN DROITES
+   --------------------------------------------------------------------- */
+var _t136Exclu = null;            /* le trait que l'on glisse ne s'attire pas lui-même */
+function t136Aides(){
+  if(typeof S !== "object" || !S || !Array.isArray(S.annots)) return [];
+  if(typeof aidesVisibles === "function" && !aidesVisibles()) return [];
+  var v = "plan:" + S.nivActif, L = [];
+  S.annots.forEach(function(a){
+    if(!a || a.genre !== "aide" || a.vue !== v || !Array.isArray(a.pts) || a.pts.length < 2) return;
+    if(_t136Exclu && a.id === _t136Exclu) return;
+    var D = t136Droite(a);
+    if(D) L.push(D);
+  });
+  return L;
+}
+/* {a, x0, y0, ux, uy, nx, ny, k, s0, s1} : la droite n·P = k, et l'étendue tracée [s0, s1] le long de u */
+function t136Droite(a){
+  var p = a.pts[0], q = a.pts[1], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+  if(!(L > 1e-6)) return null;
+  var ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  return {a:a, x0:p[0], y0:p[1], ux:ux, uy:uy, nx:nx, ny:ny, k:p[0] * nx + p[1] * ny, s0:0, s1:L};
+}
+function t136AideParId(id){
+  if(!id || typeof S !== "object" || !Array.isArray(S.annots)) return null;
+  for(var i = 0; i < S.annots.length; i++) if(S.annots[i] && S.annots[i].id === id && S.annots[i].genre === "aide") return S.annots[i];
+  return null;
+}
+/* le pied de la perpendiculaire */
+function t136Pied(D, x, y){
+  var e = x * D.nx + y * D.ny - D.k;
+  return {x:x - D.nx * e, y:y - D.ny * e, d:Math.abs(e)};
+}
+function t136Croisement(D, E){
+  var det = D.nx * E.ny - D.ny * E.nx;
+  if(Math.abs(det) < 0.035) return null;                            // à moins de 2° : parallèles
+  return {x:(D.k * E.ny - D.ny * E.k) / det, y:(D.nx * E.k - D.k * E.nx) / det};
+}
+/* une file droite vue comme une droite : axis "x" = droite x = pos */
+function t136DroiteFile(f){
+  if(!f || f.obl) return null;
+  return f.axis === "x" ? {nx:1, ny:0, k:f.pos, ux:0, uy:1, file:f} : {nx:0, ny:1, k:f.pos, ux:1, uy:0, file:f};
+}
+function t136Files(){
+  var fs = [];
+  try { if(vue.files !== false) fs = filesEtat(); } catch(_e){ fs = []; }
+  return fs.map(t136DroiteFile).filter(Boolean);
+}
+/* arrondi : le centimètre le long d'une droite d'équerre (l'autre coordonnée reste exacte), le millimètre sinon */
+function t136Arrondir(D, P, pas){
+  if(Math.abs(D.nx) < 1e-9) return {x:Math.round(P.x * pas) / pas, y:D.k / D.ny};
+  if(Math.abs(D.ny) < 1e-9) return {x:D.k / D.nx, y:Math.round(P.y * pas) / pas};
+  return {x:Math.round(P.x * 1000) / 1000, y:Math.round(P.y * 1000) / 1000};
+}
+
+/* ---------------------------------------------------------------------
+   136.1 · LE TRACÉ S'ACCROCHE AUX TRAITS D'AIDE
+   Les points remarquables des ouvrages gardent la main s'ils sont plus
+   près ; un croisement de traits d'aide compte comme une extrémité de mur.
+   Le long d'un trait seul, le point glisse sur lui ; tout près d'une file
+   ou d'un second trait, il se pose sur leur croisement.
+   --------------------------------------------------------------------- */
+function t136Accroche(x, y, r){
+  var aides = t136Aides();
+  if(!aides.length) return r;
+  var enM = function(px){ return Math.max(0.004, Math.min(2, px / Math.max(1e-6, vue.zoom))); };
+  var TOL = enM(16), TOLL = enM(13), pas = vue.zoom > 200 ? 1000 : 100;
+  var poidsDe = function(t){ return t === "ext" ? 0.8 : t === "mil" ? 1 : t === "tab" ? 0.6 : t === "nu" ? 0.75 : 1; };
+  var pointPris = snapInfo && /^(ext|mil|tab|nu|som|axe)$/.test(snapInfo.type);
+  var scoreAct = pointPris ? Math.hypot(x - snapInfo.x, y - snapInfo.y) * poidsDe(snapInfo.type) : Infinity;
+  /* 1 · les croisements : trait × trait, trait × file */
+  var autres = aides.concat(t136Files()), best = null, bs = TOL * 0.8;
+  for(var i = 0; i < aides.length; i++) for(var j = i + 1; j < autres.length; j++){
+    var I = t136Croisement(aides[i], autres[j]);
+    if(!I) continue;
+    var d = Math.hypot(x - I.x, y - I.y) * 0.8;
+    if(d < bs){ bs = d; best = {x:I.x, y:I.y, file:!!autres[j].file}; }
+  }
+  if(best && bs < scoreAct){
+    var bx = Math.round(best.x * 1e4) / 1e4, by = Math.round(best.y * 1e4) / 1e4;
+    snapInfo = {type:"ext", x:bx, y:by, quoi:best.file ? "trait d’aide × file" : "intersection de traits d’aide", t136:true};
+    try { guidesAccr = []; } catch(_e){}
+    return {x:bx, y:by};
+  }
+  if(pointPris) return r;
+  /* 2 · le trait lui-même : le plus proche, s'il passe devant ce qui a été pris */
+  var D = null, dd = TOLL;
+  aides.forEach(function(A){ var p = t136Pied(A, x, y); if(p.d < dd){ dd = p.d; D = A; } });
+  if(!D) return r;
+  var dAct = snapInfo ? Math.hypot(x - snapInfo.x, y - snapInfo.y) : Infinity;
+  if(snapInfo && snapInfo.type !== "file" && dAct <= dd) return r;
+  var P = t136Pied(D, x, y), Q = t136Arrondir(D, P, pas);
+  /* une file déjà prise : on se pose sur son croisement avec le trait */
+  if(snapInfo && snapInfo.type === "file"){
+    var F = null, df = Infinity;
+    t136Files().forEach(function(E){ var e = Math.abs(snapInfo.x * E.nx + snapInfo.y * E.ny - E.k); if(e < df){ df = e; F = E; } });
+    var C = F && df < 1e-6 ? t136Croisement(D, F) : null;
+    if(C) Q = {x:Math.round(C.x * 1e4) / 1e4, y:Math.round(C.y * 1e4) / 1e4};
+  }
+  snapInfo = {type:"seg", x:Q.x, y:Q.y, quoi:"trait d’aide", t136:true, aideId:D.a.id};
+  try { guidesAccr = []; } catch(_e2){}
+  return {x:Q.x, y:Q.y};
+}
+try {
+if(typeof accrocher === "function"){
+  var _t136AccrocherAvant = accrocher;
+  accrocher = function(x, y){
+    var r = _t136AccrocherAvant.apply(this, arguments);
+    try {
+      if(outil === "selection" && !(drag && drag.poignee)) return r;   // on désigne : rien ne doit sauter
+      if(outil === "file" && typeof choixFileLibre !== "undefined" && choixFileLibre.libre) return r;
+      _t136Exclu = (typeof _dragAnnot !== "undefined" && _dragAnnot) ? _dragAnnot.id : null;
+      var q = t136Accroche(x, y, r);
+      if(q !== r && (outil === "porteur" || outil === "cloison")){ try { rvNommerAccroche(); } catch(_e2){} }
+      r = q;
+    } catch(_e){}
+    finally { _t136Exclu = null; }
+    return r;
+  };
+}
+} catch(_e136a){}
+
+/* l'outil Cote : un trait d'aide donne la direction de départ, et la perpendiculaire s'arrête sur lui */
+try {
+if(typeof perp_referencesLineaires === "function"){
+  var _t136RefsLinAvant = perp_referencesLineaires;
+  perp_referencesLineaires = function(){
+    var L = _t136RefsLinAvant.apply(this, arguments);
+    try {
+      t136Aides().forEach(function(D){
+        var G = 200;
+        L.push({ax:D.x0 - D.ux * G, ay:D.y0 - D.uy * G, bx:D.x0 + D.ux * (D.s1 + G), by:D.y0 + D.uy * (D.s1 + G),
+                ux:D.ux, uy:D.uy, quoi:"trait d’aide"});
+      });
+    } catch(_e){}
+    return L;
+  };
+}
+} catch(_e136b){}
+
+/* ---------------------------------------------------------------------
+   136.2 · LA COTE S'ACCROCHE AU TRAIT D'AIDE
+   Une extrémité de cote retient {aideId, nx, ny, ux, uy, k}, comme une face
+   de mur (88.1). Un mur reste prioritaire s'il passe au même endroit ; le
+   trait d'aide passe devant la file et le bout de mur.
+   --------------------------------------------------------------------- */
+function t136RefSous(x, y, cux, cuy){
+  var best = null, bd = 0.004;
+  t136Aides().forEach(function(D){
+    if(Math.abs(cux * D.ux + cuy * D.uy) > 0.0175) return;          // la cote ne le coupe pas d'équerre
+    var e = Math.abs(x * D.nx + y * D.ny - D.k);
+    if(e <= bd){ bd = e; best = {aideId:D.a.id, nx:D.nx, ny:D.ny, ux:D.ux, uy:D.uy, k:D.k}; }
+  });
+  return best;
+}
+try {
+if(typeof rvRefSous === "function"){
+  var _t136RefSousAvant = rvRefSous;
+  rvRefSous = function(x, y, cux, cuy, niv){
+    var r = _t136RefSousAvant.apply(this, arguments);
+    if(r && !r.bout && !r.fileId) return r;                          // la face ou l'axe d'un mur
+    try { var g = t136RefSous(x, y, cux, cuy); if(g) return g; } catch(_e){}
+    return r;
+  };
+}
+} catch(_e136c){}
+try {
+if(typeof rvDroiteRef === "function"){
+  var _t136DroiteRefAvant = rvDroiteRef;
+  rvDroiteRef = function(r, niv){
+    if(!r || !r.aideId) return _t136DroiteRefAvant.apply(this, arguments);
+    var a = t136AideParId(r.aideId), D = a ? t136Droite(a) : null;
+    if(!D) return null;                                              // trait effacé : la cote se libère
+    if(Math.abs(D.ux * r.uy - D.uy * r.ux) > 0.0035) return null;    // trait tourné : la cote se libère
+    return {nx:r.nx, ny:r.ny, k:D.x0 * r.nx + D.y0 * r.ny};
+  };
+}
+} catch(_e136d){}
+try {
+if(typeof rvNomRef === "function"){
+  var _t136NomRefAvant = rvNomRef;
+  rvNomRef = function(r, niv){
+    if(r && r.aideId) return "le trait d’aide";
+    return _t136NomRefAvant.apply(this, arguments);
+  };
+}
+} catch(_e136e){}
+/* les bouts sur un trait d'aide n'iront pas au nu d'un mur qu'il traverserait */
+function t136BoutsSurAide(c){
+  var L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  if(!(L > 0.02)) return [false, false];
+  var ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+  return [!!t136RefSous(c.x1, c.y1, ux, uy), !!t136RefSous(c.x2, c.y2, ux, uy)];
+}
+try {
+if(typeof rvPoserAuxNus === "function"){
+  var _t136PoserAuxNusAvant = rvPoserAuxNus;
+  rvPoserAuxNus = function(c, niv){
+    var garde = null;
+    try { if(c){ var b = t136BoutsSurAide(c); if(b[0] || b[1]) garde = {b:b, x1:c.x1, y1:c.y1, x2:c.x2, y2:c.y2}; } } catch(_e){}
+    var r = _t136PoserAuxNusAvant.apply(this, arguments);
+    if(garde){
+      if(garde.b[0]){ c.x1 = garde.x1; c.y1 = garde.y1; }
+      if(garde.b[1]){ c.x2 = garde.x2; c.y2 = garde.y2; }
+    }
+    return r;
+  };
+}
+} catch(_e136f){}
+try {
+if(typeof coteAjustee === "function"){
+  var _t136CoteAjusteeAvant = coteAjustee;
+  coteAjustee = function(c, murs){
+    var g = _t136CoteAjusteeAvant.apply(this, arguments);
+    try {
+      if(g && c && Array.isArray(c.refs) && ((c.refs[0] && c.refs[0].aideId) || (c.refs[1] && c.refs[1].aideId))){
+        g = {x1:g.x1, y1:g.y1, x2:g.x2, y2:g.y2};
+        if(c.refs[0] && c.refs[0].aideId){ g.x1 = c.x1; g.y1 = c.y1; }
+        if(c.refs[1] && c.refs[1].aideId){ g.x2 = c.x2; g.y2 = c.y2; }
+      }
+    } catch(_e){}
+    return g;
+  };
+}
+} catch(_e136g){}
+
+/* ---------------------------------------------------------------------
+   136.3 · LE TRAIT D'AIDE SÉLECTIONNÉ : SES COTES SE TAPENT
+   --------------------------------------------------------------------- */
+function t136Selection(){
+  if(typeof _selAnnot === "undefined" || !_selAnnot || outil !== "selection") return null;
+  if(vue.mode !== "plan" && vue.mode2 !== "plan") return null;
+  var a = t136AideParId(_selAnnot);
+  if(!a || a.vue !== "plan:" + S.nivActif) return null;
+  if(typeof aidesVisibles === "function" && !aidesVisibles()) return null;
+  return t136Droite(a);
+}
+/* déplacer le trait de `delta` le long de sa normale */
+function t136Deplacer(a, nx, ny, delta){
+  a.pts = a.pts.map(function(q){ return [rv4(q[0] + nx * delta), rv4(q[1] + ny * delta)]; });
+}
+/* les voisins parallèles, un de chaque côté : face de mur, autre trait d'aide, file droite.
+   o : distance signée le long de n ; t : où poser la cote le long du trait */
+function t136Voisins(D, niv){
+  var res = {}, garder = function(v){
+    var c = v.o > 0 ? "1" : "-1";
+    if(Math.abs(v.o) < 0.005 || Math.abs(v.o) > 30) return;
+    if(!res[c] || Math.abs(v.o) < Math.abs(res[c].o)) res[c] = v;
+  };
+  var milieu = (D.s0 + D.s1) / 2;
+  (niv.murs || []).forEach(function(m){
+    if(rvEnST() && m.cat !== "porteur") return;
+    var L = lgMur(m);
+    if(!(L > 0.05)) return;
+    var vx = (m.x2 - m.x1) / L, vy = (m.y2 - m.y1) / L;
+    if(Math.abs(D.ux * vy - D.uy * vx) > 0.02) return;               // pas parallèle
+    var env = enveloppeMur(m), sg = (-vy * D.nx + vx * D.ny) >= 0 ? 1 : -1;
+    var oA = (m.x1 - D.x0) * D.nx + (m.y1 - D.y0) * D.ny;           // l'axe du mur
+    var f1 = oA + sg * env.p, f2 = oA - sg * env.mo;                 // ses deux faces
+    if((f1 > 0.005 && f2 < -0.005) || (f2 > 0.005 && f1 < -0.005)) return;   // le trait passe dans le mur
+    var o = Math.abs(f1) < Math.abs(f2) ? f1 : f2;
+    var tA = (m.x1 - D.x0) * D.ux + (m.y1 - D.y0) * D.uy, tB = (m.x2 - D.x0) * D.ux + (m.y2 - D.y0) * D.uy;
+    var a = Math.min(tA, tB), b = Math.max(tA, tB);
+    garder({genre:"mur", id:m.id, o:o, t:a + (b - a) * (o > 0 ? 0.35 : 0.65)});
+  });
+  t136Aides().forEach(function(E){
+    if(E.a === D.a || Math.abs(D.ux * E.uy - D.uy * E.ux) > 0.02) return;
+    var o = (E.x0 - D.x0) * D.nx + (E.y0 - D.y0) * D.ny;
+    var tA = (E.x0 - D.x0) * D.ux + (E.y0 - D.y0) * D.uy, tB = tA + (E.ux * D.ux + E.uy * D.uy) * E.s1;
+    var a = Math.max(D.s0, Math.min(tA, tB)), b = Math.min(D.s1, Math.max(tA, tB));
+    garder({genre:"aide", id:E.a.id, o:o, t:b > a ? (a + b) / 2 : milieu});
+  });
+  t136Files().forEach(function(F){
+    if(Math.abs(D.ux * F.uy - D.uy * F.ux) > 0.02) return;
+    var s = F.nx * D.nx + F.ny * D.ny;                               // ±1
+    var o = (F.k - (D.x0 * F.nx + D.y0 * F.ny)) * s;
+    garder({genre:"file", id:F.file.id, o:o, t:milieu});
+  });
+  return [res["1"], res["-1"]].filter(Boolean);
+}
+/* le segment de la cote : du trait d'aide au voisin, d'équerre */
+function t136Segment(D, v){
+  var ax = D.x0 + D.ux * v.t, ay = D.y0 + D.uy * v.t;
+  return {ax:ax, ay:ay, bx:ax + D.nx * v.o, by:ay + D.ny * v.o};
+}
+function t136CotesDe(D, niv){
+  return (niv.cotes || []).filter(function(c){
+    if(!c || !Array.isArray(c.refs) || (!c.definitive && !vue.cotesConstruction)) return false;
+    if(rvCoteHorsVue(c, niv)) return false;
+    return (c.refs[0] && c.refs[0].aideId === D.a.id) || (c.refs[1] && c.refs[1].aideId === D.a.id);
+  });
+}
+/* la référence de l'autre bout d'une cote, comparée à un voisin */
+function t136MemeVoisin(r, v){
+  if(!r) return false;
+  return (v.genre === "mur" && r.murId === v.id && !r.bout) || (v.genre === "aide" && r.aideId === v.id) ||
+         (v.genre === "file" && r.fileId === v.id);
+}
+function t136CotesTemporaires(){
+  if(typeof renduFeuille !== "undefined" && renduFeuille) return;
+  if(pan || manip) return;
+  var D = t136Selection();
+  if(!D) return;
+  /* Capteur | Réel verrouille la maquette (module 121) : les distances se lisent, rien ne se tape */
+  var verrou = false;
+  try { verrou = typeof t121Verrouillee === "function" && t121Verrouillee(); } catch(_e){ verrou = false; }
+  var niv = NIV(), bouge = (typeof _dragAnnot !== "undefined" && !!_dragAnnot) || verrou;
+  var liees = t136CotesDe(D, niv);
+  t136Voisins(D, niv).forEach(function(v){
+    /* une cote permanente relie déjà ces deux-là : c'est elle qui pilote */
+    if(liees.some(function(c){
+      var iA = c.refs[0] && c.refs[0].aideId === D.a.id ? 0 : 1;
+      return t136MemeVoisin(c.refs[1 - iA], v);
+    })) return;
+    var g = t136Segment(D, v), n0 = COTES_TEMP.length;
+    var zone = bouge ? null : {type:"rv-aide-voisin", aideId:D.a.id, genre:v.genre, voisinId:v.id, max:30};
+    coteTemp(g.ax, g.ay, g.bx, g.by, 0, zone);
+    if(zone && COTES_TEMP.length > n0)
+      rvIconePerm(COTES_TEMP[COTES_TEMP.length - 1], {type:"rv-aide-perm", aideId:D.a.id, genre:v.genre, voisinId:v.id,
+        ax:rv4(g.ax), ay:rv4(g.ay), bx:rv4(g.bx), by:rv4(g.by)}, g.ax, g.ay, g.bx, g.by);
+  });
+  if(!bouge) t136Pilotes(D, niv, liees);
+}
+/* les cotes accrochées au trait sélectionné : leur valeur s'encadre de bleu (comme 88.5 pour un mur) */
+function t136Pilotes(D, niv, liees){
+  liees.forEach(function(c){
+    var iA = c.refs[0] && c.refs[0].aideId === D.a.id ? 0 : 1;
+    var ro = c.refs[1 - iA];
+    if(ro && ro.aideId === D.a.id) return;
+    var G = coteAjustee(c, niv.murs), L = Math.hypot(G.x2 - G.x1, G.y2 - G.y1);
+    if(!(L > 0.02)) return;
+    var ux = (G.x2 - G.x1) / L, uy = (G.y2 - G.y1) / L;
+    if(Math.abs(ux * D.nx + uy * D.ny) < 0.9998) return;             // pas d'équerre : on ne pilote pas
+    var nx = -uy, ny = ux, dc = c.decal || 0;
+    var ax = G.x1 + nx * dc, ay = G.y1 + ny * dc, bx = G.x2 + nx * dc, by = G.y2 + ny * dc;
+    var ang = Math.atan2(by - ay, bx - ax);
+    if(ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI;
+    var cx = mx((ax + bx) / 2) + 8.5 * Math.sin(ang), cy = my((ay + by) / 2) - 8.5 * Math.cos(ang);
+    var t = L.toFixed(2).replace(".", ",");
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.font = "600 11px 'SF Mono', Consolas, monospace";
+    var mes = ctx.measureText(t), tw = ((mes && mes.width) || 34) + 12;
+    ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fillRect(-tw / 2, -9, tw, 17);
+    ctx.strokeStyle = rvBleu(); ctx.lineWidth = 1.3; ctx.strokeRect(-tw / 2, -9, tw, 17);
+    ctx.fillStyle = rvBleu(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(t, 0, 0);
+    ctx.restore();
+    COTES_TEMP.push({type:"rv-aide-pilote", coteId:c.id, aideId:D.a.id, iA:iA, x:cx - 26, y:cy - 12, w:52, h:24, val:L});
+  });
+}
+/* une valeur tapée */
+function t136AppliquerVoisin(z, v, niv){
+  var a = t136AideParId(z.aideId), D = a ? t136Droite(a) : null;
+  if(!D) return null;
+  var info = t136Voisins(D, niv).filter(function(x){ return x.genre === z.genre && x.id === z.voisinId; })[0];
+  if(!info) return null;
+  var delta = info.o - (info.o > 0 ? 1 : -1) * v;
+  t136Deplacer(a, D.nx, D.ny, delta);
+  return {delta:delta, genre:info.genre};
+}
+function t136Piloter(c, iA, v, niv){
+  var r = c && c.refs && c.refs[iA], a = r ? t136AideParId(r.aideId) : null;
+  if(!a) return null;
+  var G = coteAjustee(c, niv.murs);
+  var px = iA ? G.x2 : G.x1, py = iA ? G.y2 : G.y1, ox = iA ? G.x1 : G.x2, oy = iA ? G.y1 : G.y2;
+  var d = (px - ox) * r.nx + (py - oy) * r.ny;
+  var delta = (d >= 0 ? 1 : -1) * v - d;
+  t136Deplacer(a, r.nx, r.ny, delta);
+  rvMajCote(c, niv);
+  return {delta:delta};
+}
+function t136RendrePermanente(z, niv){
+  var c = {id:uid(), x1:z.ax, y1:z.ay, x2:z.bx, y2:z.by, decal:0, definitive:true, ref:"axe"};
+  rvAssocierCote(c, niv);
+  if(!c.refs || !c.refs[0] || c.refs[0].aideId !== z.aideId){
+    if(!Array.isArray(c.refs)) c.refs = [null, null];
+    var a = t136AideParId(z.aideId), D = a ? t136Droite(a) : null;
+    if(D) c.refs[0] = {aideId:a.id, nx:D.nx, ny:D.ny, ux:D.ux, uy:D.uy, k:D.k};
+  }
+  if(!Array.isArray(niv.cotes)) niv.cotes = [];
+  niv.cotes.push(c);
+  return c;
+}
+function t136NomVoisin(g){ return g === "mur" ? "au nu du mur" : g === "aide" ? "à l’autre trait d’aide" : "à la file"; }
+
+try {
+if(typeof dessinerCotesTemporaires === "function"){
+  var _t136CotesTempAvant = dessinerCotesTemporaires;
+  dessinerCotesTemporaires = function(){
+    var r = _t136CotesTempAvant.apply(this, arguments);
+    try { t136CotesTemporaires(); } catch(_e){}
+    return r;
+  };
+}
+} catch(_e136h){}
+try {
+if(typeof editerCoteTemp === "function"){
+  var _t136EditerAvant = editerCoteTemp;
+  editerCoteTemp = function(z2, sxE, syE){
+    if(z2 && z2.type === "rv-aide-perm"){
+      try { if(typeof t121Verrouillee === "function" && t121Verrouillee()){ t121Refus(); return; } } catch(_e){}
+      var niv = NIV();
+      pousserHistorique();
+      var c = t136RendrePermanente(z2, niv);
+      majTout();
+      if(c) statut("Cote rendue permanente, accrochée au trait d’aide et " + t136NomVoisin(z2.genre) +
+                   " : trait sélectionné, sa valeur se tape pour le déplacer.");
+      return;
+    }
+    return _t136EditerAvant.apply(this, arguments);
+  };
+}
+} catch(_e136i){}
+try {
+if(typeof appliquerCoteTemp === "function"){
+  var _t136AppliquerAvant = appliquerCoteTemp;
+  appliquerCoteTemp = function(cible, v){
+    if(!cible || !/^rv-aide-/.test(cible.type)) return _t136AppliquerAvant.apply(this, arguments);
+    var niv = NIV(), w = Math.max(0, Math.min(60, v)), r = null;
+    pousserHistorique();
+    if(cible.type === "rv-aide-voisin") r = t136AppliquerVoisin(cible, w, niv);
+    else if(cible.type === "rv-aide-pilote"){ var c = coteParId(cible.coteId); if(c) r = t136Piloter(c, cible.iA, w, niv); }
+    if(cible.aideId && t136AideParId(cible.aideId)) _selAnnot = cible.aideId;   // il reste sélectionné
+    try { rvMajToutesCotes(); } catch(_e){}
+    majTout();
+    if(r) statut("Trait d’aide déplacé de " + rvM(Math.abs(r.delta)) + " : " + rvM(w) +
+                 (cible.type === "rv-aide-voisin" ? " " + t136NomVoisin(r.genre) : " (cote accrochée)") +
+                 ". Les cotes accrochées suivent ; Ctrl+Z pour revenir.");
+  };
+}
+} catch(_e136j){}
+/* le clic sur une valeur bleue passe AVANT la désignation des annotations, qui
+   désélectionnerait le trait (et ferait disparaître ses cotes) */
+try {
+  window.addEventListener("mousedown", function(e){
+    try {
+      if(e.button !== 0 || e.target !== cv || outil !== "selection" || !t136Selection()) return;
+      var vp = voletPlan();
+      if(!vp) return;
+      var P = posSouris(e), z = coteTempSous(P.sx - vp.x0, P.sy);
+      if(!z || !/^rv-aide-/.test(z.type)) return;
+      e.stopPropagation(); e.preventDefault();
+      editerCoteTemp(z, P.sx, P.sy);
+    } catch(_e){}
+  }, true);
+} catch(_e136k){}
+/* l'info-bulle */
+try {
+if(typeof rvAideZone === "function"){
+  var _t136AideZoneAvant = rvAideZone;
+  rvAideZone = function(z){
+    if(z && z.type === "rv-aide-voisin") return "Du trait d’aide " + t136NomVoisin(z.genre) + " — cliquer, taper la distance : le trait se place";
+    if(z && z.type === "rv-aide-pilote") return "Cote accrochée à ce trait d’aide — cliquer, taper la distance : le trait se place";
+    if(z && z.type === "rv-aide-perm") return "Rendre cette cote permanente — accrochée au trait d’aide";
+    return _t136AideZoneAvant.apply(this, arguments);
+  };
+}
+} catch(_e136l){}
+/* le statut de la désignation le dit — tout de suite après elle (même phase, écouteur suivant) :
+   un délai laisserait passer le relâchement, qui efface _dragAnnot */
+try {
+  document.addEventListener("mousedown", function(e){
+    try {
+      if(e.button !== 0 || e.target !== cv || outil !== "selection") return;
+      if(!(typeof _dragAnnot !== "undefined" && _dragAnnot) || _dragAnnot.id !== _selAnnot) return;
+      if(!t136Selection()) return;
+      var verrou = false;
+      try { verrou = typeof t121Verrouillee === "function" && t121Verrouillee(); } catch(_e3){ verrou = false; }
+      statut(verrou ? "Trait d’aide — ses distances se lisent ; la maquette est verrouillée pendant Capteur | Réel."
+                    : "Trait d’aide — glisser pour déplacer ; cliquer une cote bleue et taper la distance pour le placer ; " +
+                      "le |↔| rend la cote permanente. Suppr pour effacer.");
+    } catch(_e){}
+  }, true);
+} catch(_e136m){}
+
+/* ---------------------------------------------------------------------
+   136.4 · GLISSER UNE ANNOTATION S'ANNULE
+   Le glisser d'une annotation (trait d'aide compris) ne posait aucun état
+   d'annulation : Ctrl+Z sautait par-dessus et défaisait le geste d'avant.
+   L'état est posé au premier pas qui la déplace vraiment.
+   --------------------------------------------------------------------- */
+try {
+  window.addEventListener("mousemove", function(e){
+    try {
+      if(typeof _dragAnnot === "undefined" || !_dragAnnot || _dragAnnot.t136Hist || e.target !== cv) return;
+      var p = posAnnot(e);
+      if(!p || (Math.abs(p.pt[0] - _dragAnnot.x0) < 1e-9 && Math.abs(p.pt[1] - _dragAnnot.y0) < 1e-9)) return;
+      _dragAnnot.t136Hist = true;
+      pousserHistorique();
+    } catch(_e){}
+  }, true);
+} catch(_e136n){}
+
+/* ---------------------------------------------------------------------
+   136.5 · ESSAIS
+   Le pavillon d'exemple, un trait d'aide vertical en x = 3,01 et un
+   horizontal en y = 5,53 ; tout est remis en place ensuite.
+   --------------------------------------------------------------------- */
+function t136SurEssai(f){
+  var S0 = S, u0 = undoStack.slice(), r0 = redoStack.slice(), m0 = modifie, id0 = idc, o0 = outil;
+  var V0 = {mode:vue.mode, mode2:vue.mode2, zoom:vue.zoom, ox:vue.ox, oy:vue.oy, aides:vue.aides, grille:vue.accrocheGrille};
+  var sel0 = _selAnnot, dr0 = _dragAnnot, tr0 = _traceAnnot;
+  try {
+    S = migrerProjet(JSON.parse(JSON.stringify(PAVILLON_EXEMPLE)));
+    idc = Math.max(idc, 5000);
+    vue.mode = "plan"; vue.mode2 = null; vue.zoom = 60; vue.aides = true; vue.accrocheGrille = false;
+    outil = "selection"; _selAnnot = null; _dragAnnot = null; _traceAnnot = null;
+    var V = {id:"t136v", vue:"plan:" + S.nivActif, genre:"aide", pts:[[3.01, -0.81], [3.01, 7.99]], calque:"aide", nature:"tirets", plume:0.18, coul:"#b9b3a6"};
+    var H = {id:"t136h", vue:"plan:" + S.nivActif, genre:"aide", pts:[[-0.81, 5.53], [14.99, 5.53]], calque:"aide", nature:"tirets", plume:0.18, coul:"#b9b3a6"};
+    annots().push(V, H);
+    return f(V, H, NIV());
+  } catch(e){ return ["exception : " + (e && e.message)]; }
+  finally {
+    S = S0; idc = id0; modifie = m0; outil = o0;
+    vue.mode = V0.mode; vue.mode2 = V0.mode2; vue.zoom = V0.zoom; vue.ox = V0.ox; vue.oy = V0.oy; vue.aides = V0.aides; vue.accrocheGrille = V0.grille;
+    _selAnnot = sel0; _dragAnnot = dr0; _traceAnnot = tr0;
+    undoStack.length = 0; Array.prototype.push.apply(undoStack, u0);
+    redoStack.length = 0; Array.prototype.push.apply(redoStack, r0);
+    try { snapInfo = null; guidesAccr = []; } catch(_e){}
+    try { var ch = document.getElementById("cote-edit"); if(ch) ch.style.display = "none"; } catch(_e2){}
+    try { majTout(); } catch(_e3){}
+  }
+}
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"10.3 · Accroche : le croisement de deux traits d’aide et le trait d’aide attirent le tracé des éléments ; un bout de mur plus proche garde la main",
+    f:function(){
+      var r = t136SurEssai(function(V, H){
+        var r = [], q, pres = function(p, x, y){ return Math.abs(p.x - x) < 1e-9 && Math.abs(p.y - y) < 1e-9; };
+        outil = "porteur";
+        q = accrocher(3.09, 5.44);
+        if(!pres(q, 3.01, 5.53) || !snapInfo || snapInfo.type !== "ext") r.push("croisement : " + JSON.stringify(q) + " " + (snapInfo && snapInfo.type));
+        q = accrocher(3.08, 2.37);
+        if(!pres(q, 3.01, 2.37) || !snapInfo || !snapInfo.t136) r.push("le long du trait vertical : " + JSON.stringify(q));
+        q = accrocher(7.43, 5.47);
+        if(!pres(q, 7.43, 5.53)) r.push("le long du trait horizontal : " + JSON.stringify(q));
+        q = accrocher(6.5, 2.37);
+        if(snapInfo && snapInfo.t136) r.push("un point loin des traits est attiré");
+        ["poteau", "piece", "plancher", "cloison"].forEach(function(o){
+          outil = o; q = accrocher(3.09, 5.44);
+          if(!pres(q, 3.01, 5.53)) r.push("outil " + o + " : pas de croisement");
+        });
+        /* un bout de mur tout près : il passe devant le trait d'aide */
+        outil = "porteur";
+        V.pts = [[0.05, -0.81], [0.05, 7.99]];
+        q = accrocher(0.03, 0.04);
+        if(!pres(q, 0, 0)) r.push("le bout de mur cède au trait d’aide : " + JSON.stringify(q));
+        V.pts = [[3.01, -0.81], [3.01, 7.99]];
+        /* masqués, ils n'attirent plus ; on désigne : rien ne saute ; le trait qu'on glisse ne s'attire pas */
+        vue.aides = false; q = accrocher(3.08, 2.37);
+        if(snapInfo && snapInfo.t136) r.push("traits masqués : ils attirent encore");
+        vue.aides = true; outil = "selection"; q = accrocher(3.08, 2.37);
+        if(snapInfo && snapInfo.t136) r.push("outil Sélection : le point saute sur le trait");
+        outil = "porteur"; _dragAnnot = {id:V.id, x0:3.01, y0:2.37, copie:JSON.parse(JSON.stringify(V))};
+        q = accrocher(3.08, 2.37);
+        _dragAnnot = null;
+        if(snapInfo && snapInfo.t136) r.push("le trait glissé s’attire lui-même");
+        /* l'outil Cote : un trait d'aide est une référence linéaire */
+        if(!perp_referencesLineaires().some(function(L){ return L.quoi === "trait d’aide"; })) r.push("l’outil Cote ne voit pas les traits d’aide");
+        return r;
+      });
+      return r.length ? r.join(" · ") : null;
+    }});
+  AUTOTESTS.push({
+    nom:"10.3 · Cote : posée sur un trait d’aide, elle s’y accroche et le suit ; elle se libère s’il tourne ou s’efface ; elle ne file pas au nu d’un mur qu’il traverse",
+    f:function(){
+      var r = t136SurEssai(function(V, H, niv){
+        var r = [];
+        var c = {id:"t136c", x1:0, y1:2.4, x2:3.01, y2:2.4, decal:0.5, definitive:true, ref:"axe"};
+        rvAssocierCote(c, niv);
+        if(!c.refs || !c.refs[1] || c.refs[1].aideId !== V.id) r.push("la cote ne s’accroche pas au trait : " + JSON.stringify(c.refs));
+        if(!c.refs || !c.refs[0] || !c.refs[0].murId) r.push("l’autre bout ne tient plus au mur");
+        if(rvNomRef(c.refs && c.refs[1], niv) !== "le trait d’aide") r.push("nom de la référence : " + rvNomRef(c.refs && c.refs[1], niv));
+        niv.cotes.push(c);
+        V.pts = V.pts.map(function(p){ return [p[0] + 0.5, p[1]]; });
+        rvMajToutesCotes();
+        if(Math.abs(c.x2 - 3.51) > 1e-6 || Math.abs(c.y2 - 2.4) > 1e-6) r.push("le trait a bougé, la cote non : " + c.x2);
+        var g = coteAjustee(c, niv.murs);
+        if(Math.abs(g.x2 - 3.51) > 1e-6) r.push("au dessin, le bout quitte le trait : " + g.x2);
+        V.pts = [[3.51, -0.81], [4.5, 7.99]];
+        rvMajToutesCotes();
+        if(c.refs && c.refs[1]) r.push("trait tourné : la cote reste accrochée");
+        /* un mur au même endroit : c'est lui qu'on prend */
+        V.pts = [[0, -0.81], [0, 7.99]];
+        var c2 = {id:"t136c2", x1:0, y1:2.4, x2:3.01, y2:2.4, decal:0, definitive:true, ref:"axe"};
+        rvAssocierCote(c2, niv);
+        if(!c2.refs || !c2.refs[0] || !c2.refs[0].murId) r.push("un trait sur l’axe d’un mur passe devant le mur");
+        /* un trait dans l'épaisseur d'un mur : la cote « au nu » garde son bout sur le trait */
+        V.pts = [[0.04, -0.81], [0.04, 7.99]];
+        var c3 = {id:"t136c3", x1:0.04, y1:3, x2:3.01, y2:3, decal:0, definitive:true, ref:"int"};
+        rvPoserAuxNus(c3, niv);
+        if(Math.abs(c3.x1 - 0.04) > 1e-9) r.push("le bout posé sur le trait file au nu du mur : " + c3.x1);
+        vue.aides = false;
+        var c4 = {id:"t136c4", x1:0.04, y1:3, x2:3.01, y2:3, decal:0, definitive:true, ref:"int"};
+        rvPoserAuxNus(c4, niv);
+        if(Math.abs(c4.x1 - 0.04) < 1e-6) r.push("sans trait, la cote ne va plus au nu");
+        vue.aides = true;
+        /* trait effacé : la cote se libère */
+        S.annots = S.annots.filter(function(a){ return a.id !== V.id; });
+        var c5 = {id:"t136c5", x1:0, y1:2.4, x2:3.01, y2:2.4, decal:0, definitive:true, ref:"axe",
+                  refs:[null, {aideId:V.id, nx:-1, ny:0, ux:0, uy:1, k:-3.01}]};
+        rvMajCote(c5, niv);
+        if(c5.refs) r.push("trait effacé : la cote reste accrochée");
+        return r;
+      });
+      return r.length ? r.join(" · ") : null;
+    }});
+  AUTOTESTS.push({
+    nom:"10.3 · Trait d’aide sélectionné : ses cotes jusqu’aux voisins se tapent, le |↔| les rend permanentes, la cote accrochée le pilote, Ctrl+Z revient",
+    f:function(){
+      var r = t136SurEssai(function(V, H, niv){
+        var r = [], zones = function(t){ return COTES_TEMP.filter(function(z){ return z.type === t; }); };
+        outil = "selection"; _selAnnot = V.id;
+        dessiner();
+        var zv = zones("rv-aide-voisin");
+        if(zv.length !== 2) return ["cotes vers les voisins : " + zv.length + " au lieu de 2"];
+        if(zones("rv-aide-perm").length !== 2) r.push("pas de |↔| sous chaque cote");
+        if(zones("rv-aide-pilote").length) r.push("une cote pilote sans cote accrochée");
+        var z = zv.filter(function(x){ return x.genre === "mur"; })[0];
+        if(!z) return ["aucun mur voisin"];
+        var D = t136Droite(V), vo = t136Voisins(D, niv).filter(function(x){ return x.id === z.voisinId; })[0];
+        appliquerCoteTemp(JSON.parse(JSON.stringify(z)), 1.25);
+        D = t136Droite(V);
+        var v2 = t136Voisins(D, niv).filter(function(x){ return x.id === z.voisinId; })[0];
+        if(!v2 || Math.abs(Math.abs(v2.o) - 1.25) > 1e-6) r.push("distance tapée 1,25 : " + (v2 ? Math.abs(v2.o).toFixed(4) : "voisin perdu"));
+        if(v2 && vo && (v2.o > 0) !== (vo.o > 0)) r.push("le trait est passé de l’autre côté du mur");
+        if(_selAnnot !== V.id) r.push("le trait n’est plus sélectionné");
+        if(Math.abs(V.pts[0][0] - V.pts[1][0]) > 1e-9) r.push("le trait a tourné");
+        var x1 = V.pts[0][0];
+        annuler();
+        V = t136AideParId("t136v");
+        if(!V || Math.abs(V.pts[0][0] - 3.01) > 1e-9) r.push("Ctrl+Z ne remet pas le trait : " + (V ? V.pts[0][0] : "perdu"));
+        if(!V) return r;
+        niv = NIV();
+        /* le |↔| : une cote permanente, accrochée au trait et au mur */
+        _selAnnot = V.id; dessiner();
+        var zp = zones("rv-aide-perm").filter(function(x){ return x.genre === "mur"; })[0], n0 = (niv.cotes || []).length;
+        if(!zp) return r.concat(["pas de |↔| vers le mur"]);
+        editerCoteTemp(zp, 0, 0);
+        var c = (niv.cotes || [])[n0];
+        if((niv.cotes || []).length !== n0 + 1 || !c) return r.concat(["le |↔| ne pose pas de cote"]);
+        if(!c.refs || !c.refs[0] || c.refs[0].aideId !== V.id || !c.refs[1] || c.refs[1].murId !== zp.voisinId)
+          r.push("cote permanente mal accrochée : " + JSON.stringify(c.refs));
+        /* elle pilote : la temporaire vers ce mur disparaît, la valeur accrochée se tape */
+        _selAnnot = V.id; dessiner();
+        if(zones("rv-aide-voisin").some(function(x){ return x.voisinId === zp.voisinId; })) r.push("la cote temporaire double la cote permanente");
+        var zl = zones("rv-aide-pilote")[0];
+        if(!zl) return r.concat(["la cote accrochée ne s’encadre pas de bleu"]);
+        appliquerCoteTemp(JSON.parse(JSON.stringify(zl)), 2);
+        var G = coteAjustee(c, niv.murs);
+        if(Math.abs(Math.hypot(G.x2 - G.x1, G.y2 - G.y1) - 2) > 1e-6) r.push("la cote pilotée vaut " + Math.hypot(G.x2 - G.x1, G.y2 - G.y1).toFixed(4));
+        /* un trait non sélectionné, ou masqué : aucune cote */
+        vue.aides = false; dessiner();
+        if(zones("rv-aide-voisin").length || zones("rv-aide-pilote").length) r.push("traits masqués : leurs cotes restent");
+        vue.aides = true; _selAnnot = null; dessiner();
+        if(zones("rv-aide-voisin").length) r.push("sans sélection, des cotes restent");
+        return r;
+      });
+      return r.length ? r.join(" · ") : null;
+    }});
+}
+
+/* ===== MODULE 136 : FIN ===== */
 </script>
 <style>
 /* ---- tutoriel d'outil + défis (v3.13) ---- */
