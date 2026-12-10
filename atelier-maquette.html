@@ -492,7 +492,7 @@ dialog.dlg-accueil .note-dlg{text-align:center}
   <div id="attente-voile"></div>
   <div id="attente-bas">
     <p id="attente-titre">Atelier Maquette Numérique</p>
-    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 11.0</span></p>
+    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 11.1</span></p>
     <div id="attente-licence" role="note">
       <p class="al-titre">Licence Creative Commons <b>CC BY-NC-SA 4.0</b></p>
       <p class="al-texte">Libre pour enseigner et apprendre, à trois conditions : citer l’auteur · pas d’usage commercial · partager les adaptations dans les mêmes conditions.</p>
@@ -136447,6 +136447,7 @@ if(typeof AUTOTESTS !== "undefined"){
    notes des fiches ne promettent plus de numéro de version.
    Retouché en 11.0 : en mode Guidé, la fiche s'ouvre sur le schéma animé
    du module 143.
+   Retouché en 11.1 : chaque ligne de calcul porte le « ? » cerclé du module 144, qui déplie son cours.
 
    Le principe : la maquette est la référence. Chaque phase du chantier
    (installation, implantation, terrassement, fondations, soubassement et
@@ -137394,13 +137395,15 @@ function t141HtmlFiche(ph, E){
     ph.questions.forEach(function(q){
       var k = t141Cle(ph, q), s = E.rep[k], j = t141JugerQ(q, s);
       if(q.g && q.g !== gq){ gq = q.g; h += '<div class="t141-sg">' + echap(gq) + '</div>'; }
-      h += '<div class="t141-q"><label for="t141-q-' + echap(k) + '">' + echap(q.lib) + '</label>' +
+      /* le « ? » cerclé du module 144 suit l'intitulé ; son cours se déplie en bas de la ligne */
+      h += '<div class="t141-q"><span class="t141-lib"><label for="t141-q-' + echap(k) + '">' + echap(q.lib) + '</label>' + (typeof t144Bouton === "function" ? t144Bouton(ph, q, k) : "") + '</span>' +
         '<span class="t141-saisie"><input id="t141-q-' + echap(k) + '" data-rep="' + echap(k) + '" data-ordre="' + (ordre++) + '" inputmode="decimal" autocomplete="off" value="' + echap(s === undefined ? "" : s) + '"' +
         (j ? ' class="' + (j.ok ? "ok" : "ko") + '"' : "") + '><span class="t141-u">' + echap(q.u) + '</span>' +
         '<span class="t141-v ' + (j ? (j.ok ? "ok" : "ko") : "") + '">' + (j ? (j.ok ? "✓" : "✗") : "") + '</span></span>' +
         (chef ? "" : '<span class="t141-f">' + echap(q.formule) + '</span>') +
         (j && !j.ok ? '<span class="t141-aide">' + echap(chef ? "Faux." : j.aide) + '</span>' : "") +
         (corr ? '<span class="t141-att">Attendu : ' + t141F(q.v, q.ent ? 0 : (q.d === undefined ? 2 : q.d)) + " " + echap(q.u) + (q.ent ? "" : " (tolérance " + (q.tolA ? "± " + t141F(q.tolA, 3) : "± " + t141F(100 * (q.tolR === undefined ? 0.02 : q.tolR), 0) + " %") + ")") + '</span>' : "") +
+        (typeof t144Carte === "function" ? t144Carte(ph, q, k) : "") +
         '</div>';
     });
   }
@@ -138854,6 +138857,491 @@ if(typeof AUTOTESTS !== "undefined"){
     }});
 }
 /* ===== MODULE 143 : FIN ===== */
+
+/* =====================================================================
+   MODULE 144 (v11.1) — UN COURS PAR LIGNE DE CALCUL DU BUREAU DE CHANTIER
+
+   Demande de JP (10/12/2026) : « ajouter un cours de technologie et de
+   technique de construction par ligne de calcul, symbolisé par un point
+   d'interrogation dans un cercle ».
+   Chaque ligne de calcul des fiches du Chantier porte un « ? » cerclé, juste
+   après son intitulé. Un clic déplie, sous la ligne, un court cours :
+     - La technologie : l'ouvrage ou le matériau, à quoi il sert ;
+     - Sur le chantier : comment on s'y prend, dans l'ordre ;
+     - À retenir : la règle de l'art ;
+     - Attention : l'erreur fréquente ;
+     - et, quand il y a lieu, le texte de référence (NF DTU…).
+   Un seul cours ouvert à la fois ; il reste ouvert quand la fiche se
+   redessine (saisie) ; second clic, « × » ou Échap le referment.
+   Les cours ne donnent ni mesure de la maquette ni résultat : ils servent
+   dans les deux modes, Guidé et Chef de chantier.
+   ===================================================================== */
+var _t144Ouvert = null;
+
+/* les cours : clé = phase (sans le niveau) + ":" + calcul (sans la section) ; « al » renvoie à un autre cours */
+var T144_COURS = {
+  "inst:per":{t:"La clôture de chantier",
+    tec:"Un chantier doit être *clos* : aucune personne étrangère, surtout un enfant, ne doit pouvoir y entrer. On le ferme avec des *panneaux grillagés* en acier, posés sur des *plots en béton* et serrés entre eux par des colliers.",
+    ch:"La clôture passe *en retrait* des murs : ce *recul* laisse la place de circuler, de monter l’échafaudage et de stocker les matériaux. On prévoit un *portail* pour les camions et on affiche à l’entrée le *panneau du permis de construire*, lisible depuis la rue.",
+    ret:"La clôture fait le tour complet de la zone de travail : le recul se compte des deux côtés de la maison, dans les deux sens.",
+    att:"Une clôture trop près des murs gêne l’échafaudage et les livraisons : on ne rogne pas sur le recul.",
+    ref:"Plan d’installation de chantier ; panneau du permis : Code de l’urbanisme"},
+  "inst:pan":{t:"Les panneaux de clôture",
+    tec:"Un panneau de clôture est un cadre en tube d’acier garni d’un grillage soudé, souvent de 3,50 m de long sur 2 m de haut. Il se loue avec ses plots et ses colliers.",
+    ch:"On aligne les panneaux bout à bout : à chaque jonction, un *plot* reçoit les pieds de deux panneaux et un *collier* les serre. Par grand vent, on les leste ou on les étaie, surtout s’ils portent une bâche.",
+    ret:"Un panneau ne se coupe pas : il en faut assez pour fermer tout le tour, quitte à ce que le dernier chevauche un peu le premier.",
+    att:"Arrondir au plus proche laisse un trou dans la clôture : un nombre de pièces s’arrondit toujours à l’entier *supérieur*."},
+
+  "impl:diag":{t:"Contrôler un angle droit par la diagonale",
+    tec:"Dans un triangle rectangle, le plus grand côté s’appelle l’*hypoténuse*. Le *théorème de Pythagore* le relie aux deux autres côtés : d² = a² + b². Si la diagonale mesurée sur le terrain tombe juste, l’angle est droit.",
+    ch:"Depuis l’angle, on mesure au ruban une longueur sur chaque cordeau, puis la diagonale entre les deux points. Pour un rectangle, on vérifie aussi que les *deux diagonales sont égales*.",
+    ret:"Diagonale trop longue : l’angle est trop ouvert. Trop courte : il est trop fermé. On déplace le cordeau jusqu’à ce qu’elle tombe juste.",
+    att:"Le ruban doit être *tendu et horizontal* : un ruban qui pend allonge la mesure. On mesure sur les axes, pas sur le bord d’un mur."},
+  "impl:lx":{t:"Les cotes d’implantation",
+    tec:"Le *plan d’implantation* place le bâtiment sur le terrain à partir des repères du *géomètre*. Les murs y sont repérés par leurs *axes* et les cotes se lisent *d’axe à axe* : du milieu d’un mur au milieu de l’autre.",
+    ch:"On plante des *chaises d’implantation* (des planches clouées sur des piquets) à 1 ou 2 m en dehors des futures fouilles. Un clou ou un trait de scie y marque chaque axe, et on y tend les *cordeaux*. Après le terrassement, les chaises sont toujours là : on retrouve les axes.",
+    ret:"Les chaises restent en place jusqu’à la fin des fondations : ce sont elles qui gardent la position de la maison.",
+    att:"Ne pas confondre la cote *d’axe* avec la cote *hors tout* (l’extérieur des murs) ni avec la cote *intérieure* (entre les faces des murs)."},
+  "impl:ly":{al:"impl:lx"},
+  "impl:345":{t:"L’équerrage au 3-4-5",
+    tec:"3² + 4² = 9 + 16 = 25 = 5² : un triangle dont les côtés mesurent 3, 4 et 5 a *toujours un angle droit*. On peut multiplier les trois nombres (6-8-10, 9-12-15…) : l’angle reste droit.",
+    ch:"Depuis le croisement des axes, on marque une longueur sur chaque cordeau. On mesure entre les deux marques et on déplace le second cordeau jusqu’à lire exactement la longueur voulue.",
+    ret:"Plus le triangle est grand, plus l’équerrage est précis : sur un chantier, on préfère 6-8-10 à 3-4-5.",
+    att:"Les deux mesures partent *du même point*, le croisement des axes : sinon le triangle est faux."},
+
+  "terr:dec":{t:"Le décapage de la terre végétale",
+    tec:"La *terre végétale* est la couche fertile du dessus, pleine de racines et de matière organique (souvent 20 à 30 cm). Trop molle pour porter une maison, elle est enlevée sous le bâtiment et tout autour.",
+    ch:"La pelle mécanique *décape* l’emprise de la maison agrandie d’une *marge* de travail. La terre est mise en tas à l’écart, sur le terrain, pour être étalée de nouveau à la fin (jardin, espaces verts).",
+    ret:"Un volume de terre se compte d’abord *en place*, c’est-à-dire tel qu’il est dans le sol, avant d’être creusé.",
+    att:"On ne mélange pas la terre végétale avec les déblais des fouilles : elle ne servirait plus au jardin."},
+  "terr:pf":{t:"La profondeur des fouilles",
+    tec:"Les fondations doivent reposer sur le *bon sol* (le niveau d’*assise* fixé par l’étude de sol) et descendre *hors gel* : en France, de 50 à 90 cm sous le terrain selon la région, davantage en montagne. En gelant, l’eau du sol gonfle et soulèverait la maison.",
+    ch:"Après le décapage, on creuse depuis la *plate-forme décapée*, déjà plus basse que le terrain naturel. On creuse aussi l’épaisseur du *béton de propreté*, qui se coule sous la semelle.",
+    ret:"La profondeur d’assise se compte depuis le terrain naturel ; la pelle, elle, part de la plate-forme décapée.",
+    att:"Oublier la propreté donne une semelle trop haute ; oublier le décapage fait creuser trop profond.",
+    ref:"NF DTU 13.11 · fondations superficielles"},
+  "terr:pi":{al:"terr:pf"},
+  "terr:fou":{t:"Les fouilles en rigole et en puits",
+    tec:"Sous les murs, on creuse des *fouilles en rigole* : des tranchées de la largeur de la semelle. Sous un poteau, on creuse une *fouille en puits* pour une semelle isolée.",
+    ch:"La pelle creuse avec un godet de la bonne largeur. Le fond est dressé, nettoyé, puis *réceptionné* (on vérifie le sol et la profondeur) avant de couler. Les parois de terre servent de coffrage : la semelle est *coulée pleine fouille*.",
+    ret:"Chaque type de semelle a sa largeur et sa profondeur : on calcule chaque type à part, puis on additionne.",
+    att:"Le volume *en place* n’est pas le volume à transporter : une fois sortie du trou, la terre prend plus de place."},
+  "terr:foi":{t:"Le foisonnement des terres",
+    tec:"Une terre creusée se *décompacte* : des vides apparaissent entre les mottes et son volume augmente. C’est le *foisonnement*. Le coefficient va d’environ 1,1 pour un sable à 1,4 pour une argile, et plus encore pour la roche.",
+    ch:"Le terrassier compte le volume foisonné pour savoir combien de camions réserver et où stocker les déblais. Même remise en place et compactée, la terre garde un peu de ce gonflement.",
+    ret:"Le volume foisonné est toujours *plus grand* que le volume en place : le coefficient est supérieur à 1.",
+    att:"Diviser par le coefficient au lieu de multiplier donne un volume plus petit qu’en place : c’est impossible."},
+  "terr:rot":{t:"L’évacuation des déblais",
+    tec:"Les déblais partent en *camion benne* vers une plate-forme de recyclage des terres ou un site de stockage. Chaque aller-retour s’appelle une *rotation*.",
+    ch:"Le chef de chantier réserve les camions à l’avance et règle le va-et-vient entre la pelle et les camions, pour que la pelle n’attende jamais. Une benne se remplit en *volume foisonné*.",
+    ret:"Le dernier camion part même s’il n’est pas plein : un nombre de rotations s’arrondit à l’entier supérieur.",
+    att:"Compter avec le volume en place oublie le foisonnement : il manquerait des camions."},
+
+  "fond:prop":{t:"Le béton de propreté",
+    tec:"C’est une couche de *béton maigre* (peu dosé en ciment), d’environ 5 cm, coulée au fond de la fouille. Il ne porte rien : il donne un *fond propre et plan*.",
+    ch:"On le coule dès que la fouille est réceptionnée, avant que la pluie n’abîme le fond. Les armatures se posent ensuite dessus, *sur des cales*, sans toucher la terre.",
+    ret:"La propreté couvre toute la largeur de la semelle, sur toute sa longueur.",
+    att:"Sans propreté, la terre se mêle au béton et les aciers touchent le sol : ils rouilleraient et la semelle s’affaiblirait."},
+  "fond:sem":{t:"Les semelles de fondation",
+    tec:"La semelle *répartit le poids* de la maison sur le sol : plus le sol est faible, plus elle est large. Les *semelles filantes* courent sous les murs, les *semelles isolées* sont sous les poteaux. Elles sont en *béton armé*, et c’est le *bureau d’études* qui fixe leurs dimensions.",
+    ch:"Le béton arrive en toupie et se coule directement dans la fouille, à la goulotte ou à la pompe. On le *vibre* pour chasser l’air, puis on règle le dessus de niveau.",
+    ret:"Une semelle « 50 × 30 », c’est 50 cm de large et 30 cm de haut.",
+    att:"Les centimètres se convertissent en mètres avant de multiplier : 50 cm = 0,50 m.",
+    ref:"NF DTU 13.11 · fondations superficielles"},
+  "fond:cmd":{t:"Commander le béton prêt à l’emploi",
+    tec:"Le *béton prêt à l’emploi* (BPE) est fabriqué en centrale et livré en *camion toupie*. On le commande par sa *classe de résistance* (C25/30 : 25 MPa mesurés sur cylindre, 30 MPa sur cube), sa consistance et son volume.",
+    ch:"On commande la veille, en donnant l’heure, l’accès et le volume. Livré, le béton doit être coulé vite, car il commence à prendre. On ajoute des *pertes* : fouilles irrégulières, béton resté dans la toupie ou la pompe.",
+    ret:"Les pertes s’ajoutent au volume calculé : on commande toujours un peu plus que le volume théorique.",
+    att:"Un béton qui manque arrête le coulage et laisse une *reprise* : un point faible dans la semelle.",
+    ref:"NF EN 206 · béton"},
+  "fond:cag":{t:"Les armatures des semelles filantes",
+    tec:"Le béton résiste bien quand on l’écrase (*compression*), mal quand on le tire (*traction*) : on y place des *aciers*. Pour les semelles filantes, on achète des *cages* toutes faites, des barres filantes tenues par des cadres, souvent en longueurs de 6 m.",
+    ch:"Les cages se posent sur des *cales* et se raccordent bout à bout en se *recouvrant*, ligaturées au fil d’acier. Aux angles et aux croisements de semelles, on ajoute des équerres de liaison.",
+    ret:"Le *recouvrement* transmet l’effort d’une cage à la suivante : il ne se supprime jamais.",
+    att:"Une cage n’avance pas de toute sa longueur, à cause du recouvrement : sans en tenir compte, il manque des cages."},
+  "fond:pan":{t:"Les paniers des semelles isolées",
+    tec:"Sous un poteau, la semelle isolée porte une charge concentrée. Son armature est un *panier* : une grille d’aciers croisés, souvent avec des *attentes* qui dépassent pour armer le poteau.",
+    ch:"Le panier se pose sur des cales, bien centré sur l’axe du poteau, avant de couler. Les attentes sont maintenues droites pendant le coulage.",
+    ret:"Chaque semelle isolée reçoit son propre panier, à ses dimensions.",
+    att:"Un panier décalé décale aussi le poteau : on vérifie sa position sur les cordeaux d’axe avant de couler."},
+
+  "bas:s":{t:"La surface de maçonnerie du soubassement",
+    tec:"Le *soubassement* est la partie de mur entre les semelles et le plancher bas. Sa hauteur va de l’*arase des semelles* (leur dessus) jusque sous le plancher bas ; elle dépend de la pente du terrain et de la hauteur du *vide sanitaire*.",
+    ch:"Le chef de chantier relève la longueur des murs d’axe à axe et leur hauteur. Le soubassement se monte par rangs de 20 cm.",
+    ret:"Une surface de mur se compte en m², avec la longueur et la hauteur exprimées en mètres.",
+    att:"On prend la longueur des murs du soubassement, pas le périmètre de la clôture."},
+  "bas:n":{t:"Les blocs du soubassement",
+    tec:"Le soubassement est souvent enterré : on le monte en *blocs béton* ou en *blocs à bancher* (des blocs creux que l’on remplit de béton armé). Vu de face, un bloc mesure 50 × 20 cm, joints compris.",
+    ch:"Le maçon pose le premier rang sur un lit de mortier bien de niveau : c’est lui qui règle tout le mur. Les rangs suivants se montent à *joints croisés*, décalés d’un demi-bloc.",
+    ret:"Avec ses joints, un bloc occupe 0,50 m × 0,20 m = 0,10 m² de mur.",
+    att:"Le premier rang doit être parfaitement de niveau : une erreur se retrouve sur toute la hauteur."},
+  "bas:bls":{al:"bas:n"},
+  "bas:p":{t:"Commander les blocs en palettes",
+    tec:"Les blocs (ou les briques) se livrent sur *palettes* filmées, par exemple 60 blocs de 20 cm. La palette en bois est souvent *consignée* : rendue au négoce, elle est remboursée.",
+    ch:"Le camion grue dépose les palettes près de la zone de travail, sur un sol plat, sans gêner la circulation. On ajoute un pourcentage de *casse et coupes* : éléments cassés au transport, recoupés aux angles et aux ouvertures.",
+    ret:"On commande des palettes entières : le nombre s’arrondit à l’entier supérieur.",
+    att:"La casse s’ajoute au nombre d’éléments avant de diviser par le contenu d’une palette."},
+  "bas:pal":{al:"bas:p"},
+  "bas:r":{t:"Le remplissage des blocs à bancher",
+    tec:"Le *bloc à bancher* est un bloc creux aux parois minces. Monté à sec (sauf le premier rang, posé au mortier), il sert de *coffrage perdu* : on y place des aciers, puis on le remplit de béton, et le mur devient un vrai mur en béton armé.",
+    ch:"On remplit par *passes* de quelques rangs, en piquant ou en vibrant le béton pour qu’il descende partout. La consommation de béton est donnée par le fabricant, en m³ par m² de mur.",
+    ret:"Le béton de remplissage se compte d’après la surface de mur, avec la consommation donnée par le fabricant.",
+    att:"Remplir toute la hauteur d’un coup peut faire éclater les blocs du bas sous la poussée du béton frais."},
+  "bas:v":{t:"Les voiles de soubassement",
+    tec:"Un *voile* est un mur en béton armé coulé en place entre deux *banches* (des coffrages). En soubassement, il résiste bien à la poussée des terres et à l’humidité.",
+    ch:"On pose les aciers, on règle et on serre les banches, puis on coule et on vibre le béton. On décoffre le lendemain.",
+    ret:"Un voile se calcule comme un pavé droit : longueur, hauteur et épaisseur, toutes en mètres.",
+    att:"L’épaisseur se lit en centimètres : 20 cm = 0,20 m.",
+    ref:"NF DTU 23.1 · murs en béton banché"},
+  "bas:pou":{t:"Les poutrelles du plancher sur vide sanitaire",
+    tec:"Le plancher *poutrelles-entrevous* est le plus courant en maison : des *poutrelles* en béton précontraint portent d’un mur à l’autre, des *entrevous* se glissent entre elles et on coule une *table de compression* par-dessus. Au-dessus d’un *vide sanitaire* ventilé, le plancher reste à l’abri de l’humidité du sol.",
+    ch:"Le fournisseur donne un *plan de pose* : sens des poutrelles (dans la petite portée), entraxe, longueurs. Les poutrelles se posent sur les murs, puis on aligne les entrevous.",
+    ret:"Une poutrelle à chaque entraxe : plus l’entraxe est petit, plus il faut de mètres de poutrelles pour la même surface.",
+    att:"On compte des mètres de poutrelles, mais le chantier reçoit des poutrelles coupées à longueur, une par travée : on suit le plan de pose."},
+  "bas:ent":{t:"Les entrevous",
+    tec:"L’*entrevous* (on dit aussi *hourdis*) remplit l’espace entre deux poutrelles et sert de fond de coffrage à la table. Il est en béton, en terre cuite ou en polystyrène ; sur un vide sanitaire, on choisit souvent un entrevous *isolant*.",
+    ch:"Les entrevous se posent à la main, bout à bout, en appui sur les talons des poutrelles. Un « 16+4 », c’est un entrevous de 16 cm de haut sous une table de 4 cm.",
+    ret:"Chaque entrevous couvre la largeur d’un entraxe sur sa propre longueur.",
+    att:"On ne marche pas sur les entrevous entre les poutrelles : on circule sur des planches posées sur les poutrelles."},
+  "bas:bth":{t:"La table de compression",
+    tec:"La *table de compression* est la dalle de béton coulée sur les poutrelles et les entrevous, armée d’un *treillis soudé*. Le béton remplit aussi les nervures au-dessus des poutrelles et lie le plancher aux *chaînages*.",
+    ch:"Avant de couler, on mouille les entrevous et on place le treillis sur cales. On coule en une fois, puis on tire le béton à la règle.",
+    ret:"La consommation de béton au m² est donnée par le fabricant du plancher : elle tient compte du béton des nervures.",
+    att:"On ne compte pas 4 cm de béton partout : les nervures se remplissent aussi, d’où une consommation plus forte."},
+  "bas:bpr":{t:"Le plancher sur prédalles",
+    tec:"La *prédalle* est une plaque mince en béton armé, fabriquée en usine. Posée sur les murs et étayée, elle sert de *coffrage perdu* ; ses aciers font partie de la dalle finie.",
+    ch:"La grue pose les prédalles selon le plan de pose. On ajoute les aciers de la partie haute, puis on coule le béton par-dessus : une fois durci, il forme avec la prédalle une *dalle pleine*.",
+    ret:"On ne coule que la partie de dalle au-dessus des prédalles : la prédalle est déjà en béton.",
+    att:"Les prédalles restent étayées jusqu’à ce que le béton coulé dessus ait durci."},
+  "bas:bda":{t:"Le dallage sur terre-plein",
+    tec:"Un *dallage* est une dalle de béton posée directement sur le sol compacté (le *terre-plein*), par exemple sous un garage. Il porte son propre poids et les charges posées dessus.",
+    ch:"De bas en haut : le sol compacté, le *hérisson* de graves, un *film polyéthylène* contre les remontées d’humidité, souvent un isolant, le treillis sur cales, puis le béton tiré à la règle. Des *joints* sciés évitent les fissures dues au retrait.",
+    ret:"Un dallage ne se coule jamais sur une terre molle : tout repose sur un sol bien compacté.",
+    att:"L’épaisseur se donne en centimètres : la convertir en mètres avant de multiplier.",
+    ref:"NF DTU 13.3 · dallages"},
+  "bas:gra":{t:"Le hérisson de graves",
+    tec:"Le *hérisson* est une couche de cailloux ou de *graves* compactées, sous un dallage. Il coupe les remontées d’eau par capillarité et répartit les charges sur le sol.",
+    ch:"Les graves sont étalées en couches, compactées à la plaque vibrante ou au rouleau, puis réglées de niveau. On les achète à la *tonne*, au négoce ou à la carrière.",
+    ret:"On passe des m³ aux tonnes avec la *masse volumique* des graves : environ 2 t par m³.",
+    att:"Un m³ de graves pèse bien plus d’une tonne : ne pas confondre m³ et tonnes."},
+  "bas:tre":{t:"Le treillis soudé",
+    tec:"Le *treillis soudé* est une grille d’aciers soudés à chaque croisement, livrée en panneaux. Il arme la table de compression ou la dalle et limite les fissures du béton.",
+    ch:"Les panneaux se posent sur des *cales* pour être bien enrobés de béton, et se *recouvrent* sur leurs bords pour que l’armature soit continue.",
+    ret:"À cause des recouvrements, un panneau couvre moins que sa propre surface : c’est sa *surface utile*.",
+    att:"Un treillis posé à même le fond se retrouve en bas du béton, où il ne sert presque à rien : toujours sur cales."},
+
+  "ph:sur":{t:"La surface du plancher d’étage",
+    tec:"Le plancher d’étage porte l’étage et relie les murs entre eux : il rigidifie la maison. Les *trémies* sont les ouvertures laissées dans le plancher, pour l’escalier ou un conduit.",
+    ch:"Le chef de chantier relève sur les plans la surface de chaque plancher du niveau et en retire les trémies, que l’on coffre avant de couler.",
+    ret:"Une trémie est *coffrée et chevêtrée* : on n’y coule pas de béton et on n’y pose ni poutrelle ni entrevous.",
+    att:"Oublier de déduire la trémie de l’escalier fait commander du béton, des poutrelles et des entrevous pour rien."},
+  "ph:pou":{t:"Les poutrelles du plancher d’étage",
+    tec:"Les *poutrelles* en béton précontraint portent d’un mur à l’autre, dans le sens de la *petite portée*. Précontraintes, elles restent légères tout en franchissant les portées d’une maison.",
+    ch:"On les pose sur les murs selon le *plan de pose* du fournisseur, à l’entraxe prévu, puis on les *étaie* : avant le coulage, elles ne sont pas assez raides pour porter seules le béton frais et les ouvriers.",
+    ret:"Les poutrelles vont dans le sens de la plus petite portée, à l’entraxe donné par le plan de pose.",
+    att:"Autour d’une trémie, les poutrelles coupées s’appuient sur un *chevêtre* : la trémie ne compte pas dans la surface en poutrelles."},
+  "ph:ent":{al:"bas:ent"},
+  "ph:bet":{t:"Le béton du plancher d’étage",
+    tec:"Sur un plancher poutrelles-entrevous, on coule la *table de compression*. Un plancher en *dalle pleine* est entièrement en béton armé, coulé sur un coffrage ou sur des prédalles.",
+    ch:"On coule d’une traite, en commençant par le point le plus éloigné de la pompe. Le béton est tiré à la règle, puis protégé du soleil et du vent pour qu’il ne sèche pas trop vite : c’est la *cure*.",
+    ret:"Un plancher se coule en une seule fois : on commande tout le béton pour le même jour, pertes comprises.",
+    att:"Un 16+4 ne fait pas 4 cm de béton partout (les nervures se remplissent aussi) ; une dalle pleine, elle, se compte sur toute son épaisseur."},
+  "ph:tre":{al:"bas:tre"},
+  "ph:eta":{t:"L’étaiement du plancher",
+    tec:"Un *étai* est un poteau métallique réglable, loué. Sous un plancher, les étais portent les poutrelles par l’intermédiaire de *madriers*, tant que le béton n’a pas durci.",
+    ch:"Les lignes d’étais se placent selon le plan de pose, avant les entrevous. On ne *désétaie* qu’après le délai prévu, quand le béton a pris assez de résistance (souvent plusieurs semaines).",
+    ret:"Chaque étai porte une surface limitée de plancher : plus la surface est grande, plus il faut d’étais.",
+    att:"Un étai posé sur une terre molle s’enfonce : on le pose sur une planche de répartition."},
+
+  "elev:hm":{t:"La hauteur de maçonnerie à monter",
+    tec:"Un *niveau* se mesure de plancher à plancher. En haut du mur, on ne pose pas de blocs : on coule le *chaînage horizontal*, qui reçoit aussi l’appui du plancher.",
+    ch:"Le maçon monte les rangs de 20 cm jusqu’à l’*arase*, puis coffre et coule le chaînage. Il contrôle la hauteur au mètre depuis un *trait de niveau* tracé au laser.",
+    ret:"Les blocs s’arrêtent sous le chaînage : la hauteur maçonnée est plus petite que la hauteur du niveau.",
+    att:"Compter des blocs sur toute la hauteur du niveau fait commander des blocs à la place du chaînage."},
+  "elev:sb":{t:"La surface brute de mur",
+    tec:"Un mur se mètre en m² : sa longueur, prise d’axe à axe, sur sa hauteur maçonnée. C’est la surface *brute*, sans rien enlever.",
+    ch:"Le métreur additionne les longueurs de tous les murs du même matériau, puis les multiplie par la hauteur à monter.",
+    ret:"Les murs de matériaux différents (blocs, briques, béton) se mètrent à part.",
+    att:"Prendre la hauteur du niveau au lieu de la hauteur à monter compte des blocs dans le chaînage."},
+  "elev:sn":{t:"La surface nette : on déduit les baies",
+    tec:"Les *baies* (portes, fenêtres) sont des trous dans le mur : on n’y pose pas de blocs. La surface *nette* est la surface de maçonnerie réellement montée.",
+    ch:"Le maçon réserve chaque baie à la bonne largeur et à la bonne hauteur, avec des *tableaux* bien d’aplomb. Au-dessus, il pose un linteau.",
+    ret:"La surface nette est toujours plus petite que la surface brute.",
+    att:"La surface d’une baie se calcule avec les dimensions du trou dans le mur, pas avec celles de la menuiserie."},
+  "elev:nb":{t:"Les blocs béton du mur",
+    tec:"Le *bloc béton creux* (le parpaing) le plus courant mesure 50 × 20 × 20 cm. Sa classe, par exemple *B40*, indique sa résistance : 4 MPa. Ses alvéoles le rendent plus léger.",
+    ch:"Les blocs se posent sur un joint de mortier d’environ 1 cm, à *joints croisés*. Le maçon tend un cordeau à chaque rang et vérifie le niveau et l’aplomb.",
+    ret:"Avec son joint, un bloc occupe 0,50 m × 0,20 m = 0,10 m² de mur.",
+    att:"On part de la surface *nette* : on ne pose pas de blocs dans les baies.",
+    ref:"NF DTU 20.1 · maçonnerie de petits éléments",
+    brique:{t:"Les briques du mur",
+      tec:"La *brique de terre cuite* alvéolée isole mieux qu’un bloc béton. Le nombre de briques au m² dépend de son format : c’est le fabricant qui le donne.",
+      ch:"Les briques *rectifiées* se posent à *joint mince*, un mortier-colle de quelques millimètres, à joints croisés, rang après rang.",
+      ret:"Le nombre de briques au m² se lit dans la fiche du fabricant : il change d’un format à l’autre.",
+      att:"On part de la surface *nette* : on ne pose pas de briques dans les baies."}},
+  "elev:pal":{al:"bas:p"},
+  "elev:chv":{t:"Les chaînages verticaux",
+    tec:"Un *chaînage* est un poteau ou une poutre en béton armé noyé dans la maçonnerie. Les *chaînages verticaux* tiennent les murs entre eux et les attachent aux fondations : ils sont indispensables, surtout en zone sismique.",
+    ch:"On en place un à chaque *angle*, à chaque *rencontre* de murs (en T ou en croix) et à chaque *extrémité libre* (un *about*). Le maçon utilise des blocs d’angle ou coffre le poteau, place une cage verticale et la remplit de béton.",
+    ret:"Angles, rencontres de murs et abouts : chacun reçoit son chaînage vertical, ancré dans les fondations.",
+    att:"Un angle et une rencontre au même endroit ne font qu’un seul chaînage : on compte les points du plan, pas les murs.",
+    ref:"NF DTU 20.1 · maçonnerie de petits éléments"},
+  "elev:chh":{t:"Le chaînage horizontal",
+    tec:"Le *chaînage horizontal* (on dit aussi *ceinture*) court en haut des murs, à chaque plancher. Il ceinture la maison comme le cercle d’un tonneau et reçoit l’appui du plancher.",
+    ch:"Le maçon coffre le haut du mur (ou pose des *blocs en U*), place des *cages* de chaînage qui se recouvrent, ligaturées entre elles et aux chaînages verticaux, puis coule, souvent en même temps que le plancher.",
+    ret:"Le chaînage horizontal fait le tour complet sans interruption : les cages se recouvrent à chaque raccord.",
+    att:"Une cage n’avance pas de toute sa longueur, à cause du recouvrement : sans en tenir compte, il manque des cages."},
+  "elev:lin":{t:"Les linteaux",
+    tec:"Le *linteau* est la petite poutre au-dessus d’une baie : il porte le mur au-dessus de l’ouverture. On utilise souvent des *linteaux préfabriqués* en béton précontraint, vendus en longueurs fixes.",
+    ch:"Le linteau repose de chaque côté sur le mur : c’est l’*appui*, souvent 20 cm au moins. On le pose sur un lit de mortier, de niveau, avant de continuer les rangs.",
+    ret:"Le linteau dépasse la baie d’un appui de chaque côté ; on prend la longueur du catalogue juste au-dessus.",
+    att:"On ne prend jamais la longueur juste en dessous : le linteau manquerait d’appui."},
+  "elev:vb":{t:"Les voiles de béton banché",
+    tec:"Un *voile* est un mur en béton armé coulé en place. Les *banches* sont de grands coffrages métalliques, avec passerelle et garde-corps, que la grue met en place de chaque côté du mur.",
+    ch:"On pose une face de banche, les aciers et les *mannequins* des baies, puis la contre-banche ; des *tiges* serrent les deux faces à l’épaisseur du mur. On coule par couches en vibrant, et on décoffre le lendemain.",
+    ret:"Un voile se calcule comme un pavé droit : longueur, hauteur à monter et épaisseur, en mètres.",
+    att:"L’épaisseur du voile se convertit en mètres avant de multiplier : 18 cm = 0,18 m.",
+    ref:"NF DTU 23.1 · murs en béton banché"},
+  "elev:vba":{t:"Les réservations de baies",
+    tec:"Là où le mur aura une porte ou une fenêtre, on ne veut pas de béton : on *réserve* l’ouverture avec un coffrage placé entre les banches, le *mannequin*.",
+    ch:"Le volume réservé est un pavé : la largeur et la hauteur de la baie, sur toute l’épaisseur du voile.",
+    ret:"Le béton des baies se retire du volume brut : il ne sera jamais coulé.",
+    att:"Chaque baie a ses propres dimensions : on calcule baie par baie, puis on additionne."},
+  "elev:vbc":{t:"Le béton des voiles à commander",
+    tec:"Le béton des voiles est livré en toupie, puis monté dans les banches à la grue, avec une *benne à béton*, ou à la pompe.",
+    ch:"On commande la veille, pour une heure précise, en accord avec la disponibilité de la grue. On ajoute les *pertes* : béton resté dans la benne, fuites aux joints des banches.",
+    ret:"On retire d’abord les baies, puis on ajoute les pertes au volume net.",
+    att:"Ajouter les pertes avant de retirer les baies fait commander trop de béton."},
+  "elev:man":{t:"Les mannequins de baies",
+    tec:"Le *mannequin* est un cadre de coffrage, souvent en bois, aux dimensions de la baie, fixé contre la banche. Il empêche le béton d’aller là où sera la menuiserie.",
+    ch:"Le coffreur le fabrique sur place, le fixe à la banche avant de la refermer et le récupère au décoffrage. Il peut resservir pour une baie de même taille.",
+    ret:"Chaque baie du voile a son mannequin, à ses dimensions exactes.",
+    att:"Un mannequin mal fixé bouge au coulage : la baie sort décalée ou de travers."},
+
+  "toit:sur":{t:"La surface de couverture",
+    tec:"La *couverture* est la peau étanche du toit : tuiles, ardoises ou bac acier. Elle repose sur la *charpente*. Sa surface se mesure *sur la pente*, le long du *rampant*, débords compris.",
+    ch:"Le couvreur relève chaque pan : sa longueur à l’égout et son rampant, de l’égout au faîtage. Vue en plan, une surface de toit paraît plus petite qu’elle n’est.",
+    ret:"Plus le toit est pentu, plus la surface sur la pente dépasse la surface vue en plan.",
+    att:"Mesurer le pan en plan oublie la pente : on commanderait trop peu de tuiles."},
+  "toit:tui":{t:"Les tuiles",
+    tec:"La *tuile à emboîtement* en terre cuite s’accroche aux *liteaux* par ses *ergots* et s’emboîte avec ses voisines. Selon le modèle, il en faut souvent de 10 à 15 au m² : le fabricant le précise.",
+    ch:"Le couvreur cloue les liteaux à l’écartement donné par la tuile (le *pureau*), puis pose les tuiles *de bas en haut*, de l’égout vers le faîtage. Aux rives, aux noues et aux arêtiers, il coupe des tuiles.",
+    ret:"On ajoute un pourcentage de *coupes et casse* : une tuile coupée ne se réutilise pas.",
+    att:"Le nombre de tuiles au m² dépend du modèle : on le lit dans les données, on ne l’invente pas.",
+    ref:"NF DTU 40.21 · tuiles de terre cuite à emboîtement"},
+  "toit:pal":{t:"Les palettes de tuiles",
+    tec:"Les tuiles sont livrées sur *palettes* cerclées, de quelques centaines de tuiles. Les tuiles spéciales (faîtières, rives, chatières) se commandent à part.",
+    ch:"Le camion grue dépose les palettes au plus près du toit ; on monte ensuite les tuiles par paquets et on les répartit sur les liteaux, sans surcharger un seul endroit de la charpente.",
+    ret:"On commande des palettes entières : le nombre s’arrondit à l’entier supérieur.",
+    att:"On part du nombre de tuiles *avec* les coupes et la casse."},
+  "toit:ecr":{t:"L’écran sous toiture",
+    tec:"L’*écran sous toiture* est une membrane posée sous les tuiles. Il arrête la poussière, la neige poudreuse et l’eau qui passerait entre les tuiles par grand vent. Un écran *HPV* (hautement perméable à la vapeur d’eau) laisse sortir l’humidité de la maison.",
+    ch:"Il se déroule à l’horizontale, de l’égout vers le faîtage, sur les chevrons : chaque *lé* recouvre celui du dessous. Des *contre-liteaux* le maintiennent et laissent une lame d’air ventilée sous les tuiles.",
+    ret:"Les lés se recouvrent pour que l’eau ne passe jamais au joint : il faut plus de membrane que la surface du toit.",
+    att:"Commencer par le haut ferait couler l’eau sous le lé du dessous : on pose toujours de bas en haut.",
+    ref:"NF DTU 40.29 · écrans souples de sous-toiture"}
+};
+
+(function(){
+  if(document.getElementById("t144-style")) return;
+  var st = document.createElement("style");
+  st.id = "t144-style";
+  st.textContent =
+    '.t141-lib{grid-column:1; min-width:0}' +
+    '.t144-b{display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:17px; height:17px; margin:0 0 0 6px; padding:0; border:1.5px solid #1858a8; border-radius:50%; background:#fff; color:#1858a8; font-family:inherit; font-size:11px; font-weight:700; line-height:1; vertical-align:1px; cursor:pointer; transition:background .12s, color .12s, box-shadow .12s}' +
+    '.t144-b:hover, .t144-b:focus-visible{background:#1858a8; color:#fff; outline:none; box-shadow:0 0 0 3px rgba(24,88,168,.22)}' +
+    '.t144-b.t144-on{background:#1858a8; color:#fff}' +
+    '.t144-c{grid-column:1 / span 2; margin:6px 0 2px; padding:8px 12px 9px; background:#f4f8fd; border:1px solid #c9daf0; border-left:3px solid #1858a8; border-radius:5px; font-size:12px; line-height:1.45; color:#2b3340; animation:t144-in .18s ease-out}' +
+    '.t144-h{display:flex; align-items:center; gap:7px; margin-bottom:5px}' +
+    '.t144-pic{display:inline-flex; align-items:center; justify-content:center; flex:none; width:17px; height:17px; border-radius:50%; background:#1858a8; color:#fff; font-size:11px; font-weight:700; line-height:1}' +
+    '.t144-t{flex:1; font-weight:700; font-size:12.5px; color:#1858a8}' +
+    '.t144-x{flex:none; border:0; background:none; padding:0 4px; font-size:17px; line-height:1; color:#5f6f86; cursor:pointer}' +
+    '.t144-x:hover, .t144-x:focus-visible{color:#1858a8}' +
+    '.t144-g{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:4px 16px}' +
+    '.t144-s h4{margin:0 0 1px; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#5f6f86}' +
+    '.t144-s p{margin:0}' +
+    '.t144-ret, .t144-att{margin:6px 0 0; padding:4px 8px; border-radius:4px}' +
+    '.t144-ret{background:#eaf5ee; color:#1f4f33}' +
+    '.t144-att{background:#fdf1e4; color:#6b3d0c}' +
+    '.t144-ret > b, .t144-att > b{margin-right:5px}' +
+    '.t144-ret > b{color:#2e7d4f}' +
+    '.t144-att > b{color:#b2560d}' +
+    '.t144-ref{margin:5px 0 0; font-size:11px; font-style:italic; color:#5f6f86}' +
+    '@keyframes t144-in{from{opacity:0; transform:translateY(-3px)} to{opacity:1; transform:none}}' +
+    '@media (prefers-reduced-motion: reduce){.t144-c{animation:none} .t144-b{transition:none}}';
+  document.head.appendChild(st);
+})();
+
+/* la clé du cours d'une ligne : « elev-<niveau>:b-nb » → elev:nb (brique) ; « fond:cag-50x30 » → fond:cag */
+function t144Cle(ph, q){
+  var id = String(q.id), brique = /^b-/.test(id);
+  if(brique) id = id.slice(2);
+  return {cle:String(ph.id).replace(/-.*$/, "") + ":" + id.replace(/-.*$/, ""), brique:brique};
+}
+function t144Cours(ph, q){
+  var c = t144Cle(ph, q), C = T144_COURS[c.cle], n = 0;
+  while(C && C.al && n++ < 5) C = T144_COURS[C.al];
+  if(!C || C.al) return null;
+  if(c.brique && C.brique){ var B = {}, x; for(x in C) B[x] = C[x]; for(x in C.brique) B[x] = C.brique[x]; C = B; }
+  return C;
+}
+/* le texte d'un cours : échappé, et *mot* en gras */
+function t144Texte(s){
+  return echap(String(s === undefined || s === null ? "" : s)).replace(/\*([^*]+)\*/g, "<b>$1</b>");
+}
+/* le « ? » cerclé, après l'intitulé de la ligne (appelé par t141HtmlFiche) */
+function t144Bouton(ph, q, k){
+  var C = t144Cours(ph, q);
+  if(!C) return "";
+  var on = _t144Ouvert === k;
+  return '<button type="button" class="t144-b' + (on ? " t144-on" : "") + '" data-t144="' + echap(k) + '" aria-expanded="' + on + '" aria-controls="t144-c-' + echap(k) + '"' +
+    ' title="Cours : ' + echap(C.t) + '" aria-label="Cours de technologie : ' + echap(C.t) + '">?</button>';
+}
+/* le cours déplié sous la ligne (appelé par t141HtmlFiche, seulement pour la ligne ouverte) */
+function t144Carte(ph, q, k){
+  if(_t144Ouvert !== k) return "";
+  var C = t144Cours(ph, q);
+  if(!C) return "";
+  return '<div class="t144-c" id="t144-c-' + echap(k) + '" role="region" aria-label="Cours : ' + echap(C.t) + '">' +
+    '<div class="t144-h"><span class="t144-pic" aria-hidden="true">?</span><span class="t144-t">Cours · ' + echap(C.t) + '</span>' +
+      '<button type="button" class="t144-x" data-t144x="' + echap(k) + '" title="Fermer le cours" aria-label="Fermer le cours">×</button></div>' +
+    '<div class="t144-g"><div class="t144-s"><h4>La technologie</h4><p>' + t144Texte(C.tec) + '</p></div>' +
+      '<div class="t144-s"><h4>Sur le chantier</h4><p>' + t144Texte(C.ch) + '</p></div></div>' +
+    '<p class="t144-ret"><b>À retenir</b>' + t144Texte(C.ret) + '</p>' +
+    '<p class="t144-att"><b>Attention</b>' + t144Texte(C.att) + '</p>' +
+    (C.ref ? '<p class="t144-ref">Pour aller plus loin : ' + echap(C.ref) + '</p>' : "") +
+    '</div>';
+}
+/* ouvrir / fermer : la fiche se redessine (le schéma du module 143 ne se rejoue pas), le focus revient sur le « ? » */
+function t144Basculer(k, ouvrir){
+  _t144Ouvert = ouvrir ? k : null;
+  if(typeof t141Maj === "function") t141Maj(true);
+  var fiche = document.getElementById("t141-fiche"), b = null;
+  if(fiche) [].forEach.call(fiche.querySelectorAll("[data-t144]"), function(x){ if(x.getAttribute("data-t144") === k) b = x; });
+  if(b){
+    try { b.focus({preventScroll:true}); } catch(_e){ b.focus(); }
+    if(ouvrir){
+      var c = document.getElementById("t144-c-" + k);
+      if(c && c.scrollIntoView){ try { c.scrollIntoView({block:"nearest"}); } catch(_e2){} }
+    }
+  }
+}
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  if(!t || !t.closest || !t.closest("#t141-fiche")) return;
+  var b = t.closest("[data-t144]");
+  if(b){ ev.preventDefault(); var k = b.getAttribute("data-t144"); t144Basculer(k, _t144Ouvert !== k); return; }
+  var x = t.closest("[data-t144x]");
+  if(x){ ev.preventDefault(); t144Basculer(x.getAttribute("data-t144x"), false); }
+});
+/* Échap referme le cours (en capture : la fenêtre du chantier arrête les touches pour l'atelier) */
+document.addEventListener("keydown", function(ev){
+  if(ev.key !== "Escape" || !_t144Ouvert) return;
+  var t = ev.target;
+  if(!t || !t.closest || !t.closest("#t141-fiche")) return;
+  if(!t.closest(".t144-c") && !t.closest("[data-t144]")) return;
+  ev.preventDefault(); ev.stopPropagation();
+  t144Basculer(_t144Ouvert, false);
+}, true);
+
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"11.1 · Chantier : chaque ligne de calcul des pavillons d’exemple a son « ? » et son cours complet (technologie, chantier, à retenir, attention), en mode Guidé comme en mode Chef de chantier",
+    f:function(){
+      var r = [], o0 = _t144Ouvert;
+      /* les renvois mènent tous à un cours ; chaque cours a ses quatre parties, sans reste de balisage */
+      Object.keys(T144_COURS).forEach(function(k){
+        var C = T144_COURS[k];
+        if(C.al){ if(!T144_COURS[C.al] || T144_COURS[C.al].al) r.push(k + " renvoie à « " + C.al + " », qui n’est pas un cours"); return; }
+        [C].concat(C.brique ? [C.brique] : []).forEach(function(D){
+          ["t", "tec", "ch", "ret", "att"].forEach(function(f){
+            var s = D[f];
+            if(typeof s !== "string" || s.length < (f === "t" ? 5 : 25)) r.push(k + " : partie « " + f + " » vide ou trop courte");
+            else if((s.match(/\*/g) || []).length % 2) r.push(k + " : un astérisque sans pareil dans « " + f + " »");
+            else if(/undefined|NaN|\s[,.]/.test(s)) r.push(k + " : texte douteux dans « " + f + " »");
+          });
+        });
+      });
+      [["pavillon 1", PAVILLON_EXEMPLE], ["pavillon 2", PAVILLON_EXEMPLE_2]].forEach(function(P){
+        r = r.concat(t141SurEssai(P[1], function(){
+          var rr = [];
+          t118ModeProf = function(){ return false; };
+          ["guide", "chef"].forEach(function(mode){
+            t141Ecrire().mode = mode;
+            t141Phases().forEach(function(ph){
+              _t144Ouvert = null; _t141Phase = ph.id; t141Ouvrir(ph.id);
+              var B = document.querySelectorAll("#t141-fiche .t141-q [data-t144]");
+              if(B.length !== ph.questions.length) rr.push(P[0] + ", " + mode + ", " + ph.id + " : " + B.length + " « ? » pour " + ph.questions.length + " calculs");
+              ph.questions.forEach(function(q){
+                var k = t141Cle(ph, q), C = t144Cours(ph, q);
+                if(!C){ rr.push(P[0] + " : pas de cours pour " + k + " (" + t144Cle(ph, q).cle + ")"); return; }
+                var inp = document.querySelector('#t141-fiche [data-rep="' + k + '"]'), ligne = inp && inp.closest(".t141-q");
+                if(!ligne || !ligne.querySelector('[data-t144="' + k + '"]')) rr.push(P[0] + " : le « ? » de " + k + " n’est pas sur sa ligne");
+              });
+            });
+          });
+          t141Fermer();
+          return rr;
+        }));
+      });
+      _t144Ouvert = o0;
+      return r.length ? r.slice(0, 12).join(" · ") : null;
+    }});
+  AUTOTESTS.push({
+    nom:"11.1 · Chantier : le « ? » déplie le cours sous sa ligne, un seul à la fois ; il reste ouvert à la saisie ; « × », second clic et Échap le referment",
+    f:function(){
+      var o0 = _t144Ouvert;
+      var r = t141SurEssai(PAVILLON_EXEMPLE_2, function(){
+        var r = [], el = function(s){ return document.querySelector(s); };
+        t118ModeProf = function(){ return false; };
+        t141Ecrire().mode = "guide";
+        _t144Ouvert = null; _t141Phase = "fond"; t141Ouvrir("fond");
+        if(el("#t141-fiche .t144-c")) r.push("un cours ouvert d’emblée");
+        el('#t141-fiche [data-t144="fond:sem"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        var c = el("#t141-fiche .t144-c"), b = el('#t141-fiche [data-t144="fond:sem"]');
+        if(!c || c.id !== "t144-c-fond:sem") r.push("le cours des semelles ne s’ouvre pas");
+        else {
+          if(c.closest(".t141-q") !== el('#t141-fiche [data-rep="fond:sem"]').closest(".t141-q")) r.push("le cours n’est pas sous sa ligne");
+          if(!/Cours · Les semelles de fondation/.test(c.textContent) || !/La technologie/.test(c.textContent) || !/Sur le chantier/.test(c.textContent) || !/À retenir/.test(c.textContent) || !/Attention/.test(c.textContent)) r.push("cours incomplet : " + c.textContent.slice(0, 80));
+          if(!/NF DTU 13\.11/.test(c.textContent)) r.push("la référence manque");
+        }
+        if(!b || b.getAttribute("aria-expanded") !== "true" || !b.classList.contains("t144-on")) r.push("le « ? » ouvert n’est pas marqué");
+        if(document.activeElement !== b) r.push("le focus ne revient pas sur le « ? »");
+        el('#t141-fiche [data-t144="fond:prop"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        if(document.querySelectorAll("#t141-fiche .t144-c").length !== 1 || !el('#t141-fiche [id="t144-c-fond:prop"]')) r.push("deux cours ouverts, ou pas celui de la propreté");
+        var inp = el('#t141-fiche [data-rep="fond:sem"]');
+        inp.value = "2"; inp.dispatchEvent(new Event("change", {bubbles:true}));
+        if(!el('#t141-fiche [id="t144-c-fond:prop"]')) r.push("le cours se ferme à la saisie");
+        if(S.chantier.rep["fond:sem"] !== "2") r.push("la saisie n’est pas gardée");
+        el('#t141-fiche [data-t144x="fond:prop"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        if(el("#t141-fiche .t144-c")) r.push("« × » ne ferme pas le cours");
+        el('#t141-fiche [data-t144="fond:cmd"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        el('#t141-fiche [data-t144="fond:cmd"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        if(el("#t141-fiche .t144-c")) r.push("un second clic ne ferme pas le cours");
+        el('#t141-fiche [data-t144="fond:cmd"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        el('#t141-fiche [data-t144="fond:cmd"]').dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
+        if(el("#t141-fiche .t144-c")) r.push("Échap ne ferme pas le cours");
+        if(!el("#pal-chantier .t143-fig") || !el("#pal-chantier .t143-fig").classList.contains("t143-fixe")) r.push("le schéma se rejoue en ouvrant un cours");
+        /* une ligne en briques reçoit le cours des briques */
+        var Cb = t144Cours({id:"elev-x"}, {id:"b-nb"});
+        if(!Cb || !/briques/.test(Cb.t)) r.push("pas de cours des briques");
+        /* mode Chef de chantier : le cours aussi, sans schéma ; rien sur le bon de commande */
+        el('#pal-chantier [data-t141="mode"][data-mode="chef"]').click();
+        var e0 = "elev-" + S.niveaux[0].id;
+        _t141Phase = e0; t141Maj(true);
+        el('#t141-fiche [data-t144="' + e0 + ':chv"]').dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        if(!el('#t141-fiche [id="t144-c-' + e0 + ':chv"]') || !/about/.test(el("#t141-fiche .t144-c").textContent)) r.push("pas de cours des chaînages en mode Chef de chantier");
+        _t141Phase = "recap"; t141Maj(true);
+        if(el("#t141-fiche [data-t144]")) r.push("un « ? » sur le bon de commande");
+        el('#pal-chantier [data-t141="mode"][data-mode="guide"]').click();
+        t141Fermer();
+        return r;
+      });
+      _t144Ouvert = o0;
+      return r.length ? r.join(" · ") : null;
+    }});
+}
+/* ===== MODULE 144 : FIN ===== */
 </script>
 <style>
 /* ---- tutoriel d'outil + défis (v3.13) ---- */
