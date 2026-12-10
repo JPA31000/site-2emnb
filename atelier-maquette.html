@@ -492,7 +492,7 @@ dialog.dlg-accueil .note-dlg{text-align:center}
   <div id="attente-voile"></div>
   <div id="attente-bas">
     <p id="attente-titre">Atelier Maquette Numérique</p>
-    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 10.9</span></p>
+    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 11.0</span></p>
     <div id="attente-licence" role="note">
       <p class="al-titre">Licence Creative Commons <b>CC BY-NC-SA 4.0</b></p>
       <p class="al-texte">Libre pour enseigner et apprendre, à trois conditions : citer l’auteur · pas d’usage commercial · partager les adaptations dans les mêmes conditions.</p>
@@ -136445,6 +136445,8 @@ if(typeof AUTOTESTS !== "undefined"){
      puis     le terrain : implantation, nivellement, cubatures.
    Retouché en 10.9 : le pavillon d'exemple 2 passe en blocs béton, et les
    notes des fiches ne promettent plus de numéro de version.
+   Retouché en 11.0 : en mode Guidé, la fiche s'ouvre sur le schéma animé
+   du module 143.
 
    Le principe : la maquette est la référence. Chaque phase du chantier
    (installation, implantation, terrassement, fondations, soubassement et
@@ -137374,6 +137376,8 @@ function t141Val(d){
 function t141HtmlFiche(ph, E){
   var chef = E.mode === "chef", corr = t141CorrigeVisible(), ordre = 0, h = "";
   h += '<h3>' + echap(ph.nom) + ' · ' + echap(ph.titre) + '</h3><p class="t141-intro">' + echap(ph.intro) + '</p>';
+  /* le schéma du module 143, en mode Guidé seulement : en mode Chef de chantier, les mesures sont à relever soi-même */
+  if(!chef && typeof t143Figure === "function"){ try { h += t143Figure(ph); } catch(_e){ try { console.warn("schéma du chantier :", _e); } catch(_e2){} } }
   if(ph.donnees.length){
     h += '<div class="t141-bt">Données</div><table class="t141-t"><tbody>';
     ph.donnees.forEach(function(d){
@@ -137880,6 +137884,976 @@ if(typeof AUTOTESTS !== "undefined"){
     }});
 }
 /* ===== MODULE 142 : FIN ===== */
+
+/* =====================================================================
+   MODULE 143 (v11.0) — LES SCHÉMAS DU BUREAU DE CHANTIER (MODE GUIDÉ)
+
+   Demande de JP (10/12/2026) : « afin que des élèves de bac pro puissent
+   réussir, il faut ajouter du graphisme, des schémas ou animations sur les
+   pages bureau de chantier, guidé ».
+   En mode Guidé, chaque fiche s'ouvre sur un schéma coté avec les mesures
+   de la maquette et les hypothèses de l'enseignant : la clôture et ses
+   plots, les axes sur les chaises et le 3-4-5, la fouille sous la plate-
+   forme décapée, le foisonnement, la semelle et ses cages, le mètre carré
+   de mur et ses 10 blocs, le soubassement et le plancher bas, le plancher
+   d'étage et ses étais, le mur qui monte avec ses chaînages et son linteau,
+   la couverture.
+   - Le schéma s'anime une fois, à l'ouverture de la fiche (la clôture se
+     déroule, la fouille se creuse, le béton monte, les rangs de blocs se
+     posent) ; il ne se rejoue pas à chaque saisie ; « Rejouer » le relance ;
+     rien ne bouge si le système demande de réduire les animations.
+   - Ce qu'on cherche est marqué « ? » en bleu ; les résultats ne sont
+     jamais écrits sur le schéma.
+   - Quand l'élève entre dans une case (calcul ou commande) ou la survole,
+     le schéma éclaire en orange ce qu'il faut regarder, estompe le reste,
+     change de vue si besoin (une section de semelle, le plan des chaînages)
+     et dit en une phrase comment s'y prendre. Un clic sur une partie du
+     schéma mène à sa case.
+   Le mode « Chef de chantier » n'a pas de schéma : les mesures y sont à
+   relever soi-même sur la maquette.
+   ===================================================================== */
+var _t143Dernier = null, _t143Leg = {}, _t143LegDef = "", _t143Focus = null, _t143Survol = null;
+
+(function(){
+  if(document.getElementById("t143-style")) return;
+  var st = document.createElement("style");
+  st.id = "t143-style";
+  st.textContent =
+    '.t143-fig{margin:4px 0 12px; padding:6px 8px 5px; background:#fffdf7; border:1px solid #e3dccb; border-radius:6px; color:#3b372f}' +
+    '.t143-svg{display:block; width:100%; max-width:800px; height:auto; margin:0 auto; font-family:inherit; user-select:none}' +
+    '.t143-svg text{font-size:10.5px; fill:#3b372f; paint-order:stroke; stroke:#fffdf7; stroke-width:3px; stroke-linejoin:round}' +
+    '.t143-svg .k-ti{font-size:9.5px; font-weight:700; letter-spacing:.05em; fill:#8a6d3b}' +
+    '.t143-svg .k-ct2{font-size:10px; font-weight:600; fill:#5b4a2f}' +
+    '.t143-svg .k-pt{font-size:9.5px; fill:#4d473c}' +
+    '.t143-svg .k-inc{fill:#1d63c4; font-weight:700}' +
+    '.t143-svg .k-cote path{stroke:#4a463d; stroke-width:.8; fill:none}' +
+    '.t143-svg .k-sep{stroke:#e3dccb; stroke-width:1}' +
+    '.t143-svg .k-emp{fill:#f3efe6; stroke:#9a917f; stroke-width:.8; stroke-dasharray:4 3}' +
+    '.t143-svg .k-emp2{fill:#fbf8f1; stroke:#7d7461; stroke-width:.8; stroke-dasharray:3 2}' +
+    '.t143-svg .k-mur{stroke:#45413a; stroke-width:2.6; stroke-linecap:round}' +
+    '.t143-svg .k-murc{stroke:#b7afa0; stroke-width:2.2; stroke-linecap:round}' +
+    '.t143-svg .k-murf{stroke:#6d6455; stroke-width:1.2; stroke-linecap:round}' +
+    '.t143-svg .k-clot{fill:none; stroke:#2e7d32; stroke-width:2.4}' +
+    '.t143-svg .k-pan{fill:url(#t143-grille); stroke:#2e7d32; stroke-width:2}' +
+    '.t143-svg .k-plot{fill:#2e7d32; stroke:#fff; stroke-width:.8}' +
+    '.t143-svg .k-plotb{fill:#a3a7ab; stroke:#5d6166; stroke-width:.8}' +
+    '.t143-svg .k-cord{stroke:#1565c0; stroke-width:1.3}' +
+    '.t143-svg .k-chaise{fill:#a0784f; stroke:#6d4f30; stroke-width:.6}' +
+    '.t143-svg .k-leg{stroke:#e67700; stroke-width:2.4; stroke-linecap:round}' +
+    '.t143-svg .k-diag{stroke:#e67700; stroke-width:1.8; stroke-dasharray:5 3}' +
+    '.t143-svg .k-ruban{stroke:#f08c00; stroke-width:2.2; fill:none}' +
+    '.t143-svg .k-eq{fill:none; stroke:#3b372f; stroke-width:.9}' +
+    '.t143-svg .k-mark{fill:#f08c00; stroke:#fff; stroke-width:.8}' +
+    '.t143-svg .k-terre{fill:url(#t143-terre)}' +
+    '.t143-svg .k-terre2{fill:#b89566; stroke:#7c6040; stroke-width:.8}' +
+    '.t143-svg .k-terre3{fill:#c9a774; stroke:#7c6040; stroke-width:.8}' +
+    '.t143-svg .k-tv{fill:url(#t143-tv); stroke:#5d7a2c; stroke-width:.6}' +
+    '.t143-svg .k-fouille{fill:#fbf6ea; stroke:#7c6040; stroke-width:1.2}' +
+    '.t143-svg .k-ghost{fill:none; stroke:#8d8676; stroke-width:.9; stroke-dasharray:3 3}' +
+    '.t143-svg .k-beton{fill:url(#t143-beton); fill-opacity:.85; stroke:#6b7078; stroke-width:1}' +
+    '.t143-svg .k-beton2{fill:#e2e4e7; stroke:#9aa0a6; stroke-width:.8}' +
+    '.t143-svg .k-prop{fill:#c7c7be; stroke:#7f7f76; stroke-width:.8}' +
+    '.t143-svg .k-acier{fill:none; stroke:#c0392b; stroke-width:1.5}' +
+    '.t143-svg .k-acierp{fill:#c0392b}' +
+    '.t143-svg .k-cale{fill:#7f7f76}' +
+    '.t143-svg .k-bloc{fill:#d3cbbb; stroke:#857c6b; stroke-width:.8}' +
+    '.t143-svg .k-creux{fill:#fbf6ea; stroke:#857c6b; stroke-width:.5}' +
+    '.t143-svg .k-baie{fill:#dcefff; stroke:#4f8fcf; stroke-width:1}' +
+    '.t143-svg .k-lint{fill:#8f949a; stroke:#4c5157; stroke-width:.8}' +
+    '.t143-svg .k-chain{fill:#efc2b8; stroke:#c0392b; stroke-width:.9}' +
+    '.t143-svg .k-chainp{stroke:#c0392b; stroke-width:3; stroke-linecap:round}' +
+    '.t143-svg .k-noeud{fill:#fff; stroke:#c0392b; stroke-width:2.2}' +
+    '.t143-svg .k-cadre{fill:none; stroke:#7d5c2c; stroke-width:1.2; stroke-dasharray:6 3}' +
+    '.t143-svg .k-ext{stroke:#8d8676; stroke-width:.7; stroke-dasharray:2 2}' +
+    '.t143-svg .k-bois{fill:#d7b98e; stroke:#8a6a3c; stroke-width:.8}' +
+    '.t143-svg .k-chevron{stroke:#a0784f; stroke-width:5; stroke-linecap:round}' +
+    '.t143-svg .k-mann{fill:none; stroke:#8a6a3c; stroke-width:4}' +
+    '.t143-svg .k-banche{fill:none; stroke:#5f7486; stroke-width:1.4; stroke-dasharray:8 2}' +
+    '.t143-svg .k-pout{fill:#7e868f; stroke:#454b52; stroke-width:.7}' +
+    '.t143-svg .k-entv{fill:#d9d1bf; stroke:#857c6b; stroke-width:.7}' +
+    '.t143-svg .k-treil{stroke:#c0392b; stroke-width:1; stroke-dasharray:4 2; fill:none}' +
+    '.t143-svg .k-etai{stroke:#e67700; stroke-width:2.2}' +
+    '.t143-svg .k-dalle{fill:#efe9dc; stroke:#6d6455; stroke-width:1}' +
+    '.t143-svg .k-tremie{fill:#fff; stroke:#6d6455; stroke-width:1}' +
+    '.t143-svg .k-graves{fill:url(#t143-graves); stroke:#8d846f; stroke-width:.6}' +
+    '.t143-svg .k-pred{fill:#b9bdc2; stroke:#5d6166; stroke-width:.7}' +
+    '.t143-svg .k-tuile{fill:none; stroke:#b5532c; stroke-width:4; stroke-linecap:round}' +
+    '.t143-svg .k-tuilef{fill:none; stroke:#c4643c; stroke-width:2.5}' +
+    '.t143-svg .k-tuiles{fill:url(#t143-tuiles); stroke:#8a3d1f; stroke-width:.8}' +
+    '.t143-svg .k-ecran{fill:none; stroke:#1e88e5; stroke-width:2}' +
+    '.t143-svg .k-ecranf{fill:#cfe5fa; stroke:#1e88e5; stroke-width:1}' +
+    '.t143-svg .k-lit{fill:#8a6a3c}' +
+    '.t143-svg .k-cab{fill:#5f7486; stroke:#3d4b57; stroke-width:.8}' +
+    '.t143-svg .k-benne{fill:#f2b134; stroke:#9a6b10; stroke-width:1}' +
+    '.t143-svg .k-toupie{fill:#e9ecef; stroke:#555b61; stroke-width:1.2}' +
+    '.t143-svg .k-roue{fill:#2f3337}' +
+    '.t143-svg .k-fl{stroke:#5f5a50; stroke-width:1.3; fill:none}' +
+    '.t143-svg .k-sac{fill:#e8dcc0; stroke:#8a7650; stroke-width:.8}' +
+    '.t143-svg [data-q]{cursor:pointer; transition:opacity .25s}' +
+    '.t143-focus .t143-svg [data-q]:not(.t143-on){opacity:.2 !important}' +
+    '.t143-svg .t143-on{opacity:1 !important; filter:drop-shadow(0 0 1.5px #f08c00) drop-shadow(0 0 4px rgba(240,140,0,.6))}' +
+    '.t143-svg .t143-on text, .t143-svg text.t143-on{fill:#c2410c}' +
+    '.t143-svg .t143-on .k-inc, .t143-svg .k-inc.t143-on{fill:#c2410c}' +
+    '.t143-vue{display:none} .t143-vue.t143-vis{display:inline}' +
+    '.t143-fig figcaption{display:flex; gap:10px; align-items:flex-start; margin-top:3px; font-size:12px; line-height:1.4; color:#4d473c}' +
+    '.t143-leg{flex:1; min-height:2.8em}' +
+    '.t143-fig.t143-focus .t143-leg{color:#9a3412}' +
+    '.t143-fig figcaption button{flex:none; font-size:11px; padding:2px 8px; border:1px solid #d6cdb8; border-radius:4px; background:#f7f2e6; color:#5b4a2f; cursor:pointer}' +
+    '.t143-fig figcaption button:hover{background:#efe6d2}' +
+    '.t143-an{animation-duration:.55s; animation-timing-function:ease-out; animation-fill-mode:both}' +
+    '.t143-ap{animation-name:t143Ap}' +
+    '.t143-tr{animation-name:t143Tr; animation-duration:1.3s; stroke-dasharray:1 1}' +
+    '.t143-mo{animation-name:t143Mo; transform-box:fill-box; transform-origin:50% 100%}' +
+    '.t143-cr{animation-name:t143Mo; transform-box:fill-box; transform-origin:50% 0}' +
+    '.t143-de{animation-name:t143De; transform-box:fill-box; transform-origin:0 50%}' +
+    '.t143-to{animation-name:t143To}' +
+    '.t143-gl{animation-name:t143Gl}' +
+    '.t143-zo{animation-name:t143Zo; transform-box:fill-box; transform-origin:50% 50%}' +
+    '@keyframes t143Ap{from{opacity:0}to{opacity:1}}' +
+    '@keyframes t143Tr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}' +
+    '@keyframes t143Mo{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
+    '@keyframes t143De{from{transform:scaleX(0)}to{transform:scaleX(1)}}' +
+    '@keyframes t143To{from{opacity:0; transform:translateY(-14px)}to{opacity:1; transform:none}}' +
+    '@keyframes t143Gl{from{opacity:0; transform:translateX(-26px)}to{opacity:1; transform:none}}' +
+    '@keyframes t143Zo{from{opacity:0; transform:scale(.2)}to{opacity:1; transform:none}}' +
+    '.t143-fixe .t143-an{animation:none !important}' +
+    '@media (prefers-reduced-motion: reduce){.t143-an{animation:none !important}}';
+  document.head.appendChild(st);
+})();
+
+/* ---------------------------------------------------------------------
+   143.1 · LES OUTILS DE DESSIN
+   Chaque partie du schéma porte, dans data-q, les identifiants des calculs
+   et des commandes qu'elle illustre ; une animation se donne par
+   {an:"ap"|"tr"|"mo"|"cr"|"de"|"to"|"gl"|"zo", d:retard, du:durée}.
+   --------------------------------------------------------------------- */
+function t143r(x){ var v = Math.round((+x || 0) * 10) / 10; return v === 0 ? 0 : v; }
+function t143F(x, d){ return t141F(x, d === undefined ? 2 : d); }
+function t143At(k, o){
+  o = o || {};
+  var c = (k || "") + (o.c ? " " + o.c : "") + (o.an ? " t143-an t143-" + o.an : "");
+  var st = (o.d ? "animation-delay:" + t143r(o.d * 100) / 100 + "s;" : "") + (o.du ? "animation-duration:" + o.du + "s;" : "");
+  return (c.trim() ? ' class="' + c.trim() + '"' : "") + (st ? ' style="' + st + '"' : "") + (o.q ? ' data-q="' + o.q + '"' : "") + (o.an === "tr" ? ' pathLength="1"' : "") + (o.x ? " " + o.x : "");
+}
+function t143Rect(x, y, w, h, k, o){ return '<rect x="' + t143r(x) + '" y="' + t143r(y) + '" width="' + t143r(Math.max(0, w)) + '" height="' + t143r(Math.max(0, h)) + '"' + t143At(k, o) + '/>'; }
+function t143Ligne(x1, y1, x2, y2, k, o){ return '<line x1="' + t143r(x1) + '" y1="' + t143r(y1) + '" x2="' + t143r(x2) + '" y2="' + t143r(y2) + '"' + t143At(k, o) + '/>'; }
+function t143Chemin(d, k, o){ return '<path d="' + d + '"' + t143At(k, o) + '/>'; }
+function t143Rond(x, y, r, k, o){ return '<circle cx="' + t143r(x) + '" cy="' + t143r(y) + '" r="' + t143r(r) + '"' + t143At(k, o) + '/>'; }
+function t143Poly(P, k, o){ return '<polygon points="' + P.map(function(p){ return t143r(p[0]) + "," + t143r(p[1]); }).join(" ") + '"' + t143At(k, o) + '/>'; }
+function t143Texte(x, y, s, k, o){
+  o = o || {};
+  return '<text x="' + t143r(x) + '" y="' + t143r(y) + '"' + (o.a ? ' text-anchor="' + o.a + '"' : "") +
+    (o.rot ? ' transform="rotate(' + t143r(o.rot) + ' ' + t143r(x) + ' ' + t143r(y) + ')"' : "") + t143At(k, o) + '>' + echap(String(s)) + '</text>';
+}
+function t143G(inner, k, o){ return '<g' + t143At(k, o) + '>' + inner + '</g>'; }
+function t143Titre(x, y, s){ return t143Texte(x, y, s, "k-ti"); }
+function t143Sep(x){ return t143Ligne(x, 6, x, 222, "k-sep"); }
+/* une cote : trait, deux traits obliques aux bouts, texte au-dessus (ou dessous), lu de bas en haut si elle est verticale */
+function t143Cote(x1, y1, x2, y2, txt, o){
+  o = o || {};
+  var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, t = 3.2;
+  var d = "M" + t143r(x1) + " " + t143r(y1) + "L" + t143r(x2) + " " + t143r(y2);
+  [[x1, y1], [x2, y2]].forEach(function(p){
+    d += "M" + t143r(p[0] - t * (ux - uy)) + " " + t143r(p[1] - t * (uy + ux)) + "L" + t143r(p[0] + t * (ux - uy)) + " " + t143r(p[1] + t * (uy + ux));
+  });
+  var a = Math.atan2(dy, dx) * 180 / Math.PI;
+  if(a > 90.5) a -= 180; else if(a <= -90.5) a += 180;
+  if(a > 89.5) a -= 180;
+  var rad = a * Math.PI / 180, nx = Math.sin(rad), ny = -Math.cos(rad), off = o.dessous ? -11 : 4;
+  var tx = (x1 + x2) / 2 + nx * off, ty = (y1 + y2) / 2 + ny * off;
+  return t143G('<path d="' + d + '"/>' + t143Texte(tx, ty, txt, o.inc ? "k-inc" : "k-pt", {a:"middle", rot:Math.abs(a) > 0.5 ? a : 0}),
+               "k-cote", {q:o.q, an:o.an === undefined ? "ap" : o.an, d:o.d === undefined ? 0.5 : o.d});
+}
+/* une vue d'un panneau : une seule visible à la fois ; la case éclairée choisit la sienne */
+function t143Vue(pan, ids, defaut, inner){
+  return '<g class="t143-vue' + (defaut ? ' t143-vis' : '') + '" data-pan="' + pan + '" data-vue="' + ids + '"' + (defaut ? ' data-defaut="1"' : '') + '>' + inner + '</g>';
+}
+function t143Defs(){
+  return '<defs>' +
+    '<pattern id="t143-terre" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#d8c09a"/><path d="M1 3l2-1M6 8l2-1M7 2h1.5M2 7.5h1" stroke="#a8875a" stroke-width=".8"/></pattern>' +
+    '<pattern id="t143-tv" width="12" height="8" patternUnits="userSpaceOnUse"><rect width="12" height="8" fill="#a9bb78"/><path d="M2 6l1-3 1 3M8 7l1-3 1 3" stroke="#5d7a2c" stroke-width=".8" fill="none"/></pattern>' +
+    '<pattern id="t143-beton" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#d3d5d8"/><circle cx="3" cy="4" r=".9" fill="#80858c"/><circle cx="10" cy="9" r=".7" fill="#80858c"/><path d="M8 2.5l1.6.4-.9 1.2zM3 10.5l1.4.2-.7 1.1z" fill="#80858c"/></pattern>' +
+    '<pattern id="t143-graves" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#e4ddd0"/><circle cx="2.5" cy="2.5" r="1.8" fill="none" stroke="#8d846f" stroke-width=".7"/><circle cx="7" cy="6.5" r="1.5" fill="none" stroke="#8d846f" stroke-width=".7"/></pattern>' +
+    '<pattern id="t143-grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f4f8f1"/><path d="M0 0H8M0 0V8" stroke="#6d8f5a" stroke-width=".7"/></pattern>' +
+    '<pattern id="t143-tuiles" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#d9825b"/><path d="M0 10Q4 3 8 10Q12 3 16 10" stroke="#8a3d1f" stroke-width=".9" fill="none"/></pattern>' +
+    '<marker id="t143-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f5a50"/></marker>' +
+  '</defs>';
+}
+/* un mètre carré de mur : 5 rangs de 20 cm, deux blocs de 50 par rang, joints décalés */
+function t143UnM2(x0, y0, c, q, d0, mot){
+  var h = "", rh = 0.2 * c, bw = 0.5 * c, i = 0;
+  for(var r = 0; r < 5; r++){
+    var y = y0 + c - (r + 1) * rh, B = r % 2 ? [[x0, bw / 2], [x0 + bw / 2, bw], [x0 + 1.5 * bw, bw / 2]] : [[x0, bw], [x0 + bw, bw]];
+    B.forEach(function(b){ h += t143Rect(b[0], y, b[1], rh, "k-bloc", {an:"to", d:d0 + (i++) * 0.08}); });
+  }
+  return t143G(h, "", {q:q}) +
+    t143Cote(x0, y0 + c + 8, x0 + c, y0 + c + 8, "1,00 m", {q:q, dessous:true, d:d0 + 1}) +
+    t143Cote(x0 - 8, y0 + c, x0 - 8, y0, "1,00 m", {q:q, d:d0 + 1}) +
+    (mot ? t143Texte(x0 + c / 2, y0 + c / 2 + 4, mot, "k-pt", {a:"middle", q:q, an:"ap", d:d0 + 1.2}) : "");
+}
+function t143Palette(x, y, q, d0, k){
+  var h = t143Rect(x, y + 30, 80, 5, "k-bois") + t143Rect(x + 4, y + 35, 8, 4, "k-bois") + t143Rect(x + 36, y + 35, 8, 4, "k-bois") + t143Rect(x + 68, y + 35, 8, 4, "k-bois");
+  for(var r = 0; r < 3; r++) for(var c = 0; c < 4; c++) h += t143Rect(x + c * 20, y + 20 - r * 10, 20, 10, k || "k-bloc");
+  return t143G(h, "", {q:q, an:"to", d:d0});
+}
+/* les nœuds où se coulent les chaînages verticaux (comme t141Noeuds, mais avec leur position) */
+function t143Noeuds(P){
+  var C = [];
+  P.forEach(function(p){
+    [[p.m.x1, p.m.y1], [p.m.x2, p.m.y2]].forEach(function(q){
+      var c = null;
+      for(var i = 0; i < C.length; i++) if(Math.hypot(C[i].x - q[0], C[i].y - q[1]) < 0.30){ c = C[i]; break; }
+      if(c) c.e.push(p.m); else C.push({x:q[0], y:q[1], e:[p.m]});
+    });
+  });
+  return C.filter(function(c){
+    if(c.e.length !== 2) return true;
+    var a = dirMur(c.e[0]), b = dirMur(c.e[1]);
+    return Math.abs(a.ux * b.uy - a.uy * b.ux) > 0.09;
+  });
+}
+function t143Isoles(F){
+  var G = [], K = {};
+  F.iso.forEach(function(f){
+    var id = Math.round(f.b * 100) + "x" + Math.round(f.h * 100), k = id + "@" + Math.round(f.ass * 100);
+    if(!K[k]){ K[k] = {id:id, sec:Math.round(f.b * 100) + " × " + Math.round(f.b * 100) + " × " + Math.round(f.h * 100), b:f.b, h:f.h, ass:f.ass, n:0}; G.push(K[k]); }
+    K[k].n++;
+  });
+  return G;
+}
+/* un plan mis à l'échelle d'un cadre */
+function t143Cadre(pts, x, y, w, h){
+  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pts.forEach(function(p){ x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  if(!(x1 >= x0)){ x0 = y0 = 0; x1 = y1 = 1; }
+  var s = Math.min(w / Math.max(x1 - x0, 0.5), h / Math.max(y1 - y0, 0.5)), ox = x + (w - (x1 - x0) * s) / 2, oy = y + (h - (y1 - y0) * s) / 2;
+  return {s:s, X:function(v){ return ox + (v - x0) * s; }, Y:function(v){ return oy + (v - y0) * s; }, W:x1 - x0, H:y1 - y0};
+}
+
+/* ---------------------------------------------------------------------
+   143.2 · LES SCHÉMAS, FICHE PAR FICHE
+   Chacun rend {titre, corps, leg:{id: phrase}, defaut: phrase}.
+   --------------------------------------------------------------------- */
+function t143Inst(ph){
+  var H = t141H, P0 = t141Porteurs(S.niveaux[0]), bb = t141Bbox(P0);
+  var r = H("recul"), pan = H("panneau"), bw = Math.max(bb.W, 0.5), bh = Math.max(bb.H, 0.5), W = bw + 2 * r, Ht = bh + 2 * r;
+  var s = Math.min(330 / W, 158 / Ht), ox = 30 + (340 - W * s) / 2, oy = 42 + (162 - Ht * s) / 2;
+  var X = function(x){ return ox + (x - bb.x0 + r) * s; }, Y = function(y){ return oy + (y - bb.y0 + r) * s; }, rs = r * s;
+  var h = t143Titre(12, 15, "VUE EN PLAN") + t143Sep(392) + t143Titre(406, 15, "UN PANNEAU DE CLÔTURE");
+  h += t143Rect(X(bb.x0), Y(bb.y0), bw * s, bh * s, "k-emp", {an:"ap"});
+  P0.forEach(function(p){ h += t143Ligne(X(p.m.x1), Y(p.m.y1), X(p.m.x2), Y(p.m.y2), "k-mur", {an:"ap"}); });
+  h += t143Cote(X(bb.x0), Y(bb.y0) + bh * s + rs * 0.55, X(bb.x0) + bw * s, Y(bb.y0) + bh * s + rs * 0.55, "X = " + t143F(bb.W) + " m", {q:"per", d:0.4});
+  h += t143Cote(X(bb.x0) - rs * 0.55, Y(bb.y0) + bh * s, X(bb.x0) - rs * 0.55, Y(bb.y0), "Y = " + t143F(bb.H) + " m", {q:"per", d:0.4, dessous:true});
+  h += t143Cote(X(bb.x0) + bw * s, Y(bb.y0) + bh * s * 0.3, ox + W * s, Y(bb.y0) + bh * s * 0.3, t143F(r), {q:"per", d:0.6});
+  h += t143Rect(ox, oy, W * s, Ht * s, "k-clot", {an:"tr", d:0.8, du:1.6, q:"per"});
+  h += t143Texte(ox + W * s / 2, oy - 6, "clôture : périmètre P = ?", "k-inc", {a:"middle", q:"per", an:"ap", d:2.2});
+  var per = 2 * (W + Ht), n = Math.max(1, Math.ceil(per / pan - 1e-9)), plots = "";
+  var surTour = function(l){
+    l = ((l % per) + per) % per;
+    if(l < W) return [ox + l * s, oy];
+    l -= W; if(l < Ht) return [ox + W * s, oy + l * s];
+    l -= Ht; if(l < W) return [ox + (W - l) * s, oy + Ht * s];
+    l -= W; return [ox, oy + (Ht - l) * s];
+  };
+  for(var i = 0; i < n && i < 400; i++){ var p = surTour(i * pan); plots += t143Rond(p[0], p[1], 2.7, "k-plot", {an:"zo", d:2.4 + i * 1.3 / n}); }
+  h += t143G(plots, "", {q:"pan plot"});
+  if(pan * s < W * s) h += t143Cote(ox, oy + Ht * s + 7, ox + pan * s, oy + Ht * s + 7, t143F(pan) + " m", {q:"pan", dessous:true, d:2.8});
+  /* le panneau, en grand */
+  h += t143Rect(420, 38, 160, 62, "k-pan", {q:"pan", an:"ap", d:0.3});
+  h += t143Rect(410, 98, 22, 10, "k-plotb", {q:"plot", an:"ap", d:0.5}) + t143Rect(568, 98, 22, 10, "k-plotb", {q:"plot", an:"ap", d:0.5});
+  h += t143Cote(420, 120, 580, 120, "1 panneau = " + t143F(pan) + " m", {q:"pan", dessous:true, d:0.7});
+  h += t143Texte(406, 152, "+ 1 plot à chaque jonction", "k-pt", {q:"plot"});
+  h += t143Texte(406, 167, "Clôture fermée : autant de plots", "k-pt", {q:"plot"});
+  h += t143Texte(406, 181, "que de panneaux.", "k-pt", {q:"plot"});
+  h += t143Texte(406, 206, "N = ? panneaux", "k-inc", {q:"pan"});
+  return {titre:"La clôture du chantier, vue en plan", corps:h,
+    defaut:"La clôture (en vert) fait le tour des murs, à " + t143F(r) + " m de chaque côté ; les points verts sont les plots.",
+    leg:{per:"Le périmètre est le tour complet de la clôture verte : 2 longueurs et 2 largeurs, chacune agrandie de 2 reculs (un de chaque côté).",
+         pan:"Entre deux plots, un panneau de " + t143F(pan) + " m. On divise le périmètre par la longueur d’un panneau et on arrondit au-dessus : un bout de panneau, c’est un panneau entier.",
+         plot:"Une clôture fermée a autant de plots que de panneaux : chaque plot tient la jonction de deux panneaux."}};
+}
+
+function t143Impl(ph){
+  var P0 = t141Porteurs(S.niveaux[0]), bb = t141Bbox(P0), A = t141AngleDroit(P0);
+  var bw = Math.max(bb.W, 0.5), bh = Math.max(bb.H, 0.5), s = Math.min(220 / bw, 118 / bh);
+  var ox = 56 + (220 - bw * s) / 2, oy = 52 + (118 - bh * s) / 2, x1 = ox + bw * s, y1 = oy + bh * s, e = 17;
+  var X = function(x){ return ox + (x - bb.x0) * s; }, Y = function(y){ return oy + (y - bb.y0) * s; };
+  var h = t143Titre(12, 15, "LES AXES TENDUS SUR LES CHAISES") + t143Sep(330) + t143Titre(344, 15, "L’ÉQUERRAGE AU RUBAN : 3-4-5 × 2");
+  P0.forEach(function(p){ h += t143Ligne(X(p.m.x1), Y(p.m.y1), X(p.m.x2), Y(p.m.y2), "k-murc", {an:"ap"}); });
+  [[ox, oy], [x1, oy], [ox, y1], [x1, y1]].forEach(function(c){
+    h += t143Rect(c[0] + (c[0] === ox ? -e : e) - 2, c[1] - 8, 4, 16, "k-chaise", {an:"ap", d:0.1});
+    h += t143Rect(c[0] - 8, c[1] + (c[1] === oy ? -e : e) - 2, 16, 4, "k-chaise", {an:"ap", d:0.1});
+  });
+  h += t143Texte(ox - e, oy - e - 7, "chaise", "k-pt", {a:"middle"});
+  h += t143G(t143Ligne(ox - e, oy, x1 + e, oy, "k-cord", {an:"tr", d:0.3}) + t143Ligne(ox - e, y1, x1 + e, y1, "k-cord", {an:"tr", d:0.5}), "", {q:"lx"});
+  h += t143G(t143Ligne(ox, oy - e, ox, y1 + e, "k-cord", {an:"tr", d:0.4}) + t143Ligne(x1, oy - e, x1, y1 + e, "k-cord", {an:"tr", d:0.6}), "", {q:"ly"});
+  h += t143Texte(x1 + e + 4, oy + 4, "cordeau", "k-pt");
+  h += t143Cote(ox, y1 + e + 12, x1, y1 + e + 12, "X = " + t143F(bb.W) + " m (d’axe à axe)", {q:"lx", d:1.2});
+  h += t143Cote(ox - e - 12, y1, ox - e - 12, oy, "Y = " + t143F(bb.H) + " m", {q:"ly", d:1.2});
+  if(A){
+    var a = Math.min(A.a * s, bw * s), b = Math.min(A.b * s, bh * s);
+    h += t143G(t143Ligne(ox, y1, ox + a, y1, "k-leg") + t143Ligne(ox, y1, ox, y1 - b, "k-leg") + t143Chemin("M" + t143r(ox + 8) + " " + t143r(y1) + "V" + t143r(y1 - 8) + "H" + t143r(ox), "k-eq") +
+               t143Texte(ox + a / 2, y1 - 5, "a = " + t143F(A.a), "k-pt", {a:"middle"}) + t143Texte(ox + 5, y1 - b / 2, "b = " + t143F(A.b), "k-pt"), "", {q:"diag", an:"ap", d:1.5});
+    h += t143Ligne(ox + a, y1, ox, y1 - b, "k-diag", {q:"diag", an:"ap", d:1.9});
+    h += t143Texte(ox + a / 2 + 8, y1 - b / 2 - 6, "d = ?", "k-inc", {q:"diag", an:"ap", d:2.1});
+  }
+  /* le 3-4-5, multiplié par 2 */
+  var cx = 380, cy = 192, k = 19;
+  h += t143Ligne(360, cy, 625, cy, "k-cord") + t143Ligne(cx, cy + 20, cx, 40, "k-cord");
+  h += t143Chemin("M" + (cx + 8) + " " + cy + "V" + (cy - 8) + "H" + cx, "k-eq");
+  h += t143Cote(cx, cy + 12, cx + 8 * k, cy + 12, "8 m", {q:"345", dessous:true, d:0.6});
+  h += t143Cote(cx - 12, cy, cx - 12, cy - 6 * k, "6 m", {q:"345", d:0.6});
+  h += t143Rond(cx + 8 * k, cy, 3.8, "k-mark", {q:"345", an:"zo", d:0.9}) + t143Rond(cx, cy - 6 * k, 3.8, "k-mark", {q:"345", an:"zo", d:0.9});
+  h += t143Ligne(cx + 8 * k, cy, cx, cy - 6 * k, "k-ruban", {q:"345", an:"tr", d:1.2, du:1.2});
+  h += t143Texte(cx + 4 * k + 14, cy - 3 * k - 8, "écart au ruban = ?", "k-inc", {q:"345", an:"ap", d:2.2});
+  h += t143Texte(470, 58, "Si l’écart tombe juste,", "k-pt") + t143Texte(470, 72, "l’angle est droit.", "k-pt");
+  return {titre:"L’implantation des axes et l’équerrage", corps:h,
+    defaut:"Les cordeaux (en bleu) matérialisent les axes des murs ; ils sont tendus entre des chaises plantées en dehors des fouilles.",
+    leg:{lx:"La longueur à reporter sur le cordeau, sens X, est la cote d’axe à axe des murs extrêmes : elle est lue sur la maquette.",
+         ly:"La longueur à reporter sur le cordeau, sens Y, est la cote d’axe à axe des murs extrêmes : elle est lue sur la maquette.",
+         diag:"Le triangle orange est rectangle : sa diagonale vaut √(a² + b²), c’est Pythagore. Sur le terrain, si la diagonale mesurée tombe juste, l’angle est droit.",
+         "345":"Le 3-4-5 agrandi deux fois : une marque à 6 m sur un cordeau, une à 8 m sur l’autre. L’écart entre les deux marques se calcule avec Pythagore."}};
+}
+
+/* une coupe sur une fouille : terrain naturel, terre végétale décapée, plate-forme, fouille, semelle à venir */
+function t143CoupeFouille(v, tv, prop, profHyp){
+  var p = v.ass === null ? profHyp : Math.max(0.05, v.ass + prop - tv);
+  var k = Math.min(150, 146 / (tv + p + 0.12)), bw = Math.min(v.b * k, 118);
+  var xc = 128, yTN = 48, yPF = yTN + tv * k, yF = yPF + p * k, yB = Math.min(212, yF + 24), x0 = xc - bw / 2, x1 = xc + bw / 2;
+  var q = (v.id ? v.id + " " : "") + "fou";
+  var h = t143Texte(12, 30, v.nom, "k-ct2");
+  h += t143Rect(8, yPF, 246, yB - yPF, "k-terre");
+  h += t143Rect(8, yTN, 246, tv * k, "k-tv", {q:"dec", an:"ap"});
+  h += t143Texte(14, yTN - 4, "terrain naturel", "k-pt");
+  h += t143Texte(250, yTN + tv * k / 2 + 3.5, "terre végétale décapée", "k-pt", {a:"end", q:"dec"});
+  h += t143Rect(x0, yPF, bw, yF - yPF, "k-fouille", {q:q, an:"cr", d:0.6, du:0.9});
+  var hs = Math.max(4, Math.min(v.h * k, yF - yPF - prop * k));
+  h += t143Rect(x0, yF - prop * k, bw, prop * k, "k-ghost") + t143Rect(x0, yF - prop * k - hs, bw, hs, "k-ghost");
+  h += t143Texte(xc, yF - prop * k - hs / 2 + 3.5, "semelle", "k-pt", {a:"middle"});
+  h += t143Cote(22, yPF, 22, yTN, t143F(tv), {q:"dec " + (v.id || "fou"), d:1.2});
+  if(v.ass !== null){
+    h += t143Cote(x0 - 16, yTN + v.ass * k, x0 - 16, yTN, "assise " + t143F(v.ass), {q:v.id, d:1.4});
+    h += t143Cote(x1 + 13, yF, x1 + 13, yPF, "p = ?", {q:q, inc:true, d:1.6, dessous:true});
+    h += t143Texte(x0 - 6, yF - 1, "propreté " + t143F(prop), "k-pt", {a:"end", q:v.id});
+  } else h += t143Cote(x1 + 13, yF, x1 + 13, yPF, "p = " + t143F(p), {q:"fou", d:1.4, dessous:true});
+  h += t143Cote(x0, yF + 8, x1, yF + 8, (v.iso ? "côté " : "b = ") + t143F(v.b), {q:"fou", dessous:true, d:1.8});
+  if(v.bas) h += t143Texte(12, 223, v.bas, "k-pt", {q:"fou"});
+  return h;
+}
+function t143Terr(ph){
+  var H = t141H, P0 = t141Porteurs(S.niveaux[0]), bb = t141Bbox(P0), F = t141Fondations(P0), secs = t141Sections(F), isoG = t143Isoles(F), dess = F.source === "maquette";
+  var tv = H("tv"), prop = H("prop"), m = H("marge"), fois = H("fois"), cam = H("camion"), vues = [], leg = {};
+  var h = t143Titre(12, 15, "COUPE SUR UNE FOUILLE") + t143Sep(262) + t143Titre(272, 15, "LE DÉCAPAGE, EN PLAN") + t143Sep(420) + t143Titre(430, 15, "LE FOISONNEMENT");
+  var legP = "La fouille descend jusqu’au fond du béton de propreté. La terre végétale est déjà enlevée : de l’assise lue depuis le terrain naturel, on retire son épaisseur.";
+  if(dess){
+    secs.forEach(function(x){ vues.push({id:"pf-" + x.id, b:x.b, h:x.h, ass:x.ass, nom:"Semelle filante " + x.sec, bas:"longueur coulée : " + t143F(x.L) + " m"}); leg["pf-" + x.id] = legP; });
+    isoG.forEach(function(x){ vues.push({id:"pi-" + x.id, b:x.b, h:x.h, ass:x.ass, iso:true, nom:"Semelle isolée " + x.sec, bas:x.n + " fouille" + (x.n > 1 ? "s" : "") + " en puits de " + t143F(x.b) + " × " + t143F(x.b) + " m"}); leg["pi-" + x.id] = legP; });
+  } else vues.push({id:"", b:H("semL"), h:H("semH"), ass:null, nom:"Fouille en rigole (hypothèse)", bas:"longueur : " + t143F(t141Somme(F.fil, function(f){ return f.L; })) + " m, sous les porteurs"});
+  if(!vues.length) vues.push({id:"", b:H("semL"), h:H("semH"), ass:null, nom:"Fouille", bas:""});
+  vues.forEach(function(v, i){ h += t143Vue("A", v.id, i === 0, t143CoupeFouille(v, tv, prop, H("prof"))); });
+  /* le décapage, vu en plan */
+  var C = t143Cadre([[bb.x0 - m, bb.y0 - m], [bb.x1 + m, bb.y1 + m]], 278, 32, 132, 96);
+  h += t143Rect(C.X(bb.x0 - m), C.Y(bb.y0 - m), C.W * C.s, C.H * C.s, "k-tv", {q:"dec", an:"ap", d:0.2});
+  h += t143Rect(C.X(bb.x0), C.Y(bb.y0), bb.W * C.s, bb.H * C.s, "k-emp2", {an:"ap", d:0.4});
+  P0.forEach(function(p){ h += t143Ligne(C.X(p.m.x1), C.Y(p.m.y1), C.X(p.m.x2), C.Y(p.m.y2), "k-murf", {an:"ap", d:0.4}); });
+  h += t143G(t143Texte(272, 146, "longueur : X + 2 × " + t143F(m), "k-pt") + t143Texte(272, 159, "largeur : Y + 2 × " + t143F(m), "k-pt") +
+             t143Texte(272, 172, "épaisseur : " + t143F(tv) + " m", "k-pt") + t143Texte(272, 187, "V = ?", "k-inc"), "", {q:"dec", an:"ap", d:0.8});
+  h += t143G(t143Chemin("M282 218Q340 190 404 218Z", "k-tv") + t143Texte(343, 214, "merlon", "k-pt", {a:"middle"}), "", {an:"gl", d:1.2});
+  /* le foisonnement */
+  h += t143G(t143Rect(446, 60, 30, 30, "k-terre2") + t143Chemin("M446 60L458 48L488 48L476 60Z", "k-terre3") + t143Chemin("M476 60L488 48L488 78L476 90Z", "k-terre2") +
+             t143Texte(462, 104, "1 m³ en place", "k-pt", {a:"middle"}), "", {q:"foi", an:"ap", d:0.4});
+  h += t143Chemin("M500 74H530", "k-fl", {x:'marker-end="url(#t143-fl)"', q:"foi", an:"ap", d:0.9}) + t143Texte(515, 68, "× " + t143F(fois), "k-pt", {a:"middle", q:"foi", an:"ap", d:0.9});
+  h += t143G(t143Chemin("M538 90Q578 32 622 90Z", "k-terre3") + t143Texte(580, 104, "= " + t143F(fois) + " m³ foisonnés", "k-pt", {a:"middle"}), "", {q:"foi", an:"zo", d:1.1});
+  h += t143G(t143Chemin("M454 140Q504 120 552 140Z", "k-terre3") + t143Chemin("M446 140L560 140L552 174L456 174Z", "k-benne") + t143Rect(562, 148, 32, 26, "k-cab") + t143Rect(572, 152, 16, 9, "k-sac") +
+             t143Rect(446, 174, 150, 6, "k-cab") + t143Rond(470, 184, 7.5, "k-roue") + t143Rond(512, 184, 7.5, "k-roue") + t143Rond(578, 184, 7.5, "k-roue"), "", {q:"rot cam", an:"gl", d:1.6});
+  h += t143Texte(520, 206, "un camion : " + t143F(cam, 0) + " m³ foisonnés", "k-pt", {a:"middle", q:"rot cam"});
+  h += t143Texte(520, 221, "N = ? rotations", "k-inc", {a:"middle", q:"rot cam"});
+  leg.dec = "Le décapage couvre l’emprise des murs agrandie d’une marge de " + t143F(m) + " m de chaque côté (en vert, à droite), sur l’épaisseur de terre végétale.";
+  leg.fou = "Le volume des fouilles : longueur × largeur × profondeur de chaque fouille en rigole" + (isoG.length ? ", plus côté × côté × profondeur pour chaque fouille en puits" : "") + ".";
+  leg.foi = "Un mètre cube creusé occupe " + t143F(fois) + " m³ une fois dans le godet : on multiplie le volume des fouilles par le coefficient de foisonnement.";
+  leg.rot = leg.cam = "Un camion emporte " + t143F(cam, 0) + " m³ de terre foisonnée. Un camion à moitié plein fait quand même le voyage : on arrondit au-dessus.";
+  return {titre:"Le terrassement : coupe sur une fouille, décapage et foisonnement", corps:h, leg:leg,
+    defaut:"La pelle décape la terre végétale, puis creuse les fouilles depuis la plate-forme décapée. La terre creusée gonfle : elle foisonne."};
+}
+
+function t143CoupeSemelle(v, prop){
+  var k = Math.min(230, 170 / (v.b + 0.3), 118 / (v.h + prop + 0.12)), bw = v.b * k, xc = 156, yF = 188, yP = yF - prop * k, yS = yP - v.h * k;
+  var xl = xc - bw / 2, xr = xc + bw / 2, c = 0.05 * k, h = t143Texte(12, 30, v.nom, "k-ct2");
+  h += t143Rect(8, 48, xl - 8, yF - 48, "k-terre") + t143Rect(xr, 48, 292 - xr, yF - 48, "k-terre") + t143Rect(8, yF, 284, 16, "k-terre");
+  h += t143Rect(xl, yP, bw, prop * k, "k-prop", {q:"prop", an:"mo", d:0.3});
+  h += t143Rect(xl, yS, bw, v.h * k, "k-beton", {q:"sem cmd", an:"mo", d:1.9, du:1.2});
+  var yb = yP - c, cage = "";
+  if(v.iso){
+    cage += t143Ligne(xl + c, yb, xr - c, yb, "k-acier");
+    [0, 1, 2, 3].forEach(function(i){ cage += t143Rond(xl + c + i * (bw - 2 * c) / 3, yb + 3, 2.3, "k-acierp"); });
+  } else {
+    cage += t143Chemin("M" + t143r(xl + c - 3) + " " + t143r(yS + c + 6) + "V" + t143r(yb + 3) + "H" + t143r(xr - c + 3) + "V" + t143r(yS + c + 6), "k-acier");
+    [xl + c, xc, xr - c].forEach(function(x){ cage += t143Rond(x, yb, 2.6, "k-acierp"); });
+  }
+  [xl + bw * 0.25, xl + bw * 0.75].forEach(function(x){ cage += t143Chemin("M" + t143r(x - 4) + " " + t143r(yP) + "L" + t143r(x) + " " + t143r(yb + 3) + "L" + t143r(x + 4) + " " + t143r(yP) + "Z", "k-cale"); });
+  h += t143G(cage, "", {q:v.id, an:"to", d:1.1});
+  h += t143Texte(xc, yS + 12, "béton C25/30", "k-pt", {a:"middle", q:"sem cmd"});
+  h += t143Texte(xc, yS + Math.max(24, v.h * k * 0.62), "V = ?", "k-inc", {a:"middle", q:"sem cmd", an:"ap", d:2.9});
+  h += t143Texte(xl - 6, yS + 8, v.iso ? "panier soudé" : "cage sur cales", "k-pt", {a:"end", q:v.id});
+  h += t143Texte(xl - 6, yP + 4, "propreté " + t143F(prop), "k-pt", {a:"end", q:"prop"});
+  h += t143Cote(xl, yF + 8, xr, yF + 8, (v.iso ? "côté " : "b = ") + t143F(v.b), {q:"sem prop", dessous:true, d:1.4});
+  h += t143Cote(xr + 12, yP, xr + 12, yS, "h = " + t143F(v.h), {q:"sem", dessous:true, d:1.4});
+  if(v.bas) h += t143Texte(12, 43, v.bas, "k-pt", {q:"sem prop"});
+  return h;
+}
+function t143Fond(ph){
+  var H = t141H, P0 = t141Porteurs(S.niveaux[0]), F = t141Fondations(P0), secs = t141Sections(F), isoG = t143Isoles(F), dess = F.source === "maquette";
+  var prop = H("prop"), cage = H("cage"), rec = H("recouv"), pas = cage - rec, unique = !dess || secs.length === 1, vues = [];
+  var idsCag = unique ? "cag" : secs.map(function(x){ return "cag-" + x.id; }).join(" ");
+  var h = t143Titre(12, 15, "COUPE SUR LA SEMELLE") + t143Sep(300) + t143Titre(312, 15, "LES CAGES, BOUT À BOUT") + t143Titre(312, 142, "LA COMMANDE");
+  if(dess) secs.forEach(function(x){ vues.push({id:unique ? "cag" : "cag-" + x.id, b:x.b, h:x.h, nom:"Semelle filante " + x.sec, bas:"longueur coulée : " + t143F(x.L) + " m"}); });
+  else if(F.fil.length) vues.push({id:"cag", b:H("semL"), h:H("semH"), nom:"Semelle filante (hypothèse)", bas:"longueur : " + t143F(t141Somme(F.fil, function(f){ return f.L; })) + " m"});
+  isoG.forEach(function(x){ vues.push({id:"pan", iso:true, b:x.b, h:x.h, nom:"Semelle isolée " + x.sec, bas:x.n + " semelle" + (x.n > 1 ? "s" : "") + " isolée" + (x.n > 1 ? "s" : "")}); });
+  if(!vues.length) vues.push({id:"", b:H("semL"), h:H("semH"), nom:"Semelle", bas:""});
+  vues.forEach(function(v, i){ h += t143Vue("A", v.id, i === 0, t143CoupeSemelle(v, prop)); });
+  /* les cages bout à bout */
+  var u = 300 / (3 * pas + rec + 0.4), x0 = 318, yb = 62;
+  h += t143Rect(312, yb - 6, 320, 24, "k-beton2");
+  for(var i = 0; i < 3; i++){
+    var xi = x0 + i * pas * u, w = cage * u, y = yb + (i % 2 ? 4 : -1), z = "M" + t143r(xi) + " " + t143r(y) + "h" + t143r(w) + "v8h" + t143r(-w) + "z";
+    for(var j = 1; j < 12; j++) z += "M" + t143r(xi + j * w / 12) + " " + t143r(y) + "v8";
+    h += t143Chemin(z, "k-acier", {q:idsCag, an:"gl", d:0.4 + i * 0.35});
+  }
+  h += t143Cote(x0, 42, x0 + cage * u, 42, "une cage : " + t143F(cage) + " m", {q:idsCag, d:1.5});
+  h += t143Texte(630, 38, "N = ? cages", "k-inc", {a:"end", q:idsCag, an:"ap", d:2.0});
+  h += t143Cote(x0 + pas * u, 92, x0 + cage * u, 92, "recouvrement " + t143F(rec), {q:idsCag, dessous:true, d:1.7});
+  h += t143Cote(x0, 112, x0 + pas * u, 112, "chaque cage avance de " + t143F(pas) + " m", {q:idsCag, dessous:true, d:1.9});
+  /* la toupie */
+  h += t143G(t143Rect(318, 196, 120, 6, "k-cab") + t143Rect(410, 170, 30, 26, "k-cab") + t143Rect(418, 174, 14, 9, "k-sac") +
+             '<ellipse cx="366" cy="178" rx="40" ry="17" transform="rotate(-14 366 178)" class="k-toupie"/>' +
+             t143Chemin("M338 184L392 168M344 192L398 176", "k-fl") + t143Rond(336, 205, 7, "k-roue") + t143Rond(372, 205, 7, "k-roue") + t143Rond(424, 205, 7, "k-roue"), "", {q:"cmd sem prop", an:"gl", d:2.4});
+  h += t143Texte(452, 166, "1 toupie = " + t143F(H("toupie"), 0) + " m³", "k-pt", {q:"cmd sem prop"});
+  h += t143Texte(452, 180, "pertes : + " + t143F(H("pertes"), 0) + " %", "k-pt", {q:"cmd"});
+  h += t143Texte(452, 194, "commande au ½ m³", "k-pt", {q:"cmd sem prop"});
+  if(isoG.length) h += t143G(t143Chemin("M598 200h18v-12h-18zM598 188l8-6h18l-8 6M616 200l8-6v-12", "k-acier") + t143Texte(452, 212, "+ 1 panier par semelle isolée", "k-pt"), "", {q:"pan", an:"ap", d:1});
+  return {titre:"Les fondations : coupe sur la semelle, cages d’armature, toupie", corps:h,
+    defaut:"Dans l’ordre : le béton de propreté au fond de la fouille, la cage posée sur des cales, puis le béton de la semelle.",
+    leg:{prop:"Le béton de propreté est la couche grise sous la semelle : même longueur et même largeur que la semelle, " + t143F(prop) + " m d’épaisseur.",
+         sem:"Le volume d’une semelle filante : longueur coulée × largeur b × hauteur h" + (isoG.length ? " ; d’une semelle isolée : côté × côté × hauteur" : "") + ".",
+         cmd:"On commande un peu plus que le volume calculé, à cause des pertes (fond de toupie, débords) : V × (1 + " + t143F(H("pertes"), 0) + " %).",
+         cag:"Les cages de " + t143F(cage) + " m se recouvrent de " + t143F(rec) + " m : chacune n’avance que de " + t143F(pas) + " m le long de la semelle.",
+         pan:"Une semelle isolée reçoit un panier d’armature soudé : un panier par semelle."}};
+}
+
+function t143CoupeSoub(g, nat, R0){
+  var H = t141H, k = Math.min(150, 150 / (0.3 + g.h + 0.2)), ep = g.ep * k, xw = 86, xa = xw + ep / 2;
+  var ySb = 204, ySt = ySb - 0.3 * k, yWt = ySt - g.h * k, yPl = yWt - 0.2 * k, ids = g.ids, h = t143Texte(12, 30, g.titre, "k-ct2");
+  h += t143Rect(8, yWt + g.h * k * 0.4, xw - 8, ySb + 10 - (yWt + g.h * k * 0.4), "k-terre");
+  h += t143Rect(xw + ep, ySt - 8, 296 - xw - ep, ySb + 10 - ySt + 8, "k-terre");
+  h += t143Rect(xa - 0.25 * k, ySt, 0.5 * k, 0.3 * k, "k-beton");
+  h += t143Texte(xa, ySt + 0.15 * k + 3.5, "semelle", "k-pt", {a:"middle"});
+  if(g.genre === "voile"){
+    h += t143Rect(xw - 7, yWt - 4, 4, g.h * k + 4, "k-banche", {an:"ap", d:0.2}) + t143Rect(xw + ep + 3, yWt - 4, 4, g.h * k + 4, "k-banche", {an:"ap", d:0.2});
+    h += t143Rect(xw, yWt, ep, g.h * k, "k-beton", {q:ids, an:"mo", d:0.5, du:1.2});
+  } else {
+    var rows = Math.max(1, Math.round(g.h / 0.2)), rh = g.h * k / rows;
+    for(var i = 0; i < rows; i++){
+      var y = ySt - (i + 1) * rh;
+      h += t143G(t143Rect(xw, y, ep, rh, "k-bloc") + (g.genre === "bancher" ? t143Rect(xw + 5, y, ep - 10, rh, "k-creux") : ""), "", {q:g.idsB, an:"to", d:0.3 + i * 0.3});
+    }
+    if(g.genre === "bancher"){
+      h += t143Rect(xw + 5, yWt, ep - 10, g.h * k, "k-beton", {q:g.idR, an:"mo", d:0.6 + rows * 0.3, du:1});
+      h += t143Ligne(xa, ySt - 6, xa, yWt + 3, "k-acier", {q:g.idR, an:"ap", d:0.5 + rows * 0.3});
+    }
+  }
+  /* le plancher bas, posé sur le soubassement */
+  var xE = 296;
+  if(nat === "hourdis"){
+    var pas = H("entraxe") * k * 0.9, z = "", zE = "";
+    for(var x = xw + ep + 18; x < xE - 6; x += pas){
+      z += t143Rect(x - 7, yWt - 0.05 * k, 14, 0.05 * k, "k-pout") + t143Rect(x - 3, yWt - 0.12 * k, 6, 0.07 * k, "k-pout");
+      if(x + pas < xE) zE += t143Chemin("M" + t143r(x + 7) + " " + t143r(yPl + 0.04 * k) + "H" + t143r(x + pas - 7) + "V" + t143r(yWt - 0.01 * k) + "Q" + t143r(x + pas / 2) + " " + t143r(yWt - 0.08 * k) + " " + t143r(x + 7) + " " + t143r(yWt - 0.01 * k) + "Z", "k-entv");
+    }
+    h += t143G(z, "", {q:"pou", an:"to", d:1.4}) + t143G(zE, "", {q:"ent", an:"to", d:1.7});
+    h += t143Rect(xw, yPl, xE - xw, 0.04 * k, "k-beton", {q:"bth", an:"de", d:2.1});
+    h += t143Ligne(xw + 4, yPl + 0.02 * k, xE - 4, yPl + 0.02 * k, "k-treil", {q:"tre", an:"ap", d:2.0});
+    h += t143Texte(200, (yWt + ySt) / 2 + 2, "vide sanitaire", "k-pt", {a:"middle"});
+  } else if(nat === "dalle"){
+    h += t143Rect(xw + ep, yWt, xE - xw - ep, H("herisson") * k, "k-graves", {q:"gra", an:"mo", d:1.2});
+    h += t143Rect(xw + ep, yWt - R0.ep * k, xE - xw - ep, R0.ep * k, "k-beton", {q:"bda", an:"mo", d:1.7});
+    h += t143Ligne(xw + ep + 4, yWt - R0.ep * k / 2, xE - 4, yWt - R0.ep * k / 2, "k-treil", {q:"tre", an:"ap", d:1.6});
+    h += t143Texte(200, yWt + H("herisson") * k + 14, "terre-plein", "k-pt", {a:"middle"});
+  } else if(nat === "predalle"){
+    h += t143Rect(xw, yWt - 0.05 * k, xE - xw, 0.05 * k, "k-pred", {q:"pre bpr", an:"to", d:1.3});
+    h += t143Rect(xw, yPl, xE - xw, 0.15 * k, "k-beton", {q:"bpr", an:"mo", d:1.8});
+  }
+  h += t143Cote(xw - 12, ySt, xw - 12, yWt, "h = " + t143F(g.h), {q:ids, d:1.0});
+  h += t143Texte(12, 223, g.bas, "k-pt", {q:ids});
+  return h;
+}
+function t143Bas(ph){
+  var H = t141H, n0 = S.niveaux[0], R0 = t141Planchers(n0), SB = t141Soubassements(), leg = {}, vues = [];
+  var nat = R0.hourdis > 0 && R0.hourdis >= R0.dalle && R0.hourdis >= R0.predalle ? "hourdis" : R0.dalle > 0 && R0.dalle >= R0.predalle ? "dalle" : R0.predalle > 0 ? "predalle" : null;
+  var h = t143Titre(12, 15, "COUPE SUR LE SOUBASSEMENT") + t143Sep(306), idsBlocs = [], idsVoile = [], qS = [], qN = [], qP = [], qR = [];
+  var treV = nat === "hourdis" ? "pl" : R0.dalle > 0 ? "da" : R0.hourdis > 0 ? "pl" : "pr";
+  SB.forEach(function(g){
+    var o = {genre:g.genre, ep:g.ep, h:g.h, titre:"Soubassement : " + g.nom.charAt(0).toLowerCase() + g.nom.slice(1), bas:"L = " + t143F(g.L) + " m · h = " + t143F(g.h) + " m · épaisseur " + t143F(g.ep) + " m"};
+    if(g.genre === "voile"){ o.ids = "v-" + g.id; idsVoile.push(o.ids); leg[o.ids] = "Le béton d’un voile : longueur × hauteur × épaisseur."; }
+    else {
+      o.idsB = ["s-", "n-", "p-"].map(function(x){ return x + g.id; }).join(" "); o.ids = o.idsB; idsBlocs.push(o.idsB);
+      qS.push("s-" + g.id); qN.push("n-" + g.id); qP.push("p-" + g.id);
+      leg["s-" + g.id] = "La surface du soubassement : sa longueur (" + t143F(g.L) + " m) × sa hauteur (" + t143F(g.h) + " m), comme un mur déplié.";
+      leg["n-" + g.id] = "Un mètre carré de mur, c’est 10 blocs de 50 × 20 : 5 rangs de 2 blocs (à droite).";
+      leg["p-" + g.id] = "On ajoute la casse, puis on divise par le nombre de blocs d’une palette, et on arrondit au-dessus.";
+      if(g.genre === "bancher"){ o.idR = "r-" + g.id; idsBlocs.push(o.idR); qR.push(o.idR); leg[o.idR] = "Les alvéoles des blocs à bancher se remplissent de béton : " + t143F(H("rempl")) + " m³ par m² de mur, d’après l’hypothèse."; }
+    }
+    vues.push(o);
+  });
+  if(!SB.length){
+    var rangs = H("rangs");
+    vues.push({genre:"blocs", ep:0.2, h:rangs * 0.2, ids:"bls pal", idsB:"bls pal", titre:"Soubassement (hypothèse) : " + t143F(rangs, 0) + " rangs de blocs", bas:"sous tous les porteurs du rez, " + t143F(rangs, 0) + " rangs de 20 cm"});
+    idsBlocs.push("bls pal"); qN.push("bls"); qP.push("pal");
+    leg.bls = "Un bloc fait 50 cm de long : 2 blocs par mètre de mur et par rang. On multiplie par la longueur et par le nombre de rangs.";
+    leg.pal = "On ajoute la casse, puis on divise par le nombre de blocs d’une palette, et on arrondit au-dessus.";
+  }
+  vues.forEach(function(g, i){ var ids = g.ids + (g.idR ? " " + g.idR : ""); h += t143Vue("A", ids, i === 0, t143CoupeSoub(g, nat, R0)); });
+  /* à droite : le mètre carré de blocs, le plancher en plan, le dallage en coupe */
+  var B = [];
+  if(idsBlocs.length){
+    var b = t143Titre(318, 15, "1 m² DE MUR = 10 BLOCS") + t143UnM2(340, 32, 88, qN.join(" "), 0.3);
+    b += t143G(t143Texte(442, 46, "1 bloc : 0,50 × 0,20 m", "k-pt") + t143Texte(442, 60, "= 0,10 m²", "k-pt") + t143Texte(442, 74, "→ 10 blocs au m²", "k-pt"), "", {q:qN.join(" ")});
+    var qp = qP.join(" ");
+    b += t143Palette(442, 92, qp, 1.3) + t143Texte(530, 112, "1 palette :", "k-pt", {q:qp}) + t143Texte(530, 125, t143F(H("palette"), 0) + " blocs", "k-pt", {q:qp}) + t143Texte(530, 138, "+ " + t143F(H("casse"), 0) + " % de casse", "k-pt", {q:qp}) + t143Texte(530, 156, "N = ? palettes", "k-inc", {q:qp});
+    if(qR.length){
+      b += t143G(t143Rect(340, 170, 60, 22, "k-bloc") + t143Rect(346, 175, 20, 12, "k-beton") + t143Rect(374, 175, 20, 12, "k-beton") +
+                 t143Texte(410, 180, "bloc à bancher vu de dessus :", "k-pt") + t143Texte(410, 193, "alvéoles remplies de béton,", "k-pt") + t143Texte(410, 206, t143F(H("rempl")) + " m³ par m² de mur", "k-pt"), "", {q:qR.join(" "), an:"ap", d:1.8});
+    }
+    B.push({ids:idsBlocs.join(" "), h:b});
+  }
+  if(idsVoile.length){
+    var bv = t143Titre(318, 15, "UN VOILE ENTRE BANCHES") + t143Rect(340, 50, 120, 100, "k-beton", {an:"mo", d:0.4}) + t143Chemin("M460 50l18-14v100l-18 14z", "k-beton2") + t143Chemin("M340 50l18-14h120l-18 14z", "k-beton2");
+    bv += t143Texte(400, 165, "longueur", "k-pt", {a:"middle"}) + t143Texte(330, 104, "h", "k-pt", {a:"end"}) + t143Texte(476, 30, "épaisseur", "k-pt", {a:"middle"});
+    B.push({ids:idsVoile.join(" "), h:t143G(bv, "", {q:idsVoile.join(" ")})});
+  }
+  if(R0.hourdis > 0){
+    var c = 90, e = H("entraxe") * c, le = H("lgEnt") * c, x0 = 334, p = "", en = "", nb = Math.max(1, Math.floor(140 / le));
+    for(var i = 0; i < 4; i++) p += t143Rect(x0 + i * e - 3, 36, 6, nb * le, "k-pout", {an:"to", d:0.2 + i * 0.15});
+    for(var i2 = 0; i2 < 3; i2++) for(var j = 0; j < nb; j++) en += t143Rect(x0 + i2 * e + 4, 36 + j * le + 1, e - 8, le - 2, "k-entv", {an:"ap", d:0.9 + (i2 * nb + j) * 0.03});
+    var bp = t143Titre(318, 15, "LE PLANCHER 16+4, EN PLAN") + t143G(en, "", {q:"ent"}) + t143G(p, "", {q:"pou"});
+    bp += t143Cote(x0, 30, x0 + e, 30, "entraxe " + t143F(H("entraxe")), {q:"pou ent", d:1.5});
+    bp += t143Cote(x0 + 3 * e + 10, 36 + le, x0 + 3 * e + 10, 36, t143F(H("lgEnt")), {q:"ent", dessous:true, d:1.5});
+    if(treV === "pl"){ var tg = ""; for(var t = 0; t < 6; t++) tg += t143Ligne(x0, 46 + t * 24, x0 + 3 * e, 46 + t * 24, "k-treil"); bp += t143G(tg, "", {q:"tre", an:"ap", d:2.1}); }
+    var xt = x0 + 3 * e + 26;
+    bp += t143Texte(xt, 50, "poutrelles (gris)", "k-pt", {q:"pou"}) + t143Texte(xt, 66, "entrevous (beige) :", "k-pt", {q:"ent"}) + t143Texte(xt, 79, t143F(H("entraxe")) + " × " + t143F(H("lgEnt")) + " m", "k-pt", {q:"ent"});
+    bp += t143Texte(xt, 102, "béton :", "k-pt", {q:"bth"}) + t143Texte(xt, 115, t143F(H("conso164"), 3) + " m³ par m²", "k-pt", {q:"bth"});
+    if(treV === "pl") bp += t143Texte(xt, 138, "treillis : " + t143F(H("treillis")) + " m²", "k-pt", {q:"tre"}) + t143Texte(xt, 151, "utiles par panneau", "k-pt", {q:"tre"});
+    bp += t143Texte(334, 200, "plancher sur vide sanitaire : " + t143F(R0.hourdis) + " m²", "k-pt", {q:"pou ent bth"}) + t143Texte(334, 216, "L = ? m de poutrelles", "k-inc", {q:"pou"});
+    B.push({ids:"pou ent bth" + (treV === "pl" ? " tre" : ""), h:bp});
+    leg.pou = "Une poutrelle tous les " + t143F(H("entraxe")) + " m : chaque mètre de poutrelle porte une bande de " + t143F(H("entraxe")) + " m², d’où L = S ÷ entraxe.";
+    leg.ent = "Un entrevous couvre " + t143F(H("entraxe")) + " × " + t143F(H("lgEnt")) + " m de plancher : on divise la surface par cette aire.";
+    leg.bth = "Le béton du 16+4 remplit la table de compression et les nervures : " + t143F(H("conso164"), 3) + " m³ par m² de plancher.";
+  }
+  if(R0.dalle > 0){
+    var c2 = 220, yD = 52, bd = t143Titre(318, 15, "LE DALLAGE SUR TERRE-PLEIN, EN COUPE");
+    bd += t143Rect(330, yD + R0.ep * c2 + H("herisson") * c2, 270, 26, "k-terre");
+    bd += t143Rect(330, yD + R0.ep * c2, 270, H("herisson") * c2, "k-graves", {q:"gra", an:"mo", d:0.3});
+    bd += t143Rect(330, yD, 270, R0.ep * c2, "k-beton", {q:"bda", an:"mo", d:0.9});
+    if(treV === "da") bd += t143Ligne(334, yD + R0.ep * c2 / 2, 596, yD + R0.ep * c2 / 2, "k-treil", {q:"tre", an:"ap", d:1.3});
+    bd += t143Cote(610, yD + R0.ep * c2, 610, yD, "e = " + t143F(R0.ep), {q:"bda", dessous:true, d:1.4});
+    bd += t143Cote(610, yD + R0.ep * c2 + H("herisson") * c2, 610, yD + R0.ep * c2, t143F(H("herisson")), {q:"gra", dessous:true, d:1.4});
+    bd += t143Texte(340, 180, "dalle : " + t143F(R0.dalle) + " m²", "k-pt", {q:"bda gra"}) + t143Texte(340, 194, "hérisson de graves 20/40 : " + t143F(H("graves")) + " t par m³", "k-pt", {q:"gra"}) + t143Texte(340, 212, "V = ? m³ de béton", "k-inc", {q:"bda"});
+    B.push({ids:"bda gra" + (treV === "da" ? " tre" : ""), h:bd});
+    leg.bda = "Le béton du dallage : surface × épaisseur de la dalle (" + t143F(R0.ep) + " m).";
+    leg.gra = "Les graves du hérisson : surface × épaisseur (" + t143F(H("herisson")) + " m) donne des m³ ; × " + t143F(H("graves")) + " t par m³ donne des tonnes.";
+  }
+  if(R0.predalle > 0){
+    var bpd = t143Titre(318, 15, "LES PRÉDALLES") + t143Rect(334, 90, 270, 8, "k-pred", {q:"pre", an:"to", d:0.3}) + t143Rect(334, 66, 270, 24, "k-beton", {q:"bpr", an:"mo", d:0.9});
+    if(treV === "pr") bpd += t143Ligne(338, 80, 600, 80, "k-treil", {q:"tre", an:"ap", d:1.3});
+    bpd += t143Texte(340, 120, "prédalle posée, puis béton coulé dessus :", "k-pt") + t143Texte(340, 134, t143F(H("tablePred")) + " m³ par m²", "k-pt", {q:"bpr"});
+    B.push({ids:"pre bpr" + (treV === "pr" ? " tre" : ""), h:bpd});
+    leg.pre = "Les prédalles se commandent à la surface du plancher qu’elles couvrent.";
+    leg.bpr = "Sur les prédalles, on coule la dalle de compression : " + t143F(H("tablePred")) + " m³ par m².";
+  }
+  B.forEach(function(v, i){ h += t143Vue("B", v.ids, i === 0, v.h); });
+  if(R0.hourdis + R0.predalle + R0.dalle > 0) leg.tre = "Le treillis soudé arme la dalle : on divise la surface totale par la surface utile d’un panneau (" + t143F(H("treillis")) + " m²) et on arrondit au-dessus.";
+  return {titre:"Le soubassement et le plancher bas", corps:h, leg:leg,
+    defaut:"Sur la semelle, on monte le mur de soubassement jusqu’au plancher bas ; le plancher bas porte sur ce mur.",
+  };
+}
+
+function t143Plancher(ph){
+  var H = t141H, n = S.niveaux.filter(function(x){ return "ph-" + x.id === ph.id; })[0];
+  if(!n) return null;
+  var R = t141Planchers(n), nat = R.hourdis > 0 && R.hourdis >= R.dalle ? "hourdis" : R.predalle > R.dalle ? "predalle" : "dalle";
+  var h = t143Titre(12, 15, "LE PLANCHER, EN PLAN") + t143Sep(328) + t143Titre(340, 15, "COUPE : LE PLANCHER SUR SES ÉTAIS");
+  var pts = [];
+  (n.planchers || []).forEach(function(p){ if(Array.isArray(p.points)) p.points.forEach(function(q){ pts.push(q); }); });
+  var C = t143Cadre(pts.length ? pts : [[0, 0], [1, 1]], 18, 28, 296, 168), clip = "", polys = "";
+  (n.planchers || []).forEach(function(p){
+    if(!Array.isArray(p.points) || p.points.length < 3) return;
+    var P = p.points.map(function(q){ return [C.X(q[0]), C.Y(q[1])]; });
+    clip += t143Poly(P, ""); polys += t143Poly(P, "k-dalle");
+  });
+  h += '<clipPath id="t143-clip">' + clip + '</clipPath>' + t143G(polys, "", {q:"sur bet tre pre", an:"ap"});
+  if(R.hourdis > 0){
+    /* les poutrelles portent dans le petit sens : elles se suivent, une par entraxe, dans le grand */
+    var e = H("entraxe") * C.s, z = "", large = C.W >= C.H, mx = Infinity, my = Infinity;
+    pts.forEach(function(q){ mx = Math.min(mx, q[0]); my = Math.min(my, q[1]); });
+    if(!isFinite(mx)){ mx = 0; my = 0; }
+    if(e > 1.5) for(var v = e / 2; v < (large ? C.W : C.H) * C.s; v += e)
+      z += large ? t143Ligne(C.X(mx) + v, C.Y(my) - 2, C.X(mx) + v, C.Y(my) + C.H * C.s + 2, "k-murf")
+                 : t143Ligne(C.X(mx) - 2, C.Y(my) + v, C.X(mx) + C.W * C.s + 2, C.Y(my) + v, "k-murf");
+    h += '<g clip-path="url(#t143-clip)">' + t143G(z, "", {q:"pou ent", an:"ap", d:0.6}) + '</g>';
+  }
+  (n.tremies || []).forEach(function(t){
+    var P = Array.isArray(t.points) && t.points.length >= 3 ? t.points : (isFinite(t.x0) ? [[t.x0, t.y0], [t.x1, t.y0], [t.x1, t.y1], [t.x0, t.y1]] : null);
+    if(!P) return;
+    var Q = P.map(function(q){ return [C.X(q[0]), C.Y(q[1])]; }), cx = 0, cy = 0;
+    Q.forEach(function(q){ cx += q[0] / Q.length; cy += q[1] / Q.length; });
+    h += t143G(t143Poly(Q, "k-tremie") + t143Ligne(Q[0][0], Q[0][1], Q[2 % Q.length][0], Q[2 % Q.length][1], "k-murf") + t143Texte(cx, cy + 3.5, "trémie", "k-pt", {a:"middle"}), "", {q:"sur", an:"ap", d:0.9});
+  });
+  h += t143Texte(18, 216, "S = ? (trémies déduites)", "k-inc", {q:"sur"});
+  /* la coupe */
+  var k = 136, x0 = 370, ex = H("entraxe") * k, yT = 70, yF = 198, yB;
+  h += t143Rect(352, yF, 280, 5, "k-dalle");
+  if(nat === "hourdis"){
+    yB = yT + 0.2 * k;
+    var pz = "", ez = "", et = "";
+    for(var i = 0; i < 4 && x0 + i * ex < 628; i++){
+      var x = x0 + i * ex;
+      pz += t143Rect(x - 8, yB - 0.05 * k, 16, 0.05 * k, "k-pout") + t143Rect(x - 3, yB - 0.12 * k, 6, 0.07 * k, "k-pout");
+      et += t143Ligne(x, yB, x, yF, "k-etai") + t143Rect(x - 9, yB, 18, 3, "k-pout");
+      if(i < 3 && x + ex < 628) ez += t143Chemin("M" + t143r(x + 8) + " " + t143r(yT + 0.04 * k) + "H" + t143r(x + ex - 8) + "V" + t143r(yB - 0.01 * k) + "Q" + t143r(x + ex / 2) + " " + t143r(yB - 0.08 * k) + " " + t143r(x + 8) + " " + t143r(yB - 0.01 * k) + "Z", "k-entv");
+    }
+    h += t143G(et, "", {q:"eta", an:"mo", d:0.2}) + t143G(pz, "", {q:"pou", an:"to", d:0.7}) + t143G(ez, "", {q:"ent", an:"to", d:1.3});
+    h += t143Ligne(x0 - 6, yT + 0.02 * k, x0 + 3 * ex + 6, yT + 0.02 * k, "k-treil", {q:"tre", an:"ap", d:1.9});
+    h += t143Rect(x0 - 10, yT, 3 * ex + 20, 0.04 * k, "k-beton", {q:"bet", an:"de", d:2.2});
+    h += t143Cote(x0, yT - 10, x0 + ex, yT - 10, "entraxe " + t143F(H("entraxe")), {q:"pou ent", d:1.0});
+    h += t143Cote(x0 - 18, yB, x0 - 18, yT, "16 + 4", {q:"bet", d:1.0});
+  } else {
+    var epD = (R.ep || 0.2) * k;
+    yB = yT + epD;
+    var et2 = "";
+    for(var j = 0; j < 4; j++) et2 += t143Ligne(x0 + j * ex, yB, x0 + j * ex, yF, "k-etai") + t143Rect(x0 + j * ex - 9, yB, 18, 3, "k-pout");
+    h += t143G(et2, "", {q:"eta", an:"mo", d:0.2});
+    if(nat === "predalle") h += t143Rect(x0 - 10, yB - 0.05 * k, 3 * ex + 20, 0.05 * k, "k-pred", {q:"pre", an:"to", d:0.7});
+    h += t143G(t143Ligne(x0 - 4, yB - 6, x0 + 3 * ex + 4, yB - 6, "k-treil") + (nat === "dalle" ? t143Ligne(x0 - 4, yT + 6, x0 + 3 * ex + 4, yT + 6, "k-treil") : ""), "", {q:"tre", an:"ap", d:1.2});
+    h += t143Rect(x0 - 10, yT, 3 * ex + 20, epD, "k-beton", {q:"bet", an:"mo", d:1.6});
+    h += t143Cote(x0 - 18, yB, x0 - 18, yT, "e = " + t143F(R.ep || 0.2), {q:"bet", d:1.0});
+  }
+  h += t143Texte(x0 + 1.5 * ex, yF + 19, "1 étai pour " + t143F(H("etai")) + " m² de plancher", "k-pt", {a:"middle", q:"eta"});
+  var leg = {sur:"La surface à couler : tous les planchers du niveau, moins les trémies (l’escalier) qui restent vides.",
+    bet:nat === "hourdis" ? "Le béton du 16+4 : " + t143F(H("conso164"), 3) + " m³ par m² (table et nervures), puis on ajoute les pertes." : "Le béton d’une dalle pleine : surface × épaisseur, puis on ajoute les pertes.",
+    tre:"Le treillis soudé arme la table" + (nat === "dalle" ? " ; une dalle pleine en a deux nappes" : "") + " : surface ÷ surface utile d’un panneau (" + t143F(H("treillis")) + " m²), arrondi au-dessus.",
+    eta:"Tant que le béton n’a pas pris, des étais tiennent le plancher : un étai pour " + t143F(H("etai")) + " m². On divise et on arrondit au-dessus.",
+    pre:"Les prédalles se commandent à la surface du plancher.",
+    pou:"Une poutrelle tous les " + t143F(H("entraxe")) + " m : chaque mètre de poutrelle porte une bande de " + t143F(H("entraxe")) + " m², d’où L = S ÷ entraxe.",
+    ent:"Un entrevous couvre " + t143F(H("entraxe")) + " × " + t143F(H("lgEnt")) + " m de plancher : on divise la surface par cette aire."};
+  return {titre:"Le plancher de l’étage, en plan et en coupe", corps:h, leg:leg,
+    defaut:"Les poutrelles se posent sur les murs, étayées ; les entrevous se glissent entre elles ; on coule la table sur un treillis."};
+}
+
+function t143MurBlocs(n, G, H){
+  var nh = +n.h || 2.5, ch = H("chain"), hm = Math.max(0.2, nh - ch), k = Math.min(56, 164 / nh), Lw = 4.4 * k, x0 = 76, yb = 206;
+  var yt = yb - nh * k, yh = yb - hm * k, cw = 0.2 * k, bk = 0.5 * k, rh = 0.2 * k, xa = x0 + cw, xb = x0 + Lw - cw;
+  var brique = G.length && G.every(function(p){ return p.mat === "brique"; }), Lg = t141Somme(G, function(p){ return p.L; });
+  var h = t143Texte(12, 30, brique ? "Mur en terre cuite" : "Mur en blocs béton", "k-ct2"), rows = Math.ceil(hm / 0.2 - 1e-9);
+  for(var r = 0; r < rows; r++){
+    var y1 = yb - r * rh, y0 = Math.max(yh, y1 - rh), off = r % 2 ? bk / 2 : 0, z = "";
+    for(var x = xa - off; x < xb; x += bk){ var a = Math.max(x, xa), b = Math.min(x + bk, xb); if(b - a > 1) z += t143Rect(a, y0, b - a, y1 - y0, "k-bloc"); }
+    h += t143G(z, "", {q:"nb pal", an:"to", d:0.25 + r * 0.11});
+  }
+  var bl = 1.2, bH = Math.min(1.25, hm - 0.5), bx = x0 + Lw * 0.55 - bl * k / 2, bT = yh + rh, ap = H("appui");
+  h += t143Rect(xa, yh, xb - xa, yb - yh, "k-cadre", {q:"sb sn", an:"ap", d:1.6});
+  h += t143G(t143Rect(bx, bT, bl * k, bH * k, "k-baie") + t143Ligne(bx + bl * k / 2, bT, bx + bl * k / 2, bT + bH * k, "k-ext"), "", {q:"sn", an:"ap", d:1.8});
+  h += t143Rect(bx - ap * k, yh, (bl + 2 * ap) * k, rh, "k-lint", {q:"lin", an:"to", d:2.1});
+  h += t143Rect(x0, yh, cw, yb - yh, "k-chain", {q:"chv", an:"mo", d:2.3}) + t143Rect(x0 + Lw - cw, yh, cw, yb - yh, "k-chain", {q:"chv", an:"mo", d:2.3});
+  h += t143Rect(x0, yt, Lw, yh - yt, "k-chain", {q:"chh", an:"de", d:2.6});
+  h += t143Texte(x0 + Lw / 2, yt + (yh - yt) / 2 + 3.5, "chaînage horizontal", "k-pt", {a:"middle", q:"chh"});
+  h += t143Cote(x0 - 36, yb, x0 - 36, yt, "niveau " + t143F(nh), {q:"hm", d:0.6});
+  h += t143Cote(x0 - 14, yb, x0 - 14, yh, "h = ?", {q:"hm", inc:true, d:0.8});
+  h += t143Cote(x0 - 14, yh, x0 - 14, yt, t143F(ch), {q:"hm", d:0.8});
+  var yc = bT + bH * k + 10;
+  h += t143Cote(bx, yc, bx + bl * k, yc, "baie l", {q:"sn lin", d:2.0});
+  h += t143G(t143Ligne(bx - ap * k, yh + rh, bx - ap * k, yc + 14, "k-ext") + t143Ligne(bx + (bl + ap) * k, yh + rh, bx + (bl + ap) * k, yc + 14, "k-ext"), "", {q:"lin", an:"ap", d:2.2});
+  h += t143Cote(bx - ap * k, yc + 14, bx + (bl + ap) * k, yc + 14, "linteau : l + 2 × " + t143F(ap), {q:"lin", dessous:true, d:2.2});
+  h += t143Texte(x0 + Lw - cw / 2 + 3.5, (yh + yb) / 2, "chaînage vertical", "k-pt", {a:"middle", rot:-90, q:"chv"});
+  h += t143Texte(12, 223, (brique ? "murs en terre cuite" : "murs en blocs") + " du niveau : L = " + t143F(Lg) + " m (d’axe à axe)", "k-pt", {q:"sb"});
+  return h;
+}
+function t143MurVoile(n, G, H){
+  var nh = +n.h || 2.5, ch = H("chain"), hm = Math.max(0.2, nh - ch), k = Math.min(56, 164 / nh), Lw = 4.4 * k, x0 = 76, yb = 206, yt = yb - nh * k, yh = yb - hm * k;
+  var Lb = t141Somme(G, function(p){ return p.L; }), bl = 1.2, bH = Math.min(1.25, hm - 0.5), bx = x0 + Lw * 0.55 - bl * k / 2, bT = yh + 0.2 * k;
+  var h = t143Texte(12, 30, "Voile de béton banché", "k-ct2");
+  h += t143Rect(x0 - 5, yh - 5, Lw + 10, yb - yh + 5, "k-banche", {an:"ap", d:0.2});
+  h += t143Rect(x0, yh, Lw, yb - yh, "k-beton", {q:"vb vbc", an:"mo", d:0.9, du:1.3});
+  h += t143Rect(bx, bT, bl * k, bH * k, "k-baie", {q:"vba man", an:"ap", d:0.5}) + t143Rect(bx, bT, bl * k, bH * k, "k-mann", {q:"man vba", an:"to", d:0.5});
+  h += t143Texte(bx + bl * k / 2, bT + bH * k / 2 + 3.5, "mannequin", "k-pt", {a:"middle", q:"man"});
+  h += t143Cote(x0 - 36, yb, x0 - 36, yt, "niveau " + t143F(nh), {q:"hm", d:0.6});
+  h += t143Cote(x0 - 14, yb, x0 - 14, yh, "h = ?", {q:"hm", inc:true, d:0.8});
+  h += t143Cote(bx, bT + bH * k + 10, bx + bl * k, bT + bH * k + 10, "baie l × h", {q:"vba", dessous:true, d:1.2});
+  h += t143Texte(12, 223, "voiles du niveau : L = " + t143F(Lb) + " m (d’axe à axe)", "k-pt", {q:"vb vbc"});
+  return h;
+}
+function t143Elev(ph){
+  var H = t141H, n = S.niveaux.filter(function(x){ return "elev-" + x.id === ph.id; })[0];
+  if(!n) return null;
+  var P = t141Porteurs(n), G = P.filter(function(p){ return p.mat === "parpaing" || p.mat === "brique"; }), V = P.filter(function(p){ return p.mat === "beton"; });
+  var brique = G.length && G.every(function(p){ return p.mat === "brique"; }), nom = brique ? "briques" : "blocs", parM2 = brique ? H("briqueM2") : 10;
+  var h = t143Titre(12, 15, "ÉLÉVATION D’UN MUR (SCHÉMA)") + t143Sep(398), A = [];
+  if(G.length) A.push({ids:"hm sb sn nb pal cim chv chh lin", h:t143MurBlocs(n, G, H)});
+  if(V.length) A.push({ids:"hm vb vba vbc man", h:t143MurVoile(n, V, H)});
+  A.forEach(function(v, i){ h += t143Vue("A", v.ids, i === 0, v.h); });
+  var B = [];
+  if(G.length){
+    var b = t143Titre(410, 15, "1 m² DE MUR = " + t143F(parM2, 0) + " " + nom.toUpperCase()) + t143UnM2(426, 30, 76, "nb", 0.3);
+    b += t143G(t143Texte(514, 44, "1 bloc : 0,50 × 0,20", "k-pt") + t143Texte(514, 57, "= 0,10 m²", "k-pt") + t143Texte(514, 72, "→ " + t143F(parM2, 0) + " " + nom + " au m²", "k-pt"), "", {q:"nb"});
+    b += t143Palette(420, 126, "pal", 1.2) + t143Texte(512, 140, "1 palette :", "k-pt", {q:"pal"}) + t143Texte(512, 153, t143F(H("palette"), 0) + " " + nom, "k-pt", {q:"pal"}) + t143Texte(512, 166, "+ " + t143F(H("casse"), 0) + " % de casse", "k-pt", {q:"pal"});
+    b += t143G(t143Chemin("M424 184h26l3 26h-32z", "k-sac") + t143Texte(437, 202, "35 kg", "k-pt", {a:"middle"}) + t143Texte(462, 200, "1 sac de ciment pour " + t143F(H("ciment"), 0) + " m²", "k-pt"), "", {q:"cim", an:"ap", d:1.6});
+    B.push({ids:"nb pal cim sb sn hm", h:b});
+    var Nd = t143Noeuds(G), pts = [];
+    G.forEach(function(p){ pts.push([p.m.x1, p.m.y1]); pts.push([p.m.x2, p.m.y2]); });
+    var C = t143Cadre(pts, 414, 30, 214, 156), bp = t143Titre(410, 15, "LES CHAÎNAGES, EN PLAN"), w = "", nd = "";
+    G.forEach(function(p){ w += t143Ligne(C.X(p.m.x1), C.Y(p.m.y1), C.X(p.m.x2), C.Y(p.m.y2), "k-chainp"); });
+    Nd.forEach(function(c, i){ nd += t143Rond(C.X(c.x), C.Y(c.y), 4.2, "k-noeud", {an:"zo", d:0.3 + i * 0.06}); });
+    bp += t143G(w, "", {q:"chh", an:"ap"}) + t143G(nd, "", {q:"chv"});
+    bp += t143Texte(410, 204, "○ chaînage vertical : angle, rencontre, about", "k-pt", {q:"chv"}) + t143Texte(410, 218, "trait rouge : chaînage horizontal, cages de " + t143F(H("cage")) + " m", "k-pt", {q:"chh"});
+    B.push({ids:"chv chh", h:bp});
+    var ex = 1.30, ap = H("appui"), need = ex + 2 * ap, lc = null;
+    for(var i = 0; i < T141_LINTEAUX.length; i++) if(T141_LINTEAUX[i] >= need - 1e-6){ lc = T141_LINTEAUX[i]; break; }
+    var bl = t143Titre(410, 15, "LA LONGUEUR D’UN LINTEAU") + t143Rect(452, 58, ex * 70, 54, "k-baie") + t143Rect(452 - ap * 70, 46, need * 70, 12, "k-lint", {an:"to", d:0.3});
+    bl += t143Cote(452, 120, 452 + ex * 70, 120, "baie de " + t143F(ex), {dessous:true, d:0.5});
+    bl += t143Cote(452 - ap * 70, 37, 452 + (ex + ap) * 70, 37, t143F(ex) + " + 2 × " + t143F(ap) + " = " + t143F(need), {d:0.7});
+    if(lc !== null){
+      var L5 = T141_LINTEAUX.filter(function(l){ return l >= need - 0.5 && l <= need + 0.6; }).slice(0, 6), rx = function(l){ return 420 + (l - L5[0]) / Math.max(0.2, L5[L5.length - 1] - L5[0]) * 200; };
+      bl += t143Ligne(416, 176, 626, 176, "k-murf");
+      L5.forEach(function(l){ bl += t143Ligne(rx(l), 170, rx(l), 182, "k-murf") + t143Texte(rx(l), 194, t143F(l), "k-pt", {a:"middle"}); });
+      bl += t143Chemin("M" + t143r(rx(need)) + " 158V170", "k-fl", {x:'marker-end="url(#t143-fl)"', an:"ap", d:1.0}) + t143Texte(rx(need), 154, t143F(need) + " : pas au catalogue", "k-pt", {a:"middle", an:"ap", d:1.0});
+      bl += t143Rond(rx(lc), 176, 6, "k-noeud", {an:"zo", d:1.5}) + t143Texte(rx(lc), 212, "→ linteau de " + t143F(lc) + " m", "k-inc", {a:"middle", an:"ap", d:1.6});
+    }
+    B.push({ids:"lin", h:t143G(bl, "", {q:"lin"})});
+  }
+  if(V.length){
+    var bv = t143Titre(410, 15, "UN VOILE, SES RÉSERVATIONS") + t143Rect(430, 40, 150, 110, "k-beton") + t143Chemin("M580 40l20-16v110l-20 16z", "k-beton2") + t143Chemin("M430 40l20-16h150l-20 16z", "k-beton2");
+    bv += t143Rect(475, 70, 50, 60, "k-baie") + t143Rect(475, 70, 50, 60, "k-mann");
+    bv += t143Texte(505, 168, "V = L × h × e, moins les baies", "k-pt", {a:"middle"}) + t143Texte(505, 184, "un mannequin par baie", "k-pt", {a:"middle"});
+    B.push({ids:"vb vba vbc man", h:t143G(bv, "", {q:"vb vba vbc man"})});
+  }
+  B.forEach(function(v, i){ h += t143Vue("B", v.ids, i === 0, v.h); });
+  return {titre:"L’élévation des murs porteurs du niveau", corps:h,
+    defaut:G.length ? "Les maçons montent les rangs de 20 cm ; aux angles et en tête, des chaînages en béton armé ; au-dessus de chaque baie, un linteau." : "Le voile est coulé entre deux banches ; chaque baie est réservée par un mannequin.",
+    leg:{hm:"La hauteur à monter : la hauteur du niveau, moins la hauteur du chaînage et du plancher en tête de mur.",
+         sb:"La surface brute : la longueur de tous les murs porteurs du niveau × la hauteur à monter, comme si les murs étaient dépliés côte à côte.",
+         sn:"La surface nette : on enlève de la surface brute la surface de chaque baie (largeur × hauteur), qui ne reçoit pas de blocs.",
+         nb:"Un mètre carré de mur, c’est " + t143F(parM2, 0) + " " + nom + " de 50 × 20 : 5 rangs de 2 (le schéma de droite).",
+         pal:"On ajoute la casse, puis on divise par le nombre de " + nom + " d’une palette (" + t143F(H("palette"), 0) + "), et on arrondit au-dessus.",
+         cim:"Un sac de ciment de 35 kg monte " + t143F(H("ciment"), 0) + " m² de mur : surface nette ÷ " + t143F(H("ciment"), 0) + ", arrondi au-dessus.",
+         chv:"Un chaînage vertical à chaque angle, à chaque rencontre de murs et à chaque extrémité libre : on les compte sur le plan (les ronds rouges).",
+         chh:"Le chaînage horizontal fait tout le tour, en tête des murs : longueur ÷ (" + t143F(H("cage")) + " − " + t143F(H("recouv")) + ") m utiles par cage.",
+         lin:"Chaque baie reçoit un linteau qui dépasse de " + t143F(H("appui")) + " m de chaque côté ; on prend la longueur du négoce juste au-dessus.",
+         vb:"Le volume brut d’un voile : longueur × hauteur à monter × épaisseur.",
+         vba:"Chaque baie est un vide dans le voile : largeur × hauteur × épaisseur, à retirer du volume brut.",
+         vbc:"Le béton à commander : volume brut moins les baies, puis on ajoute les pertes.",
+         man:"Un mannequin, coffrage de la baie, par ouverture du voile."}};
+}
+
+function t143Toit(ph){
+  var H = t141H, pente = 30;
+  (S.toitures || []).some(function(t){ if(+t.pente > 0){ pente = +t.pente; return true; } return false; });
+  var a = pente * Math.PI / 180, E = [42, 188], run = 156, rise = Math.min(130, run * Math.tan(a)), Rg = [E[0] + run, E[1] - rise], D = [E[0] + 2 * run, E[1]];
+  var L = Math.hypot(run, rise), ux = run / L, uy = -rise / L, nx = uy, ny = -ux;
+  var h = t143Titre(12, 15, "COUPE SUR LA COUVERTURE") + t143Sep(376) + t143Titre(388, 15, "1 m² DE COUVERTURE");
+  h += t143Rect(56, 188, 14, 19, "k-bloc") + t143Rect(E[0] + 2 * run - 28, 188, 14, 19, "k-bloc") + t143Ligne(30, 188, 362, 188, "k-ext");
+  h += t143Ligne(E[0], E[1], Rg[0], Rg[1], "k-chevron") + t143Ligne(Rg[0], Rg[1], D[0], D[1], "k-chevron");
+  h += t143Ligne(E[0] + nx * 4, E[1] + ny * 4, Rg[0] + nx * 4, Rg[1] + ny * 4, "k-ecran", {q:"ecr", an:"tr", d:0.4, du:1.2});
+  var lit = "", tu = "", n = Math.floor(L / 17);
+  for(var i = 0; i < n; i++){
+    var px = E[0] + ux * (i * 17 + 6) + nx * 8, py = E[1] + uy * (i * 17 + 6) + ny * 8;
+    lit += t143Rond(px, py, 1.8, "k-lit");
+    var ax = E[0] + ux * (i * 17) + nx * 12, ay = E[1] + uy * (i * 17) + ny * 12, bx = ax + ux * 21, by = ay + uy * 21;
+    tu += t143Chemin("M" + t143r(ax) + " " + t143r(ay) + "Q" + t143r((ax + bx) / 2 + nx * 5) + " " + t143r((ay + by) / 2 + ny * 5) + " " + t143r(bx) + " " + t143r(by), "k-tuile", {an:"ap", d:1.5 + i * 0.09});
+  }
+  h += t143G(lit, "", {an:"ap", d:1.2}) + t143G(tu, "", {q:"tui pal"});
+  h += t143Ligne(Rg[0] - uy * 10, Rg[1] - ux * 10, D[0] - uy * 10, D[1] - ux * 10, "k-tuilef");
+  h += t143Cote(E[0] + nx * 30, E[1] + ny * 30, Rg[0] + nx * 30, Rg[1] + ny * 30, "rampant (sur la pente)", {q:"sur", d:2.4});
+  h += t143Chemin("M" + t143r(E[0] + 34) + " " + E[1] + "A34 34 0 0 0 " + t143r(E[0] + ux * 34) + " " + t143r(E[1] + uy * 34), "k-eq") + t143Texte(E[0] + 40, E[1] - 5, t143F(pente, 0) + "°", "k-pt");
+  h += t143Texte(Rg[0], Rg[1] - 14, "faîtage", "k-pt", {a:"middle"});
+  h += t143Texte(12, 222, "S = ? — la surface des pans, mesurée sur la pente", "k-inc", {q:"sur"});
+  /* à droite */
+  h += t143Rect(410, 30, 80, 80, "k-tuiles", {q:"tui", an:"ap", d:0.4});
+  h += t143Cote(410, 118, 490, 118, "1,00 m", {q:"tui", dessous:true, d:0.6}) + t143Cote(402, 110, 402, 30, "1,00 m", {q:"tui", d:0.6});
+  h += t143Texte(502, 56, "≈ " + t143F(H("tuilesM2"), 0) + " tuiles au m²", "k-pt", {q:"tui"}) + t143Texte(502, 70, "+ " + t143F(H("coupe"), 0) + " % coupe et casse", "k-pt", {q:"tui"}) + t143Texte(502, 88, "N = ? tuiles", "k-inc", {q:"tui"});
+  h += t143Palette(408, 140, "pal", 1.0, "k-tuiles") + t143Texte(502, 158, "1 palette :", "k-pt", {q:"pal"}) + t143Texte(502, 171, t143F(H("tuilesPal"), 0) + " tuiles", "k-pt", {q:"pal"});
+  h += t143G('<ellipse cx="416" cy="202" rx="5" ry="12" class="k-ecranf"/>' + t143Rect(416, 190, 60, 24, "k-ecranf") + '<ellipse cx="476" cy="202" rx="5" ry="12" class="k-ecranf"/>' +
+             t143Texte(502, 198, "1 rouleau : " + t143F(H("ecran"), 0) + " m²", "k-pt") + t143Texte(502, 212, "+ " + t143F(H("recEcran"), 0) + " % de recouvrement", "k-pt"), "", {q:"ecr", an:"ap", d:0.8});
+  return {titre:"La couverture : coupe sur un pan, mètre carré, palette, rouleau", corps:h,
+    defaut:"Le couvreur déroule l’écran sous toiture (en bleu) sur les chevrons, cloue les liteaux, puis pose les tuiles de bas en haut.",
+    leg:{sur:"La surface à couvrir se mesure sur la pente (le rampant), pas en plan : un toit en pente a plus de surface que son emprise au sol.",
+         tui:"On compte " + t143F(H("tuilesM2"), 0) + " tuiles au m², et on ajoute " + t143F(H("coupe"), 0) + " % pour les coupes et la casse.",
+         pal:"On divise le nombre de tuiles par " + t143F(H("tuilesPal"), 0) + " tuiles par palette et on arrondit au-dessus.",
+         ecr:"Les lés d’écran se recouvrent de " + t143F(H("recEcran"), 0) + " % : on commande plus que la surface, en rouleaux de " + t143F(H("ecran"), 0) + " m²."}};
+}
+
+/* ---------------------------------------------------------------------
+   143.3 · LA FIGURE DANS LA FICHE, ET CE QUI L'ÉCLAIRE
+   --------------------------------------------------------------------- */
+var T143_SCHEMAS = {inst:t143Inst, impl:t143Impl, terr:t143Terr, fond:t143Fond, bas:t143Bas, toit:t143Toit};
+function t143Schema(ph){
+  var f = T143_SCHEMAS[ph.id] || (/^elev-/.test(ph.id) ? t143Elev : /^ph-/.test(ph.id) ? t143Plancher : null);
+  return f ? f(ph) : null;
+}
+/* une case de brique (« b-sb ») et une commande de linteaux (« lin1.20 ») se lisent comme « sb » et « lin » */
+function t143Norme(id){ id = String(id || ""); if(/^b-/.test(id)) id = id.slice(2); if(/^lin\d/.test(id)) id = "lin"; return id; }
+/* appelée par t141HtmlFiche, en mode Guidé seulement */
+function t143Figure(ph){
+  var R = t143Schema(ph);
+  if(!R) return "";
+  var fixe = _t143Dernier === ph.id;
+  _t143Dernier = ph.id; _t143Leg = R.leg || {}; _t143LegDef = R.defaut + " Clique dans une case de calcul ou de commande : le schéma montre où regarder.";
+  return '<figure class="t143-fig' + (fixe ? ' t143-fixe' : '') + '" data-ph="' + echap(ph.id) + '">' +
+    '<svg class="t143-svg" viewBox="0 0 640 228" role="img" aria-label="' + echap(R.titre) + '">' + t143Defs() + R.corps + '</svg>' +
+    '<figcaption><span class="t143-leg">' + echap(_t143LegDef) + '</span>' +
+    '<button type="button" data-t143="rejouer" title="Rejouer l’animation du schéma">▶ Rejouer</button></figcaption></figure>';
+}
+function t143Eclairer(qid){
+  var fig = document.querySelector("#pal-chantier .t143-fig");
+  if(!fig) return;
+  var q = qid ? t143Norme(qid) : null, on = [];
+  fig.querySelectorAll(".t143-on").forEach(function(e){ e.classList.remove("t143-on"); });
+  var pans = {};
+  fig.querySelectorAll(".t143-vue").forEach(function(v){ (pans[v.dataset.pan] = pans[v.dataset.pan] || []).push(v); });
+  Object.keys(pans).forEach(function(p){
+    var V = pans[p], c = q ? V.filter(function(v){ return (" " + v.dataset.vue + " ").indexOf(" " + q + " ") >= 0; })[0] : null;
+    if(!c) c = V.filter(function(v){ return v.dataset.defaut; })[0] || V[0];
+    V.forEach(function(v){ v.classList.toggle("t143-vis", v === c); });
+  });
+  if(q) fig.querySelectorAll("[data-q]").forEach(function(e){ if((" " + e.getAttribute("data-q") + " ").indexOf(" " + q + " ") >= 0){ e.classList.add("t143-on"); on.push(e); } });
+  fig.classList.toggle("t143-focus", on.length > 0);
+  if(q) fig.classList.add("t143-fixe");
+  var leg = fig.querySelector(".t143-leg");
+  if(leg) leg.textContent = (q && (_t143Leg[q] || _t143Leg[q.replace(/-.*$/, "")])) || _t143LegDef;
+}
+function t143Rejouer(){
+  var fig = document.querySelector("#pal-chantier .t143-fig");
+  if(!fig) return;
+  _t143Survol = null;
+  fig.classList.remove("t143-fixe");
+  t143Eclairer(null);
+  var svg = fig.querySelector("svg");
+  if(svg) svg.parentNode.replaceChild(svg.cloneNode(true), svg);
+}
+function t143CleDe(el){
+  var k = el && el.dataset && (el.dataset.rep !== undefined ? el.dataset.rep : el.dataset.cmd);
+  return k === undefined || k === null ? null : String(k).split(":").slice(1).join(":");
+}
+document.addEventListener("focusin", function(ev){
+  var t = ev.target;
+  if(!t || !t.closest || !t.closest("#t141-fiche")) return;
+  var q = t143CleDe(t);
+  if(q === null) return;
+  _t143Focus = q; _t143Survol = q;
+  t143Eclairer(q);
+});
+document.addEventListener("mouseover", function(ev){
+  var t = ev.target;
+  if(!t || !t.closest || !t.closest("#t141-fiche") || !document.querySelector("#pal-chantier .t143-fig")) return;
+  var bloc = t.closest(".t141-q, tr"), inp = bloc && bloc.querySelector("input[data-rep], input[data-cmd]");
+  var part = t.closest(".t143-svg [data-q]");
+  var q = inp ? t143CleDe(inp) : part ? part.getAttribute("data-q").split(" ")[0] : _t143Focus;
+  if(q !== _t143Survol){ _t143Survol = q; t143Eclairer(q); }
+});
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  if(!t || !t.closest || !t.closest("#pal-chantier")) return;
+  if(t.closest('[data-t143="rejouer"]')){ t143Rejouer(); return; }
+  var part = t.closest(".t143-svg [data-q]");
+  if(!part) return;
+  var ids = part.getAttribute("data-q").split(" "), cases = document.querySelectorAll("#t141-fiche input[data-rep], #t141-fiche input[data-cmd]");
+  for(var i = 0; i < ids.length; i++) for(var j = 0; j < cases.length; j++){
+    if(t143Norme(t143CleDe(cases[j])) === ids[i]){
+      try { cases[j].scrollIntoView({block:"center", behavior:"smooth"}); } catch(_e){}
+      cases[j].focus();
+      return;
+    }
+  }
+});
+
+/* ---------------------------------------------------------------------
+   143.4 · ESSAIS
+   --------------------------------------------------------------------- */
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"11.0 · Chantier : en mode Guidé, chaque calcul et chaque commande des pavillons d’exemple a sa partie de schéma, sans valeur cachée ni résultat écrit",
+    f:function(){
+      var r = [], d0 = _t143Dernier, l0 = _t143Leg, ld0 = _t143LegDef;
+      try {
+        [["pavillon 1", PAVILLON_EXEMPLE], ["pavillon 2", PAVILLON_EXEMPLE_2]].forEach(function(M){
+          r = r.concat(t141SurEssai(M[1], function(){
+            var r = [], L = t141Phases();
+            if(L.length < 7) r.push(M[0] + " : " + L.length + " fiches");
+            L.forEach(function(ph){
+              var html = t143Figure(ph), d = document.createElement("div");
+              if(!html) return r.push(M[0] + " · " + ph.id + " : pas de schéma");
+              if(/NaN|undefined|Infinity|[=:] —|>—</.test(html)) r.push(M[0] + " · " + ph.id + " : valeur illisible dans le schéma");
+              var svg = html.slice(html.indexOf("<svg"), html.indexOf("</svg>") + 6);
+              if(new DOMParser().parseFromString(svg, "image/svg+xml").querySelector("parsererror")) r.push(M[0] + " · " + ph.id + " : SVG mal formé");
+              d.innerHTML = html;
+              var dans = function(id){ return [].some.call(d.querySelectorAll("[data-q]"), function(e){ return (" " + e.getAttribute("data-q") + " ").indexOf(" " + t143Norme(id) + " ") >= 0; }); };
+              ph.questions.forEach(function(q){ if(!dans(q.id)) r.push(M[0] + " · " + ph.id + " : le calcul « " + q.id + " » n’a pas de partie de schéma"); });
+              ph.commandes.forEach(function(c){ if(!dans(c.id)) r.push(M[0] + " · " + ph.id + " : la commande « " + c.id + " » n’a pas de partie de schéma"); });
+              ph.questions.forEach(function(q){ if(q.ent && q.v >= 3 && new RegExp(">[^<]*\\b" + q.v + " " + q.u + "\\b").test(html)) r.push(M[0] + " · " + ph.id + " : le résultat de « " + q.id + " » est écrit"); });
+              if(!/class="k-inc/.test(html)) r.push(M[0] + " · " + ph.id + " : rien n’est marqué « ? »");
+            });
+            S.niveaux.forEach(function(n){ var G = t141Porteurs(n).filter(function(p){ return p.mat === "parpaing" || p.mat === "brique"; }); if(G.length && t143Noeuds(G).length !== t141Noeuds(G)) r.push(M[0] + " : nœuds dessinés " + t143Noeuds(G).length + " ≠ " + t141Noeuds(G)); });
+            return r;
+          }));
+        });
+      } finally { _t143Dernier = d0; _t143Leg = l0; _t143LegDef = ld0; }
+      return r.length ? r.join(" · ") : null;
+    }});
+  AUTOTESTS.push({
+    nom:"11.0 · Chantier : le schéma s’éclaire avec la case, change de vue, mène à sa case, ne se rejoue pas à la saisie ; rien en mode Chef de chantier",
+    f:function(){
+      var d0 = _t143Dernier, f0 = _t143Focus, s0 = _t143Survol;
+      var r = t141SurEssai(PAVILLON_EXEMPLE_2, function(){
+        var r = [], el = function(s){ return document.querySelector(s); };
+        t118ModeProf = function(){ return false; };
+        t141Ecrire().mode = "guide";
+        _t143Dernier = null; _t141Phase = "fond"; t141Ouvrir("fond");
+        var fig = el("#pal-chantier .t143-fig");
+        if(!fig) return r.concat(["pas de schéma dans la fiche Fondations"]);
+        if(fig.classList.contains("t143-fixe")) r.push("le schéma ne s’anime pas à l’ouverture");
+        var vis = function(){ return [].map.call(document.querySelectorAll('#pal-chantier .t143-vue[data-pan="A"].t143-vis'), function(v){ return v.dataset.vue; }).join("|"); };
+        if(vis() !== "cag-50x30") r.push("vue par défaut : " + vis());
+        var c40 = el('#pal-chantier [data-rep="fond:cag-40x25"]');
+        c40.focus(); c40.dispatchEvent(new FocusEvent("focusin", {bubbles:true}));
+        if(vis() !== "cag-40x25") r.push("la case des cages 40 × 25 ne montre pas sa coupe : " + vis());
+        if(!fig.classList.contains("t143-focus") || !el('#pal-chantier .t143-vue.t143-vis .t143-on')) r.push("rien d’éclairé");
+        if(!/recouvrent/.test(el("#pal-chantier .t143-leg").textContent)) r.push("légende : " + el("#pal-chantier .t143-leg").textContent);
+        var prop = el('#pal-chantier .t143-vue.t143-vis [data-q~="prop"]');
+        prop.dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        if(document.activeElement !== el('#pal-chantier [data-rep="fond:prop"]')) r.push("un clic sur le béton de propreté ne mène pas à sa case");
+        var inp = el('#pal-chantier [data-rep="fond:prop"]');
+        inp.value = "1"; inp.dispatchEvent(new Event("change", {bubbles:true}));
+        fig = el("#pal-chantier .t143-fig");
+        if(!fig || !fig.classList.contains("t143-fixe")) r.push("le schéma se rejoue à chaque saisie");
+        el('#pal-chantier [data-t143="rejouer"]').click();
+        fig = el("#pal-chantier .t143-fig");
+        if(fig.classList.contains("t143-fixe") || fig.classList.contains("t143-focus")) r.push("« Rejouer » ne relance pas l’animation");
+        _t141Phase = "elev-" + S.niveaux[0].id; t141Maj(true);
+        var chv = el('#pal-chantier [data-rep="elev-' + S.niveaux[0].id + ':chv"]');
+        chv.focus(); chv.dispatchEvent(new FocusEvent("focusin", {bubbles:true}));
+        if(!/chv/.test([].map.call(document.querySelectorAll('#pal-chantier .t143-vue[data-pan="B"].t143-vis'), function(v){ return v.dataset.vue; }).join("|"))) r.push("les chaînages verticaux ne montrent pas le plan");
+        if(document.querySelectorAll('#pal-chantier .t143-vue.t143-vis .k-noeud').length !== t141Noeuds(t141Porteurs(S.niveaux[0]))) r.push("ronds des chaînages verticaux");
+        el('#pal-chantier [data-t141="mode"][data-mode="chef"]').click();
+        if(el("#pal-chantier .t143-fig")) r.push("un schéma en mode Chef de chantier");
+        el('#pal-chantier [data-t141="mode"][data-mode="guide"]').click();
+        if(!el("#pal-chantier .t143-fig")) r.push("le schéma ne revient pas en mode Guidé");
+        _t141Phase = "recap"; t141Maj(true);
+        if(el("#pal-chantier .t143-fig")) r.push("un schéma sur le bon de commande");
+        t141Fermer();
+        return r;
+      });
+      _t143Dernier = d0; _t143Focus = f0; _t143Survol = s0;
+      return r.length ? r.join(" · ") : null;
+    }});
+}
+/* ===== MODULE 143 : FIN ===== */
 </script>
 <style>
 /* ---- tutoriel d'outil + défis (v3.13) ---- */
