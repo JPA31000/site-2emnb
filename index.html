@@ -375,9 +375,10 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 .bento--applis .objet:nth-child(6){grid-column:3 / span 2;grid-row:3;flex-direction:row;align-items:flex-end;gap:18px;padding:22px 28px}
 .bento--applis .objet:nth-child(6) .objet__vis{order:2;align-self:stretch;min-height:150px;margin:0}
 .bento--applis .objet:nth-child(6) .objet__corps{max-width:50%}
-.bento--applis .objet:nth-child(7){grid-column:1 / span 2;grid-row:3;flex-direction:row;align-items:flex-end;gap:18px;padding:22px 28px}
+.bento--applis .objet:nth-child(7){grid-column:1;grid-row:3;flex-direction:row;align-items:flex-end;gap:18px;padding:22px 28px}
 .bento--applis .objet:nth-child(7) .objet__vis{order:2;align-self:stretch;min-height:150px;margin:0}
-.bento--applis .objet:nth-child(7) .objet__corps{max-width:52%}
+.bento--applis .objet:nth-child(7) .objet__corps{max-width:56%}
+.bento--applis .objet:nth-child(8){grid-column:2;grid-row:3}
 .entete--suite{margin-top:clamp(64px,9vw,110px)}
 /* les dessins repris du site, en version crayon et lavis */
 .il{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:url(#crayon)}
@@ -396,6 +397,8 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 .il--dce .lien{opacity:.3;transition:opacity .6s}.il--dce .fam{opacity:0;transition:opacity .7s}.il--dce .dessus{transition:transform .9s var(--e-out)}
 :is(.objet,.linge):hover .il--dce .lien{opacity:1}:is(.objet,.linge):hover .il--dce .fam{opacity:1}
 :is(.objet,.linge):hover .il--dce .dessus{transform:translate(-5px,-4px) rotate(-2deg)}
+.il--carte .sous{opacity:0;transition:opacity .5s var(--e-out)}.il--carte .pdf{transition:transform .9s var(--e-out)}.il--carte .fl{opacity:.35;transition:opacity .6s}
+:is(.objet,.linge):hover .il--carte .sous{opacity:1;transition-delay:calc(var(--i)*.1s)}:is(.objet,.linge):hover .il--carte .pdf{transform:translate(-6px,-4px)}:is(.objet,.linge):hover .il--carte .fl{opacity:1}
 .il--model .cou{opacity:0}
 :is(.objet,.linge):hover .il--model .cou{opacity:1;transition-delay:calc(var(--i)*.14s)}
 :is(.objet,.linge):hover .il--model .buse{transform:translateY(-40px)}
@@ -518,7 +521,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
   .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bento--applis{grid-template-rows:none;gap:30px}
   .bento--applis .objet:nth-child(n){grid-column:auto;grid-row:auto}
-  .bento--applis .objet:nth-child(1),.bento--applis .objet:nth-child(2),.bento--applis .objet:nth-child(7){grid-column:span 2}
+  .bento--applis .objet:nth-child(1),.bento--applis .objet:nth-child(2){grid-column:span 2}
   .pied__cols{grid-template-columns:1fr 1fr}
 }
 @media (max-width:900px){
@@ -550,7 +553,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
   .objet--large{flex-direction:column;align-items:stretch;min-height:330px}
   .objet--large .objet__vis{order:0;margin:0 -4px 14px}
   .objet--large .objet__corps{max-width:none}
-  .bento--applis .objet:nth-child(1),.bento--applis .objet:nth-child(2),.bento--applis .objet:nth-child(7){grid-column:auto}
+  .bento--applis .objet:nth-child(1),.bento--applis .objet:nth-child(2){grid-column:auto}
   .bento--applis .objet:nth-child(2),.bento--applis .objet:nth-child(6),.bento--applis .objet:nth-child(7){flex-direction:column;align-items:stretch}
   .bento--applis .objet:nth-child(2) .objet__vis,.bento--applis .objet:nth-child(6) .objet__vis,.bento--applis .objet:nth-child(7) .objet__vis{order:0;margin:0 -2px 12px}
   .bento--applis .objet:nth-child(2) .objet__corps,.bento--applis .objet:nth-child(6) .objet__corps,.bento--applis .objet:nth-child(7) .objet__corps{max-width:none}
@@ -1000,6 +1003,8 @@ const DONNEES = {
       resume: 'Importe, visualise, assemble, nettoie et exporte des nuages de points (LAS, LAZ, E57, PLY, XYZ) avec leurs panoramiques 360°, directement dans le navigateur. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'DCE Educ', etiq: 'Appel d’offres', groupe: 'applis', visuel: 'dce', couleur: 'violet', url: 'https://jpa31000.github.io/DCE_EDUC/',   // appli en ligne (dépôt DCE_EDUC, en majuscules)
       resume: 'Étudie un dossier de consultation comme une entreprise : la maquette numérique IFC du projet est reliée, famille d’ouvrages par famille d’ouvrages, aux articles du CCTP et aux lignes du CDPGF. Compare les quantités du maître d’œuvre à celles mesurées sur la maquette. Ouvre l’exemple de l’école Fleurance ou dépose ton dossier. Un outil pédagogique, pas un logiciel professionnel.' },
+    { nom: 'CartMap Educ', etiq: 'Carte mentale', groupe: 'applis', visuel: 'carte', couleur: 'vert', url: 'https://jpa31000.github.io/CartMap_Educ/',   // appli en ligne (dépôt CartMap_Educ)
+      resume: 'Ouvre un PDF de cours ou un CCTP : le texte est mis en Markdown tout seul, puis devient une carte mentale en arbre, sur deux côtés ou en organigramme. Plie, déplie, renomme, ajoute tes idées et exporte ta carte en image. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'PFMP', etiq: 'Stages 2026-2027', visuel: 'pfmp', couleur: 'orange', url: 'pfmp.html',   // page du carnet (le dossier Drive des PFMP s’ouvre depuis la page)
       resume: 'Dates, CV, mail à l’entreprise, convention : tout pour préparer vos deux PFMP.' },
     { nom: 'Rendu', etiq: 'Dossier Drive', visuel: 'rendu', couleur: 'violet', url: 'https://drive.google.com/drive/folders/1nXNi4qjC1mdMxLex89h6b1lY2WjYfryr?usp=sharing',
@@ -1267,6 +1272,26 @@ const ILLUS = {
       <path class="lien c-violet" d="M92 62C122 40 148 44 ${(Lh[0] + R2[0]) / 2} ${(Lh[1] + R2[1]) / 2 + 2}" stroke-dasharray="4 4"/>
       <path class="lien c-cyan" d="M114 106C150 122 196 126 ${Q(.45, .4).join(' ')}" stroke-dasharray="4 4"/>
       <text x="22" y="166">CCTP · CDPGF · MAQUETTE IFC</text></svg>`;
+  },
+  carte() {
+    // à gauche, la feuille PDF ; à droite, la carte mentale tirée du PDF : le sujet, trois branches soulignées avec un rond à chaque embranchement ;
+    // au survol, la feuille glisse, la flèche s'allume et les sous-branches se déplient une à une
+    const br = [[52, 'cyan'], [88, 'orange'], [124, 'vert']];
+    let s = '', k = 0;
+    for (const [y, c] of br) {
+      s += `<path class="c-${c}" d="M126 88C144 88 142 ${y} 160 ${y}h44"/><circle class="c-${c} f-fond" cx="160" cy="${y}" r="3.2"/><path class="c-dim" d="M166 ${y - 6}h${y === 88 ? 26 : 32}" stroke-width="3"/>`;
+      for (const d of [-11, 10]) s += `<g class="sous" style="--i:${k++}"><path class="c-${c}" d="M204 ${y}C214 ${y} 212 ${y + d} 222 ${y + d}h30"/><circle class="c-${c} f-fond" cx="222" cy="${y + d}" r="2.6"/><path class="c-dim" d="M227 ${y + d - 5}h18" stroke-width="2.4"/></g>`;
+      s += `<circle class="c-${c} f-fond" cx="204" cy="${y}" r="3.2"/>`;
+    }
+    let lignes = '';
+    for (let i = 0; i < 5; i++) lignes += `M21 ${50 + i * 8}h${[24, 18, 26, 14, 22][i]}`;
+    return `<svg class="il il--carte" viewBox="0 0 280 170" aria-hidden="true">
+      <g class="pdf"><g transform="rotate(-5 34 70)"><rect class="c-dim f-fond" x="14" y="38" width="40" height="60" rx="2"/><path class="c-violet" d="M21 45h14" stroke-width="2.4"/><path class="c-dim" d="${lignes}"/>
+        <path class="c-violet f-violet" d="M36 86h13v6H36z"/></g></g>
+      <path class="fl c-violet" d="M57 88h8m-3-3l3 3l-3 3"/>
+      <path class="c-violet f-violet" d="M80 78h36a10 10 0 0 1 0 20H80a10 10 0 0 1 0-20z"/><path class="c-violet" d="M82 88h32" stroke-width="3"/>
+      ${s}
+      <text x="22" y="166">PDF · MARKDOWN · CARTE MENTALE</text></svg>`;
   },
   model() {
     // une pièce imprimée couche par couche sur le plateau ; au survol, la buse monte et les couches du haut se déposent
