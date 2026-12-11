@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minuteur, chronomètre et alarme · 2EMNB</title>
+<meta name="description" content="L’outil de classe du carnet 2EMNB pour gérer le temps : un minuteur, un chronomètre avec des tours et une alarme à heure fixe. Il s’affiche en plein écran.">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7f4ec'/%3E%3Cg fill='none' stroke='%232a2a2a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='16' cy='18' r='9'/%3E%3Cpath d='M16 13v5l4 2M13 4.5h6M16 5v4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* 2EMNB — minuteur, chronomètre, alarme (style « carnet de croquis ») */
+:root{--papier:#f7f4ec;--fiche:#fffdf7;--gr:#2a2a2a;--gr2:rgba(42,42,42,.68);--gr3:rgba(42,42,42,.2);--rouge:#c93b31;--bleu:#2f6fd6;--vert:#2f7d4c;--jaune:rgba(255,222,40,.55);--pj:#fff1a8;
+  --main:"Architects Daughter","Segoe Print","Comic Sans MS",cursive;--texte:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--gut:clamp(16px,4vw,56px);--ombre:0 1px 1px rgba(0,0,0,.05),0 22px 40px -28px rgba(0,0,0,.55)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:400 17.5px/1.55 var(--texte);color:var(--gr);background:var(--papier);background-image:linear-gradient(rgba(47,111,214,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,214,.08) 1px,transparent 1px);background-size:22px 22px}
+a{color:var(--bleu)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2.5px dashed var(--bleu);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px var(--gut);border-bottom:1.5px solid var(--gr3)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--gr);text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo b{display:block;font:400 24px/1 var(--main)}
+.logo small{display:block;font:400 13px var(--texte);color:var(--gr2)}
+.retour{font:400 19px var(--main);text-decoration:none}
+main{max-width:880px;margin:0 auto;padding:clamp(18px,3vw,34px) var(--gut) 50px}
+h1{margin:0 0 18px;font:400 clamp(1.8rem,4.2vw,2.7rem)/1.15 var(--main);text-align:center}
+h1 span{color:var(--rouge);border-bottom:3px solid var(--rouge)}
+
+.outil{position:relative}
+.onglets{display:flex;gap:6px;padding:0 14px}
+.onglet{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px 10px;font:400 clamp(16px,2.6vw,21px)/1.2 var(--main);background:#ece7da;border:1.6px solid var(--gr3);border-bottom:0;border-radius:13px 16px 0 0;cursor:pointer}
+.onglet svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.onglet small{min-height:18px;font:700 13px/18px var(--texte);color:var(--vert)}
+.onglet[aria-selected="true"]{background:var(--fiche);color:var(--rouge);border-color:var(--gr)}
+.carte{padding:clamp(18px,3vw,30px) clamp(14px,3vw,34px) 24px;background:var(--fiche);border:1.6px solid var(--gr);border-radius:5px 9px 14px 11px;box-shadow:var(--ombre);text-align:center}
+.cadran{display:flex;justify-content:center;align-items:baseline;margin:0;font:700 clamp(3.6rem,17vw,9.5rem)/1.05 var(--texte);letter-spacing:0;white-space:nowrap}
+.cadran .c{display:inline-block;width:.64em;text-align:center}
+.cadran .s{display:inline-block;width:.3em;text-align:center}
+.etat{min-height:1.6em;margin:4px 0 0;font:400 20px var(--main);color:var(--gr2)}
+.barre{height:14px;max-width:560px;margin:10px auto 0;border:1.6px solid var(--gr);border-radius:9px 11px 8px 10px;overflow:hidden;background:#fff}
+.barre i{display:block;height:100%;width:100%;background:var(--vert);transform-origin:0 50%}
+.barre.peu i{background:var(--rouge)}
+.commandes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0 0}
+.btn{min-height:48px;padding:8px 22px 9px;font:400 20px var(--main);background:var(--fiche);border:1.8px solid var(--gr);border-radius:13px 17px 12px 16px;cursor:pointer;box-shadow:0 10px 16px -12px rgba(0,0,0,.6)}
+.btn:hover{background:linear-gradient(var(--jaune),var(--jaune)) 0 100%/100% 40% no-repeat var(--fiche)}
+.btn--go{min-width:11em;color:#fff;background:var(--vert);border-color:var(--vert)}
+.btn--go:hover{background:#256640}
+.btn--stop{color:#fff;background:var(--rouge);border-color:var(--rouge)}
+.btn--stop:hover{background:#a92f27}
+.btn:disabled{opacity:.45;cursor:default}
+.btn--petit{min-height:40px;padding:4px 14px 5px;font-size:17px}
+.reglages{margin:22px 0 0;padding:16px 0 0;border-top:1.5px dashed var(--gr3)}
+.reglages>p{margin:0 0 10px;font:400 19px var(--main)}
+.durees{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.durees .btn[aria-pressed="true"]{background:var(--pj);border-color:var(--rouge)}
+.saisie{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;margin:14px 0 0}
+.saisie label{display:flex;align-items:center;gap:7px}
+.saisie input{width:4.6em;padding:6px 8px;font-size:20px;text-align:center;background:#fff;border:1.6px solid var(--gr);border-radius:8px 10px 7px 9px}
+.saisie input[type="time"]{width:7.6em;font-size:26px}
+.saisie input[type="text"]{width:13em;text-align:left;font-size:18px}
+table{width:100%;max-width:520px;margin:18px auto 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1.5px dashed var(--gr3);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font:400 17px var(--main)}
+.tours{max-height:300px;overflow:auto}
+.outils{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 0}
+.note{margin:22px auto 0;max-width:640px;padding:12px 18px;border:1.8px dashed var(--bleu);border-radius:10px 13px 9px 12px;font-size:15.5px;text-align:center}
+
+/* la sonnerie : un panneau par-dessus tout */
+.sonne{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(42,42,42,.62)}
+.sonne__carte{width:min(620px,100%);padding:30px 24px 28px;text-align:center;background:var(--pj);border:3px solid var(--rouge);border-radius:14px 20px 13px 18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.sonne h2{margin:0;font:400 clamp(2.2rem,8vw,4rem)/1.1 var(--main);color:var(--rouge)}
+.sonne p{margin:10px 0 0;font-size:clamp(18px,3vw,24px)}
+.sonne svg{width:96px;height:96px;fill:none;stroke:var(--rouge);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sonne .commandes .btn{min-height:58px;font-size:24px}
+@media (prefers-reduced-motion:no-preference){
+  .sonne svg{animation:secoue 1s ease-in-out infinite;transform-origin:50% 55%}
+  @keyframes secoue{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+}
+
+/* plein écran : le cadran occupe la salle */
+.outil:fullscreen{display:flex;flex-direction:column;justify-content:center;padding:2vh 3vw;background:var(--papier);overflow:auto}
+.outil:fullscreen .cadran{font-size:min(21vw,36vh)}
+.outil:fullscreen .onglets{max-width:760px;width:100%;margin:0 auto}
+
+.pied{padding:26px var(--gut) 34px;border-top:1.5px solid var(--gr3);font-size:14px;color:var(--gr2)}
+.pied__base{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+@media (max-width:520px){.onglets{padding:0 4px;gap:4px}.btn--go{min-width:100%}}
+</style>
+</head>
+<body id="haut">
+<header class="nav">
+  <a class="logo" href="index.html" aria-label="2EMNB, retour à l’accueil du carnet">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27l2.6-8.4L21.5 4.7l5.8 5.8L13.4 24.4z" fill="#f2c14e" stroke="#2a2a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27l2.6-8.4 5.8 5.8z" fill="#f1dfc0" stroke="#2a2a2a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27l1.2-3.9 2.7 2.7z" fill="#2a2a2a"/></svg>
+    <span><b>2EMNB</b><small>outil de classe · le temps</small></span>
+  </a>
+  <a class="retour" href="index.html">← Accueil du carnet</a>
+</header>
+<main>
+  <h1>Minuteur, chronomètre et <span>alarme</span></h1>
+  <noscript><p class="note">Cet outil a besoin de JavaScript pour fonctionner.</p></noscript>
+
+  <div class="outil" id="outil">
+    <div class="onglets" role="tablist" aria-label="Choisir l’outil">
+      <button class="onglet" type="button" role="tab" id="o-minuteur" aria-controls="p-minuteur" data-o="minuteur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/></svg>Minuteur<small></small></button>
+      <button class="onglet" type="button" role="tab" id="o-chrono" aria-controls="p-chrono" data-o="chrono">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8M9.5 2.8h5M12 3v3M18.3 7.2l1.5-1.5"/></svg>Chronomètre<small></small></button>
+      <button class="onglet" type="button" role="tab" id="o-alarme" aria-controls="p-alarme" data-o="alarme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M3.5 7L7 3.8M20.5 7L17 3.8M6.5 18.8L5 21M17.5 18.8L19 21"/></svg>Alarme<small></small></button>
+    </div>
+
+    <section class="carte" id="p-minuteur" role="tabpanel" aria-labelledby="o-minuteur">
+      <p class="cadran" id="m-cadran" role="timer"></p>
+      <div class="barre" id="m-barre" aria-hidden="true"><i></i></div>
+      <p class="etat" id="m-etat"></p>
+      <div class="commandes">
+        <button class="btn btn--go" type="button" id="m-go">Démarrer</button>
+        <button class="btn" type="button" id="m-plus">+ 1 min</button>
+        <button class="btn" type="button" id="m-zero">Remettre à zéro</button>
+      </div>
+      <div class="reglages">
+        <p>Choisissez une durée</p>
+        <div class="durees" id="m-durees"></div>
+        <div class="saisie">
+          <label><input type="number" id="m-h" min="0" max="23" inputmode="numeric"> h</label>
+          <label><input type="number" id="m-m" min="0" max="59" inputmode="numeric"> min</label>
+          <label><input type="number" id="m-s" min="0" max="59" inputmode="numeric"> s</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="carte" id="p-chrono" role="tabpanel" aria-labelledby="o-chrono" hidden>
+      <p class="cadran" id="c-cadran" role="timer"></p>
+      <p class="etat" id="c-etat"></p>
+      <div class="commandes">
+        <button class="btn btn--go" type="button" id="c-go">Démarrer</button>
+        <button class="btn" type="button" id="c-tour">Tour</button>
+        <button class="btn" type="button" id="c-zero">Remettre à zéro</button>
+      </div>
+      <div class="tours" id="c-tours" hidden>
+        <table>
+          <thead><tr><th scope="col">Tour</th><th scope="col">Durée du tour</th><th scope="col">Temps total</th></tr></thead>
+          <tbody id="c-lignes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="carte" id="p-alarme" role="tabpanel" aria-labelledby="o-alarme" hidden>
+      <p class="cadran" id="a-cadran" role="timer"></p>
+      <p class="etat" id="a-etat"></p>
+      <div class="reglages">
+        <div class="saisie">
+          <label>Sonner à <input type="time" id="a-heure"></label>
+          <label>Pour <input type="text" id="a-nom" maxlength="40" placeholder="Rangement, pause…" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="commandes">
+        <button class="btn btn--go" type="button" id="a-go">Activer l’alarme</button>
+      </div>
+    </section>
+
+    <div class="outils">
+      <button class="btn btn--petit" type="button" id="essai">Essayer la sonnerie</button>
+      <button class="btn btn--petit" type="button" id="plein">Plein écran</button>
+    </div>
+
+    <div class="sonne" id="sonne" role="alertdialog" aria-modal="true" aria-labelledby="sonne-titre" aria-describedby="sonne-texte" hidden>
+      <div class="sonne__carte">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M3.5 7L7 3.8M20.5 7L17 3.8M6.5 18.8L5 21M17.5 18.8L19 21"/></svg>
+        <h2 id="sonne-titre"></h2>
+        <p id="sonne-texte"></p>
+        <div class="commandes">
+          <button class="btn btn--stop" type="button" id="sonne-stop">Arrêter</button>
+          <button class="btn" type="button" id="sonne-encore">Encore 1 min</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">Gardez cette page ouverte : la sonnerie ne peut pas se déclencher si l’onglet est fermé ou si l’ordinateur est en veille. Vérifiez le son avec « Essayer la sonnerie ».</p>
+  <p class="sr" id="annonce" aria-live="polite"></p>
+</main>
+<footer class="pied">
+  <div class="pied__base"><span>© 2026 · 2EMNB — Lycée Urbain Vitry</span><span>Dessiné à la main · <a href="licence.html">CC BY-NC-SA 4.0</a> <a class="pied__stat" href="stat.html" title="Statistiques de fréquentation (accès enseignant)" style="padding:0 .55em 1px;border:1.4px solid currentColor;border-radius:9px 11px 8px 10px;text-decoration:none">Stat</a></span><a href="#haut">Haut de page ↑</a></div>
+</footer>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const CLE = 'carnet-minuteur';
+const DUREES = [1, 2, 5, 10, 15, 20, 30, 55];   // minutes proposées
+const dire = t => { $('#annonce').textContent = t; };
+const deux = n => String(n).padStart(2, '0');
+
+/* ---------- état, gardé sur l'ordinateur : un rechargement de la page ne perd rien ---------- */
+const E = {
+  onglet: 'minuteur',
+  m: { duree: 300000, reste: 300000, fin: 0, etat: 'pret' },     // pret | marche | pause | fini
+  c: { marche: false, depart: 0, cumul: 0, tours: [] },
+  a: { quand: 0, heure: '', nom: '' },
+};
+try {
+  const g = JSON.parse(localStorage.getItem(CLE));
+  if (g && g.m && g.c && g.a) { E.onglet = g.onglet || E.onglet; Object.assign(E.m, g.m); Object.assign(E.c, g.c); Object.assign(E.a, g.a); }
+} catch (e) { /* mémoire indisponible : on part de zéro */ }
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e) { /* tant pis */ } };
+
+/* ---------- le cadran : chaque chiffre a sa case, rien ne tremble ---------- */
+function afficher(el, texte) {
+  if (el.dataset.t === texte) return;
+  el.dataset.t = texte;
+  el.innerHTML = [...texte].map(c => `<span class="${c >= '0' && c <= '9' ? 'c' : 's'}" aria-hidden="true">${c}</span>`).join('');
+  el.setAttribute('aria-label', texte);
+}
+const texteReste = ms => {
+  const t = Math.ceil(Math.max(0, ms) / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  return h ? `${h}:${deux(m)}:${deux(s)}` : `${deux(m)}:${deux(s)}`;
+};
+const texteChrono = ms => {
+  const d = Math.floor(ms / 100), t = Math.floor(d / 10), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  return `${h ? h + ':' : ''}${deux(m)}:${deux(s)}.${d % 10}`;
+};
+const heureDe = ts => { const d = new Date(ts); return `${deux(d.getHours())}:${deux(d.getMinutes())}`; };
+
+/* ---------- le son (fabriqué par le navigateur, aucun fichier) ---------- */
+let audio = null;
+function reveillerSon() {   // les navigateurs n'autorisent le son qu'après un geste : on le prépare à chaque appui
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) { audio = null; }
+}
+document.addEventListener('pointerdown', reveillerSon);
+document.addEventListener('keydown', reveillerSon);
+let bips = 0;   // nombre de salves jouées (sert aussi aux essais)
+function salve() {
+  bips++;
+  if (!audio) return;
+  const t0 = audio.currentTime + 0.02;
+  [0, 0.18, 0.36, 0.54].forEach((dec, i) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = i % 2 ? 1175 : 880;
+    g.gain.setValueAtTime(0.0001, t0 + dec);
+    g.gain.exponentialRampToValueAtTime(0.22, t0 + dec + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dec + 0.14);
+    o.connect(g).connect(audio.destination);
+    o.start(t0 + dec); o.stop(t0 + dec + 0.16);
+  });
+}
+
+/* ---------- la sonnerie ---------- */
+let sonnerie = null;   // { depuis, dernier, retour }
+function sonner(titre, texte) {
+  const retour = sonnerie ? sonnerie.retour : document.activeElement;
+  sonnerie = { depuis: Date.now(), dernier: Date.now(), retour };
+  $('#sonne-titre').textContent = titre;
+  $('#sonne-texte').textContent = texte;
+  $('#sonne').hidden = false;
+  $('#sonne-stop').focus();
+  reveillerSon(); salve();
+}
+function arreterSonnerie() {
+  if (!sonnerie) return;
+  const r = sonnerie.retour; sonnerie = null;
+  $('#sonne').hidden = true;
+  if (E.m.etat === 'fini') mZero();
+  if (r && r.focus) r.focus({ preventScroll: true });
+}
+$('#sonne-stop').addEventListener('click', arreterSonnerie);
+$('#sonne-encore').addEventListener('click', () => {
+  arreterSonnerie();
+  Object.assign(E.m, { duree: 60000, reste: 60000, fin: Date.now() + 60000, etat: 'marche' });
+  choisirOnglet('minuteur'); dire('Encore une minute.');
+});
+$('#essai').addEventListener('click', () => { reveillerSon(); salve(); dire('Sonnerie d’essai.'); });
+
+/* ---------- les onglets ---------- */
+const ONGLETS = ['minuteur', 'chrono', 'alarme'];
+function choisirOnglet(o, avecFocus) {
+  if (!ONGLETS.includes(o)) o = 'minuteur';
+  E.onglet = o;
+  ONGLETS.forEach(n => {
+    const b = $('#o-' + n), actif = n === o;
+    b.setAttribute('aria-selected', String(actif));
+    b.tabIndex = actif ? 0 : -1;
+    $('#p-' + n).hidden = !actif;
+    if (actif && avecFocus) b.focus();
+  });
+  garder(); peindre();
+}
+ONGLETS.forEach((n, i) => {
+  $('#o-' + n).addEventListener('click', () => choisirOnglet(n));
+  $('#o-' + n).addEventListener('keydown', e => {
+    const pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (pas) { e.preventDefault(); choisirOnglet(ONGLETS[(i + pas + 3) % 3], true); }
+  });
+});
+
+/* ---------- le minuteur ---------- */
+$('#m-durees').innerHTML = DUREES.map(n => `<button class="btn btn--petit" type="button" data-min="${n}" aria-pressed="false">${n} min</button>`).join('');
+function champs() {   // recopie la durée dans les trois cases
+  const t = Math.round(E.m.duree / 1000);
+  $('#m-h').value = Math.floor(t / 3600); $('#m-m').value = Math.floor(t / 60) % 60; $('#m-s').value = t % 60;
+}
+function mRegler(ms) { Object.assign(E.m, { duree: ms, reste: ms, fin: 0, etat: 'pret' }); garder(); peindre(); }
+function mZero() { mRegler(E.m.duree); champs(); }
+function mDemarrerPause() {
+  if (E.m.etat === 'marche') {
+    E.m.reste = Math.max(0, E.m.fin - Date.now()); E.m.etat = 'pause'; dire('Minuteur en pause.');
+  } else {
+    if (E.m.etat === 'fini') E.m.reste = E.m.duree;
+    if (E.m.reste <= 0) { dire('Choisissez d’abord une durée.'); $('#m-m').focus(); return; }
+    E.m.fin = Date.now() + E.m.reste; E.m.etat = 'marche'; dire('Minuteur démarré.');
+  }
+  garder(); peindre();
+}
+$('#m-go').addEventListener('click', mDemarrerPause);
+$('#m-zero').addEventListener('click', () => { mZero(); dire('Minuteur remis à zéro.'); });
+$('#m-plus').addEventListener('click', () => {
+  if (E.m.etat === 'marche') { E.m.fin += 60000; E.m.duree += 60000; }
+  else if (E.m.etat === 'pause') { E.m.reste += 60000; E.m.duree += 60000; }
+  else { mRegler(E.m.duree + 60000); champs(); }
+  garder(); peindre(); dire('Une minute ajoutée.');
+});
+$('#m-durees').addEventListener('click', e => {
+  const b = e.target.closest('[data-min]'); if (!b) return;
+  mRegler(b.dataset.min * 60000); champs(); dire(`Durée réglée sur ${b.dataset.min} minutes.`);
+});
+['#m-h', '#m-m', '#m-s'].forEach(s => {
+  $(s).addEventListener('input', () => {
+    const v = (id, max) => Math.min(max, Math.max(0, Math.floor(+$(id).value || 0)));
+    mRegler((v('#m-h', 23) * 3600 + v('#m-m', 59) * 60 + v('#m-s', 59)) * 1000);
+  });
+  $(s).addEventListener('change', champs);
+});
+
+/* ---------- le chronomètre ---------- */
+const cTemps = () => E.c.cumul + (E.c.marche ? Date.now() - E.c.depart : 0);
+function cDemarrerPause() {
+  if (E.c.marche) { E.c.cumul = cTemps(); E.c.marche = false; dire('Chronomètre en pause : ' + texteChrono(E.c.cumul)); }
+  else { E.c.depart = Date.now(); E.c.marche = true; dire('Chronomètre démarré.'); }
+  garder(); peindre();
+}
+function lignes() {
+  $('#c-tours').hidden = !E.c.tours.length;
+  $('#c-lignes').innerHTML = E.c.tours.map((t, i) => `<tr><td>${i + 1}</td><td>${texteChrono(t - (E.c.tours[i - 1] || 0))}</td><td>${texteChrono(t)}</td></tr>`).reverse().join('');
+}
+$('#c-go').addEventListener('click', cDemarrerPause);
+$('#c-tour').addEventListener('click', () => {
+  if (!E.c.marche) return;
+  E.c.tours.push(cTemps()); garder(); lignes(); dire('Tour ' + E.c.tours.length + ' noté.');
+});
+$('#c-zero').addEventListener('click', () => { Object.assign(E.c, { marche: false, depart: 0, cumul: 0, tours: [] }); garder(); lignes(); peindre(); dire('Chronomètre remis à zéro.'); });
+
+/* ---------- l'alarme ---------- */
+function prochaine(hhmm) {   // la prochaine fois qu'il sera cette heure-là (aujourd'hui, sinon demain)
+  const [h, m] = hhmm.split(':').map(Number), d = new Date();
+  d.setHours(h, m, 0, 0);
+  if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+$('#a-go').addEventListener('click', () => {
+  if (E.a.quand) { E.a.quand = 0; garder(); peindre(); dire('Alarme annulée.'); return; }
+  const h = $('#a-heure').value;
+  if (!h) { dire('Indiquez d’abord une heure.'); $('#a-etat').textContent = 'Indiquez d’abord une heure.'; $('#a-heure').focus(); return; }
+  Object.assign(E.a, { heure: h, nom: $('#a-nom').value.trim(), quand: prochaine(h) });
+  garder(); peindre(); dire('Alarme réglée sur ' + h + '.');
+});
+['#a-heure', '#a-nom'].forEach(s => $(s).addEventListener('input', () => {
+  if (E.a.quand) return;
+  E.a.heure = $('#a-heure').value; E.a.nom = $('#a-nom').value; garder();
+  peindre();
+}));
+function dans(ms) {
+  const t = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(t / 60), m = t % 60;
+  return h ? `${h} h ${deux(m)}` : `${m} min`;
+}
+
+/* ---------- l'affichage ---------- */
+function peindre() {
+  const now = Date.now(), m = E.m;
+  const reste = m.etat === 'marche' ? m.fin - now : m.etat === 'fini' ? 0 : m.reste;
+  afficher($('#m-cadran'), texteReste(reste));
+  const part = m.duree ? Math.min(1, Math.max(0, reste / m.duree)) : 0;
+  $('#m-barre i').style.transform = `scaleX(${part})`;
+  $('#m-barre').classList.toggle('peu', part <= 0.1 && m.etat !== 'pret');
+  $('#m-etat').textContent = m.etat === 'marche' ? `Fin à ${heureDe(m.fin)}` : m.etat === 'pause' ? 'En pause' : m.etat === 'fini' ? 'Temps écoulé' : 'Prêt';
+  $('#m-go').textContent = m.etat === 'marche' ? 'Pause' : m.etat === 'pause' ? 'Reprendre' : 'Démarrer';
+  document.querySelectorAll('#m-durees [data-min]').forEach(b => b.setAttribute('aria-pressed', String(m.duree === b.dataset.min * 60000)));
+
+  const c = cTemps();
+  afficher($('#c-cadran'), texteChrono(c));
+  $('#c-etat').textContent = E.c.marche ? 'En marche' : c ? 'En pause' : 'Prêt';
+  $('#c-go').textContent = E.c.marche ? 'Pause' : c ? 'Reprendre' : 'Démarrer';
+  $('#c-tour').disabled = !E.c.marche;
+
+  const d = new Date(now);
+  afficher($('#a-cadran'), `${deux(d.getHours())}:${deux(d.getMinutes())}:${deux(d.getSeconds())}`);
+  const a = E.a;
+  if (a.quand) {
+    const demain = new Date(a.quand).getDate() !== d.getDate();
+    $('#a-etat').textContent = `Sonnera ${demain ? 'demain ' : ''}à ${a.heure}${a.nom ? ' · ' + a.nom : ''} (dans ${dans(a.quand - now)})`;
+  } else if ($('#a-etat').textContent !== 'Indiquez d’abord une heure.' || $('#a-heure').value) {
+    $('#a-etat').textContent = 'Aucune alarme réglée';
+  }
+  $('#a-go').textContent = a.quand ? 'Annuler l’alarme' : 'Activer l’alarme';
+  $('#a-go').className = 'btn ' + (a.quand ? 'btn--stop' : 'btn--go');
+  $('#a-heure').disabled = $('#a-nom').disabled = !!a.quand;
+
+  // chaque onglet rappelle ce qui tourne, même quand on regarde un autre
+  const enCours = {
+    minuteur: m.etat === 'marche' || m.etat === 'pause' ? texteReste(reste) : '',
+    chrono: c ? texteChrono(c).slice(0, -2) : '',
+    alarme: a.quand ? a.heure : '',
+  };
+  ONGLETS.forEach(n => { const s = $('#o-' + n + ' small'); if (s.textContent !== enCours[n]) s.textContent = enCours[n]; });
+  const titre = sonnerie ? $('#sonne-titre').textContent : m.etat === 'marche' ? texteReste(reste) + ' · Minuteur' : 'Minuteur, chronomètre et alarme · 2EMNB';
+  if (document.title !== titre) document.title = titre;
+}
+
+/* ---------- l'horloge : elle compare à l'heure réelle, elle ne dérive pas ---------- */
+function battre() {
+  const now = Date.now();
+  if (E.m.etat === 'marche' && now >= E.m.fin) {
+    E.m.etat = 'fini'; E.m.reste = 0; garder();
+    sonner('Temps écoulé !', `Le minuteur de ${texteReste(E.m.duree)} est terminé.`);
+  }
+  if (E.a.quand && now >= E.a.quand) {
+    const { heure, nom } = E.a;
+    E.a.quand = 0; garder();
+    sonner(nom || 'C’est l’heure !', `Alarme de ${heure}.`);
+  }
+  if (sonnerie && now - sonnerie.dernier >= 1400 && now - sonnerie.depuis < 60000) { sonnerie.dernier = now; salve(); }   // le son se tait au bout d'une minute
+  peindre();
+  veiller(E.m.etat === 'marche' || E.c.marche || !!E.a.quand);
+}
+
+/* l'écran reste allumé tant que quelque chose tourne (si le navigateur le permet) */
+let verrou = null, demande = false;
+function veiller(oui) {
+  if (!('wakeLock' in navigator) || demande) return;
+  if (oui && !verrou && document.visibilityState === 'visible') {
+    demande = true;
+    navigator.wakeLock.request('screen').then(v => { verrou = v; v.addEventListener('release', () => { verrou = null; }); demande = false; }, () => { setTimeout(() => { demande = false; }, 30000); });
+  } else if (!oui && verrou) { verrou.release(); verrou = null; }
+}
+
+/* ---------- plein écran et clavier ---------- */
+const outil = $('#outil');
+if (!outil.requestFullscreen) $('#plein').hidden = true;
+$('#plein').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else outil.requestFullscreen(); });
+document.addEventListener('fullscreenchange', () => { $('#plein').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; });
+document.addEventListener('keydown', e => {
+  if (sonnerie) { if (e.key === 'Escape') arreterSonnerie(); return; }
+  if (e.code !== 'Space' || e.target.closest('button,input,a')) return;   // barre d'espace : démarrer ou mettre en pause
+  e.preventDefault();
+  if (E.onglet === 'minuteur') mDemarrerPause(); else if (E.onglet === 'chrono') cDemarrerPause();
+});
+
+/* ---------- démarrage ---------- */
+// un minuteur ou une alarme dépassés depuis plus d'une heure (page rouverte le lendemain) : on n'en parle plus
+if (E.m.etat === 'marche' && Date.now() - E.m.fin > 3600000) Object.assign(E.m, { etat: 'pret', reste: E.m.duree, fin: 0 });
+if (E.m.etat === 'fini') Object.assign(E.m, { etat: 'pret', reste: E.m.duree, fin: 0 });
+if (E.a.quand && Date.now() - E.a.quand > 3600000) E.a.quand = 0;
+$('#a-heure').value = E.a.heure; $('#a-nom').value = E.a.nom;
+champs(); lignes(); choisirOnglet(E.onglet);
+// le battement vient d'un « travailleur » à part : le navigateur le ralentit moins quand l'onglet est caché
+try {
+  const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},100)'], { type: 'text/javascript' })));
+  w.onmessage = battre;
+  w.onerror = () => { w.terminate(); setInterval(battre, 100); };
+} catch (e) { setInterval(battre, 100); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) battre(); });
+battre();
+</script>
+<!--stat--><script src="stats.js"></script><!--/stat--></body>
+</html>
