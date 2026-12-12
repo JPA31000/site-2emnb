@@ -597,6 +597,33 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
   .dock__liste .dock__sep{display:none}
   .dock__lien{width:78px;font-size:12px}
 }
+/* ---------- le volet : une liste horizontale qui se déploie à gauche d'un raccourci ---------- */
+.dock__lien[aria-haspopup]{position:relative}
+.dock__lien[aria-haspopup]::before{content:"";position:absolute;left:1px;top:50%;width:5px;height:5px;border-left:1.6px solid var(--ton);border-bottom:1.6px solid var(--ton);transform:translateY(-50%) rotate(45deg)}
+.dock__lien[aria-expanded="true"]{border-color:var(--ton);background:color-mix(in srgb,var(--ton) 14%,var(--fiche))}
+.dock__vol{position:absolute;right:100%;top:0;width:max-content;max-width:calc(100vw - 104px);padding-right:9px}   /* le bord transparent relie le bouton à la liste : la souris peut y aller sans la perdre */
+.dock__vol-carte{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;padding:7px;background:var(--fiche);border:1.5px solid var(--gr);border-radius:13px 17px 12px 16px;box-shadow:var(--ombre)}
+.dock__vol-titre{font:400 15px/1.15 var(--main);color:var(--rouge);text-decoration:none;max-width:11em;padding:2px 6px 2px 2px;text-align:right}
+.dock__vol-titre:hover,.dock__vol-titre:focus-visible{text-decoration:underline}
+.dock__vol ul{display:contents;list-style:none}
+.dock__vol li{display:block}
+.dock__puce{--ca:var(--bleu);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;padding:3px 2px;text-align:center;font:400 11.5px/1.08 var(--main);color:var(--gr);text-decoration:none;border:1.4px solid color-mix(in srgb,var(--ca) 45%,#fff);border-radius:9px 12px 8px 11px;transition:background .2s,border-color .2s,transform .35s var(--e-ressort)}
+.dock__puce>svg{flex:none;width:23px;height:23px;fill:none;stroke:var(--ca);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:url(#crayon)}
+.dock__puce:hover,.dock__puce:focus-visible{background:color-mix(in srgb,var(--ca) 14%,var(--fiche));border-color:var(--ca);transform:translateY(-3px)}
+.dock__puce i{position:absolute;top:1px;font:400 11px/1 var(--texte);color:var(--gr2)}
+.dock__puce i.ext{right:4px}
+.dock__puce i.verrou{left:3px}
+.dock__puce i svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
+.dock__vol-retour{display:none}
+@media (min-width:901px) and (max-width:1439px){.dock__vol{max-width:calc(100vw - 72px);padding-right:6px}.dock__vol-carte{gap:4px;padding:6px}.dock__puce{width:58px;height:58px;font-size:10.5px}.dock__puce>svg{width:20px;height:20px}.dock__vol-titre{font-size:13px;max-width:8em}}
+@media (max-width:900px){
+  .dock__vol{position:static;order:1;width:auto;max-width:min(360px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;padding:0}
+  .dock__vol-carte{justify-content:flex-start;padding:10px}
+  .dock__vol-titre{flex:1 1 100%;max-width:none;text-align:left}
+  .dock__vol-retour{display:block;flex:1 1 100%;padding:6px 2px 0;font:400 15px var(--main);color:var(--gr2);text-align:left;background:none;border:0;border-top:1.5px dashed var(--gr3);cursor:pointer}
+  .dock__puce{width:74px;height:74px;font-size:12px}
+  .dock.sous .dock__liste{display:none}
+}
 @media print{.dock{display:none}}
 .noscript{position:relative;z-index:200;max-width:640px;margin:90px auto;padding:24px;background:var(--fiche);text-align:center}
 .noscript a{color:var(--bleu);text-decoration:underline}
@@ -635,6 +662,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 <nav class="dock" id="dock" aria-label="Raccourcis des chapitres">
   <button class="dock__bouton" type="button" aria-expanded="false" aria-controls="dock-liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/></svg><span>Chapitres</span></button>
   <ul class="dock__liste" id="dock-liste"></ul>
+  <div class="dock__vol" id="dock-vol" hidden></div>
 </nav>
 <div class="mmenu" id="mmenu" hidden>
   <a href="#projets" style="--i:0"><span>01</span>Projets</a>
@@ -987,9 +1015,10 @@ const DONNEES = {
       { nom: 'Du CCTP au jumeau numérique en 90 secondes', url: 'animation-cctp-jumeau.html', resume: 'Le CCTP, la maquette numérique et le jumeau numérique' },
     ] },
 
+  // court : le nom raccourci, sur les boutons carrés des listes déployées à droite de l'écran
   // Mon espace — taille : 'xl' (grande), 'large' (deux colonnes) ou rien ; groupe : 'applis' = premier rang (« workflow numérique »), sinon « Tout pour travailler »
   espace: [
-    { nom: 'BIM Éducation', etiq: 'Maquette numérique', groupe: 'applis', visuel: 'bim', couleur: 'cyan', url: 'bim-education.html',   // page du carnet
+    { nom: 'BIM Éducation', court: 'BIM Éduc', etiq: 'Maquette numérique', groupe: 'applis', visuel: 'bim', couleur: 'cyan', url: 'bim-education.html',   // page du carnet
       resume: 'Une application pour toi, où tu pourras créer tes premières maquettes numériques, modéliser en 3D avec des informations techniques associées… les premiers pas vers la méthode de travail dénommée BIM (Building Information Model).' },
     { nom: 'Pas à pas', etiq: 'À garder sous la main', groupe: 'applis', visuel: 'livret', couleur: 'violet', url: 'pas-a-pas.html',   // page du carnet ; le pas à pas accompagne BIM Éducation : il reste juste après
       resume: 'Votre livret de seconde EMNB.' },
@@ -997,25 +1026,26 @@ const DONNEES = {
       resume: 'Une application pour comprendre la photogrammétrie : des photos au nuage de points, au modèle 3D puis au gaussian splatting. Ouvre deux projets déjà calculés, tourne autour, mesure, regarde la vidéo et lis le cours. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'Model Educ', etiq: 'Impression 3D', groupe: 'applis', visuel: 'model', couleur: 'vert', url: 'https://jpa31000.github.io/Model_Educ/',   // appli en ligne (dépôt Model_Educ)
       resume: 'Une application pour essayer sept façons de modéliser en 3D : courbes, subdivision, surfaces implicites, voxels, solides, maillage, paramétrique. Vérifie si ta pièce est imprimable, regarde ses couches et exporte-la en STL. Un outil pédagogique, pas un logiciel professionnel.' },
-    { nom: 'Model Educ Studio', etiq: 'Modélisation 3D', groupe: 'applis', visuel: 'studio', couleur: 'orange', url: 'https://jpa31000.github.io/3DModel_Educ/',   // appli en ligne (dépôt 3DModel_Educ)
+    { nom: 'Model Educ Studio', court: 'Studio', etiq: 'Modélisation 3D', groupe: 'applis', visuel: 'studio', couleur: 'orange', url: 'https://jpa31000.github.io/3DModel_Educ/',   // appli en ligne (dépôt 3DModel_Educ)
       resume: 'Un atelier de modélisation 3D avec ruban d’outils, fenêtre Propriétés et arborescence. Pose des solides, des courbes, des voxels sur le plateau, perce, fusionne, et regarde ta pièce dans une à quatre fenêtres : 3D, plan, face, côté, section. Contrôle d’impression et export STL. Un outil pédagogique, pas un logiciel professionnel.' },
-    { nom: 'Atelier Nuages 3D', etiq: 'Nuages de points', groupe: 'applis', visuel: 'nuages', couleur: 'cyan', url: 'https://jpa31000.github.io/atelier-nuages-3d/',   // appli en ligne (dépôt atelier-nuages-3d)
+    { nom: 'Atelier Nuages 3D', court: 'Nuages 3D', etiq: 'Nuages de points', groupe: 'applis', visuel: 'nuages', couleur: 'cyan', url: 'https://jpa31000.github.io/atelier-nuages-3d/',   // appli en ligne (dépôt atelier-nuages-3d)
       resume: 'Importe, visualise, assemble, nettoie et exporte des nuages de points (LAS, LAZ, E57, PLY, XYZ) avec leurs panoramiques 360°, directement dans le navigateur. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'DCE Educ', etiq: 'Appel d’offres', groupe: 'applis', visuel: 'dce', couleur: 'violet', url: 'https://jpa31000.github.io/DCE_EDUC/',   // appli en ligne (dépôt DCE_EDUC, en majuscules)
       resume: 'Étudie un dossier de consultation comme une entreprise : la maquette numérique IFC du projet est reliée, famille d’ouvrages par famille d’ouvrages, aux articles du CCTP et aux lignes du CDPGF. Compare les quantités du maître d’œuvre à celles mesurées sur la maquette. Ouvre l’exemple de l’école Fleurance ou dépose ton dossier. Un outil pédagogique, pas un logiciel professionnel.' },
-    { nom: 'CartMap Educ', etiq: 'Carte mentale', groupe: 'applis', visuel: 'carte', couleur: 'vert', url: 'https://jpa31000.github.io/CartMap_Educ/',   // appli en ligne (dépôt CartMap_Educ)
+    { nom: 'CartMap Educ', court: 'CartMap', etiq: 'Carte mentale', groupe: 'applis', visuel: 'carte', couleur: 'vert', url: 'https://jpa31000.github.io/CartMap_Educ/',   // appli en ligne (dépôt CartMap_Educ)
       resume: 'Ouvre un PDF de cours ou un CCTP : le texte est mis en Markdown tout seul, puis devient une carte mentale en arbre, sur deux côtés ou en organigramme. Plie, déplie, renomme, ajoute tes idées et exporte ta carte en image. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'PFMP', etiq: 'Stages 2026-2027', visuel: 'pfmp', couleur: 'orange', url: 'pfmp.html',   // page du carnet (le dossier Drive des PFMP s’ouvre depuis la page)
       resume: 'Dates, CV, mail à l’entreprise, convention : tout pour préparer vos deux PFMP.' },
     { nom: 'Rendu', etiq: 'Dossier Drive', visuel: 'rendu', couleur: 'violet', url: 'https://drive.google.com/drive/folders/1nXNi4qjC1mdMxLex89h6b1lY2WjYfryr?usp=sharing',
       resume: 'Le dossier partagé des rendus.' },
-    { nom: 'Évaluations', etiq: 'Espace réservé', taille: 'large', visuel: 'eval', couleur: 'vert', url: WIX + 'evaluation', protege: true,
+    { nom: 'Évaluations', court: 'Évals', etiq: 'Espace réservé', taille: 'large', visuel: 'eval', couleur: 'vert', url: WIX + 'evaluation', protege: true,
       resume: 'Les évaluations de la classe, accessibles avec le mot de passe donné en cours.' },
     { nom: 'Portfolio', etiq: 'Carnet de bord', taille: 'large', visuel: 'porto', couleur: 'cyan', url: 'portfolio.html',   // page du carnet
       resume: 'Votre mémoire de lycéen : ce que vous avez fait, découvert et appris, jour après jour.' },
   ],
 
-  // Raccourcis des chapitres, à droite de l'écran. seq : la séquence à ouvrir sur cette page ; sep : un trait de séparation
+  // Raccourcis des chapitres, à droite de l'écran. seq : la séquence à ouvrir sur cette page ; sep : un trait de séparation ;
+  // volet : la liste qui se déploie vers la gauche ('applis', 'travail' = « Tout pour travailler », 'ateliers' = co-interventions et projets à part)
   raccourcis: [
     { court: 'Cahier de texte', nom: 'Cahier de texte', icone: 'cahier', ton: 'bleu', url: 'cahier-de-texte.html?n=2emnb' },
     { sep: true },
@@ -1024,24 +1054,24 @@ const DONNEES = {
     { court: 'Seq3', seq: 'SQ03', ton: 'rouge' },
     { court: 'Seq4', seq: 'SQ04', ton: 'rouge' },
     { sep: true },
-    { court: 'Synthèses', nom: 'Synthèses de cours', icone: 'savoirs', ton: 'vert', url: 'syntheses.html' },
-    { court: 'BIM Éduc', nom: 'BIM Éducation', icone: 'cube', ton: 'bleu', url: 'bim-education.html' },
+    { court: 'Synthèses', nom: 'Synthèses de cours', icone: 'savoirs', ton: 'vert', url: 'syntheses.html', volet: 'travail' },
+    { court: 'BIM Éduc', nom: 'BIM Éducation', icone: 'cube', ton: 'bleu', url: 'bim-education.html', volet: 'applis' },
     { sep: true },
-    { court: 'Co-inter maths', nom: 'Co-intervention maths', icone: 'mesure', ton: 'orange', url: 'https://sites.google.com/view/emnbco-inter/ma-terrasse' },
-    { court: 'Co-inter français', nom: 'Co-intervention français', icone: 'crayon', ton: 'violet', url: 'https://sites.google.com/view/co-inter-lh/accueil' },
+    { court: 'Co-inter maths', nom: 'Co-intervention maths', icone: 'mesure', ton: 'orange', url: 'https://sites.google.com/view/emnbco-inter/ma-terrasse', volet: 'ateliers' },
+    { court: 'Co-inter français', nom: 'Co-intervention français', icone: 'crayon', ton: 'violet', url: 'https://sites.google.com/view/co-inter-lh/accueil', volet: 'ateliers' },
   ],
 
   // Ateliers, co-interventions et projets à part
   ateliers: [
     { nom: 'Ma terrasse', etiq: 'Co-intervention maths', visuel: 'terrasse', couleur: 'orange', url: 'https://sites.google.com/view/emnbco-inter/ma-terrasse',
       resume: 'Le projet de la terrasse : mesurer, calculer des surfaces, chiffrer.' },
-    { nom: 'La terrasse en 3D', etiq: 'Version interactive', visuel: 'terrasse3d', couleur: 'cyan', url: 'https://claude.ai/artifact/VmnK54QpzUtifu2ARSF2Dr',
+    { nom: 'La terrasse en 3D', court: 'Terrasse 3D', etiq: 'Version interactive', visuel: 'terrasse3d', couleur: 'cyan', url: 'https://claude.ai/artifact/VmnK54QpzUtifu2ARSF2Dr',
       resume: 'La terrasse de M. Clauteir en maquette 3D, pour s’exercer au métré.' },
     { nom: 'Co-inter français', etiq: 'Co-intervention français', visuel: 'plume', couleur: 'violet', url: 'https://sites.google.com/view/co-inter-lh/accueil',
       resume: 'Le site de la co-intervention en français.' },
-    { nom: 'Rives de la Garonne', etiq: 'Maquette 3D', visuel: 'pont', couleur: 'cyan', url: 'https://claude.ai/artifact/DBX8BaU5ys8tDzkVvG3xHy',
+    { nom: 'Rives de la Garonne', court: 'Garonne', etiq: 'Maquette 3D', visuel: 'pont', couleur: 'cyan', url: 'https://claude.ai/artifact/DBX8BaU5ys8tDzkVvG3xHy',
       resume: 'Les deux rives du Pont-Neuf de Toulouse, de 1700 à aujourd’hui.' },
-    { nom: 'Crèche Roseraie', etiq: 'SO_PAR', visuel: 'creche', couleur: 'vert', url: 'https://profgcce1.wixsite.com/creros',
+    { nom: 'Crèche Roseraie', court: 'Crèche', etiq: 'SO_PAR', visuel: 'creche', couleur: 'vert', url: 'https://profgcce1.wixsite.com/creros',
       resume: 'Une crèche à Toulouse : le DCE, les pièces graphiques et les photos de chantier.' },
     { nom: 'AFPA EDL', etiq: 'Maquette BIM', visuel: 'maison', couleur: 'violet', url: 'https://claude.ai/public/artifacts/1243c4d0-0bf6-41ac-aed0-06144db0273e',
       resume: 'Une maquette numérique BIM à explorer.' },
@@ -2267,15 +2297,101 @@ function initRaccourcis() {
       return `<li><a class="dock__lien" href="#pj-${o.i}" data-seq="${o.i}" ${ton} title="${esc(titre)}" aria-label="${esc(titre)}">${rond(num)}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
     }
     const dedans = interne(r.url), dessin = r.icone === 'crayon' ? `<svg viewBox="0 0 24 24" aria-hidden="true">${crayon}</svg>` : icone(r.icone);
-    return `<li><a class="dock__lien" ${dedans ? `href="${esc(r.url)}"` : ext(r.url)} ${ton} title="${esc(r.nom)}" aria-label="${esc(r.nom)}${dedans ? '' : ' (nouvel onglet)'}">${dessin}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
+    const deploie = r.volet ? `data-volet="${r.volet}" aria-haspopup="true" aria-expanded="false" aria-controls="dock-vol"` : `title="${esc(r.nom)}"`;   // pas d'infobulle là où la liste se déploie
+    return `<li><a class="dock__lien" ${dedans ? `href="${esc(r.url)}"` : ext(r.url)} ${ton} ${deploie} aria-label="${esc(r.nom)}${dedans ? '' : ' (nouvel onglet)'}">${dessin}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
   }).join('');
+  // le volet : titre et lien de chaque étiquette d'un chapitre, en ligne, vers la gauche
+  const VOLETS = {
+    applis: { titre: 'Les applications', ancre: '#espace', cartes: () => DONNEES.espace.filter(c => c.groupe === 'applis') },
+    travail: { titre: 'Tout pour travailler, au même endroit', ancre: '#t-travail', cartes: () => [{ nom: 'Synthèses de cours', url: DONNEES.syntheses.url, couleur: 'vert' }, ...DONNEES.espace.filter(c => c.groupe !== 'applis')] },
+    ateliers: { titre: 'Co-interventions et projets à part', ancre: '#ateliers', cartes: () => DONNEES.ateliers },
+  };
+  const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
+  let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
+  // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
+  const PICTOS = { bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
+    model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
+    studio: '<circle cx="8" cy="15.5" r="5"/><path d="M14 6c0-1.4 1.6-2.5 3.5-2.5S21 4.6 21 6v8c0 1.4-1.6 2.5-3.5 2.5S14 15.4 14 14zM14 6c0 1.4 1.6 2.5 3.5 2.5S21 7.4 21 6"/>',
+    carte: '<circle cx="5.5" cy="12" r="2.8"/><circle cx="18.5" cy="4.8" r="2.2"/><circle cx="18.5" cy="12" r="2.2"/><circle cx="18.5" cy="19.2" r="2.2"/><path d="M8.3 12h8M7.8 10.2l8.6-4.6M7.8 13.8l8.6 4.6"/>',
+    plume: crayon,
+    pont: '<path d="M2 8.5h20M4 8.5V20M20 8.5V20M4 20c0-10 16-10 16 0M12 8.5v4"/>',
+    maison: '<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/>' };
+  const picto = c => {
+    if (!c.visuel) return icone('savoirs');   // « Synthèses de cours »
+    const p = PICTOS[c.visuel] || 'fleche';
+    return p[0] === '<' ? `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>` : icone(p);
+  };
+  const puce = c => {
+    const dedans = interne(c.url);
+    const court = c.court || c.nom, complet = c.nom + (dedans ? '' : ' (nouvel onglet)') + (c.protege ? ', espace réservé' : '');
+    return `<li><a class="dock__puce" ${dedans ? `href="${esc(c.url)}"` : ext(c.url)} style="--ca:${COUL[c.couleur] || 'var(--bleu)'}" title="${esc(c.nom)}" aria-label="${esc(complet)}">${c.protege ? `<i class="verrou">${icone('verrou')}</i>` : ''}${dedans ? '' : '<i class="ext" aria-hidden="true">↗</i>'}${picto(c)}<span aria-hidden="true">${esc(court)}</span></a></li>`;
+  };
+  const placer = () => {   // à hauteur du raccourci, sans sortir de l'écran
+    if (!ouvert || etroit.matches) { vol.style.top = vol.style.maxWidth = ''; return; }
+    const d = dock.getBoundingClientRect(), r = ouvert.getBoundingClientRect();
+    vol.style.maxWidth = Math.floor(d.left - 6) + 'px';   // toute la place à gauche du groupe, pas plus
+    const h = vol.offsetHeight;
+    const haut = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, innerHeight - h - 8));
+    vol.style.top = (haut - d.top) + 'px';
+  };
+  const fermerVol = () => {
+    clearTimeout(minuterie);
+    if (ouvert) ouvert.setAttribute('aria-expanded', 'false');
+    ouvert = null; vol.hidden = true; dock.classList.remove('sous');
+  };
+  const ouvrirVol = a => {
+    clearTimeout(minuterie);
+    if (ouvert === a) return;
+    fermerVol();
+    const v = VOLETS[a.dataset.volet]; if (!v) return;
+    ouvert = a; a.setAttribute('aria-expanded', 'true');
+    vol.style.setProperty('--ton', a.style.getPropertyValue('--ton'));
+    vol.innerHTML = `<div class="dock__vol-carte" role="group" aria-label="${esc(v.titre)}"><a class="dock__vol-titre" href="${v.ancre}">${esc(v.titre)}</a><ul>${v.cartes().map(puce).join('')}</ul><button class="dock__vol-retour" type="button">← Les chapitres</button></div>`;
+    vol.hidden = false;
+    if (etroit.matches) dock.classList.add('sous');
+    placer();
+  };
+  const plusTard = (f, ms) => { clearTimeout(minuterie); minuterie = setTimeout(f, ms); };
+  liste.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse' || etroit.matches) return;
+    const a = e.target.closest('.dock__lien'); if (!a) return;
+    if (a.dataset.volet) { if (ouvert && ouvert !== a) plusTard(() => ouvrirVol(a), 90); else ouvrirVol(a); }
+    else if (ouvert) plusTard(fermerVol, 180);
+  });
+  vol.addEventListener('pointerenter', () => clearTimeout(minuterie));
+  dock.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !etroit.matches && ouvert) plusTard(fermerVol, 300); });
+  dock.addEventListener('focusin', e => {
+    const a = e.target.closest('.dock__lien'); if (muet || !a || !a.matches(':focus-visible')) return;
+    if (a.dataset.volet && !etroit.matches) ouvrirVol(a); else if (!a.dataset.volet) fermerVol();
+  });
+  dock.addEventListener('focusout', e => { if (e.relatedTarget && !dock.contains(e.relatedTarget)) fermerVol(); });
+  dock.addEventListener('keydown', e => {   // au clavier : la liste vient juste après son bouton
+    if (!ouvert) return;
+    const liens = $$('a', vol), i = liens.indexOf(document.activeElement);
+    if (e.key === 'Escape') { const a = ouvert; fermerVol(); muet = true; a.focus(); muet = false; e.stopPropagation(); return; }
+    if (e.key === 'ArrowLeft' && document.activeElement === ouvert) { e.preventDefault(); liens[liens.length - 1].focus(); return; }
+    if (e.key !== 'Tab') return;
+    if (document.activeElement === ouvert && !e.shiftKey) { e.preventDefault(); liens[0].focus(); }
+    else if (i === 0 && e.shiftKey) { e.preventDefault(); ouvert.focus(); }
+    else if (i === liens.length - 1 && !e.shiftKey) {
+      const tous = $$('.dock__lien', liste), suivant = tous[tous.indexOf(ouvert) + 1];
+      if (suivant) { e.preventDefault(); fermerVol(); suivant.focus(); }
+    }
+  });
+  vol.addEventListener('click', e => {
+    if (e.target.closest('.dock__vol-retour')) { e.stopPropagation(); const a = ouvert; fermerVol(); a.focus(); return; }
+    if (e.target.closest('a')) { fermerVol(); fermer(); }
+  });
+  addEventListener('resize', fermerVol);
   const fermer = () => { dock.classList.remove('ouvert'); bouton.setAttribute('aria-expanded', 'false'); };
-  bouton.addEventListener('click', () => { const v = !dock.classList.contains('ouvert'); dock.classList.toggle('ouvert', v); bouton.setAttribute('aria-expanded', String(v)); });
-  document.addEventListener('click', e => { if (!dock.contains(e.target)) fermer(); });
+  bouton.addEventListener('click', () => { fermerVol(); const v = !dock.classList.contains('ouvert'); dock.classList.toggle('ouvert', v); bouton.setAttribute('aria-expanded', String(v)); });
+  document.addEventListener('click', e => { if (!dock.contains(e.target)) { fermer(); fermerVol(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('ouvert')) { fermer(); bouton.focus(); } });
   liste.addEventListener('click', e => {
     const a = e.target.closest('.dock__lien'); if (!a) return;
-    fermer();
+    // au doigt (pas de survol) : un premier appui déploie la liste, un second ouvre la page du raccourci
+    if (a.dataset.volet && (sansSurvol.matches || etroit.matches) && ouvert !== a) { e.preventDefault(); e.stopPropagation(); ouvrirVol(a); return; }
+    fermer(); fermerVol();
     if (a.dataset.seq === undefined) return;
     e.preventDefault();   // une séquence : on déplie sa page, puis on y va
     const i = +a.dataset.seq, titre = document.getElementById('pj-' + i), page = titre && titre.closest('.page'); if (!page) return;
