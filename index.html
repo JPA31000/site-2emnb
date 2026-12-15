@@ -1042,6 +1042,8 @@ const DONNEES = {
       resume: 'Neuf séances pour apprendre AutoCAD sur un seul dessin, le plan du local vélos : interface, coordonnées, accrochages, modifications, calques, blocs, cotes, hachures, textes, puis le PDF au 1/50. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'Revit Architecture · les bases', court: 'Revit', etiq: 'Logiciel métier · BIM', groupe: 'metiers', visuel: 'revit', couleur: 'violet', url: 'revit-bases.html',   // page du carnet (parcours d'exercices)
       resume: 'Neuf séances pour construire la maquette numérique du local vélos : niveaux, murs, portes et fenêtres, familles et types, sol, toit, pièce, nomenclatures, vues cotées, feuille et PDF. Exercices corrigés et contrôles dans la maquette à chaque étape.' },
+    { nom: 'Photoshop · les bases', court: 'Photoshop', etiq: 'Logiciel métier · image', groupe: 'metiers', visuel: 'photoshop', couleur: 'orange', url: 'photoshop-bases.html',   // page du carnet (parcours d'exercices)
+      resume: 'Neuf séances pour insérer le local vélos dans une photo de la cour : pixels et résolution, recadrage, sélections, calques, masques et réglages, photomontage à la bonne échelle, puis une planche A3 exportée en PDF. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'PFMP', etiq: 'Stages 2026-2027', visuel: 'pfmp', couleur: 'orange', url: 'pfmp.html',   // page du carnet (le dossier Drive des PFMP s’ouvre depuis la page)
       resume: 'Dates, CV, mail à l’entreprise, convention : tout pour préparer vos deux PFMP.' },
     { nom: 'Rendu', etiq: 'Dossier Drive', visuel: 'rendu', couleur: 'violet', url: 'https://drive.google.com/drive/folders/1nXNi4qjC1mdMxLex89h6b1lY2WjYfryr?usp=sharing',
@@ -1386,6 +1388,15 @@ const ILLUS = {
       <path class="c-blanc f-blanc" d="${f([[0, 0, 0], [54, 0, 0], [54, 0, 44], [0, 0, 44]])}"/><path class="c-blanc f-fond" d="${f([[54, 0, 0], [54, 39, 0], [54, 39, 44], [54, 0, 44]])}"/>
       <path class="c-blanc f-fond" d="${f([[-3, -3, 44], [57, -3, 44], [57, 42, 44], [-3, 42, 44]])}"/>
       <path class="c-violet f-violet" d="${f([[6, 0, 0], [15, 0, 0], [15, 0, 21], [6, 0, 21]])}"/><path class="c-cyan f-cyan" d="${f([[54, 13, 11], [54, 25, 11], [54, 25, 21], [54, 13, 21]])}"/></svg>`;
+  },
+  photoshop() {   // une photo de la cour, ses calques décalés et le local posé dessus
+    return `<svg class="il il--photoshop" viewBox="0 0 240 170" aria-hidden="true">
+      <path class="c-dim f-fond" d="M58 30h150v96H58z" opacity=".6"/><path class="c-violet" d="M46 40h150v96H46z" opacity=".7"/>
+      <path class="c-blanc f-fond" d="M34 50h150v96H34z"/><path class="c-blanc" d="M34 120h150M40 146l30-26M178 146l-30-26" opacity=".6"/>
+      <path class="c-dim f-blanc" d="M40 72h42v48H40z" opacity=".8"/><path class="c-cyan f-cyan" d="M46 80h10v10H46zM66 80h10v10H66zM46 98h10v10H46z"/>
+      <path class="c-orange f-orange" d="M98 90h62v30H98z"/><path class="c-blanc" d="M94 86h70" stroke-width="2"/><path class="c-blanc f-fond" d="M106 98h10v22h-10z"/>
+      <circle class="c-vert f-vert" cx="166" cy="76" r="14"/><path class="c-vert" d="M166 90v34"/>
+      <path class="c-cyan" d="M94 84h72v40H94z" stroke-dasharray="5 4"/></svg>`;
   },
   pfmp() {
     return `<svg class="il il--pfmp" viewBox="0 0 240 170" aria-hidden="true">
@@ -2353,7 +2364,7 @@ function initRaccourcis() {
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
   let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
   // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
-  const PICTOS = { revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
+  const PICTOS = { photoshop: 'photo', revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
     escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
     model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
     studio: '<circle cx="8" cy="15.5" r="5"/><path d="M14 6c0-1.4 1.6-2.5 3.5-2.5S21 4.6 21 6v8c0 1.4-1.6 2.5-3.5 2.5S14 15.4 14 14zM14 6c0 1.4 1.6 2.5 3.5 2.5S21 7.4 21 6"/>',
