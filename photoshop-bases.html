@@ -1016,6 +1016,22 @@ kbd.cmd{display:inline-block;padding:0 .38em;margin:0 .05em;border:1.4px solid c
 .scene .vue .ps-sel{fill:rgba(214,66,44,.16)}
 .vitrine .tr2{stroke:rgba(214,66,44,.6);stroke-width:1.1}
 
+
+/* ===== cartes des séances : petites, avec une icône de thème ===== */
+.table-wc{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:12px;align-content:start;padding:12px 14px 11px}
+.table-wc>:not(.ic-seance):not(.tampon-fait){grid-column:2}
+.table-wc svg.ic-seance{grid-column:1;grid-row:1/span 4;width:50px;height:50px;margin:2px 0 0;filter:url(#crayon)}
+.table-wc .ic-seance path,.table-wc .ic-seance circle{fill:none;stroke:var(--gr);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.table-wc .ic-seance .f{fill:var(--c,var(--pb));stroke:none}
+.table-wc .ic-seance .a{stroke:var(--ca,var(--rouge));stroke-width:2.6}
+.table-wc .ic-seance .n{fill:var(--gr);stroke:none}
+.table-wc .etq{font-size:13px;line-height:1.2}
+.table-wc h3{margin:1px 0 4px;font-size:clamp(1.02rem,1.25vw,1.16rem);line-height:1.12}
+.table-wc p{margin:0 0 6px;font-size:13.5px;line-height:1.38}
+.table-wc .duree{font-size:13.5px}
+.table-wc .tampon-fait{top:8px;right:8px;font-size:12px}
+.tables{gap:18px;margin-top:26px}
+@media (min-width:981px){.tables[data-n="9"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1147,6 +1163,7 @@ kbd.cmd{display:inline-block;padding:0 .38em;margin:0 .05em;border:1.4px solid c
 <script>
 (() => {
 'use strict';
+const ICONES_SEANCES = {1: '<path class="f" d="M6 13h36v24H6z"/><path d="M6 13h36v24H6zM6 13l18 14 18-14"/><circle class="a" cx="38" cy="35" r="6"/><path class="a" d="M38 32v3.5M38 38.2v.1"/>', 2: '<path class="f" d="M8 8h32v32H8z"/><path d="M8 8h32v32H8zM16 8v32M24 8v32M32 8v32M8 16h32M8 24h32M8 32h32"/><path class="n" d="M16 16h8v8h-8zM24 24h8v8h-8z"/><path class="a" d="M8 8h32v32H8z"/>', 3: '<path d="M14 4v30h30"/><path d="M4 14h30v30"/><path class="a" d="M10 38L38 10" stroke-dasharray="3 3"/>', 4: '<path class="f" d="M12 24h30v18H12z"/><path d="M12 24h30v18H12zM16 18h30"/><path class="a" d="M4 6h24v14H4z" stroke-dasharray="4 3"/>', 5: '<path class="f" d="M6 8h36v32H6z"/><path d="M6 8h36v32H6z"/><path class="n" d="M24 12a12 12 0 0 1 0 24z"/><circle class="a" cx="24" cy="24" r="12"/>', 6: '<path class="f" d="M4 8h40v32H4z"/><path d="M4 8h40v32H4zM4 32h40M11 32V17M8 17h6M8 32h6"/><path class="a" d="M22 32V22h15v10M19 22h21"/>', 7: '<path class="f" d="M4 10h40v28H4z"/><path d="M4 10h40v28H4zM8 14h16"/><path class="a" d="M8 19h22v15H8zM33 19h7v7h-7zM33 29h7v5h-7z"/>', 8: '<path class="f" d="M10 8h28v34H10z"/><path d="M10 8h28v34H10zM18 5h12v6H18z"/><path class="a" d="M16 27l6 6 11-13"/>', 9: '<path class="f" d="M9 6h24l6 6v30H9z"/><path d="M9 6h24l6 6v30H9zM33 6v6h6M15 22h18M15 28h18M15 34h12"/><path class="a" d="M15 15h11"/>'};
 
 /* =====================================================================
    1. DONNÉES — parcours « Retoucher et composer avec Photoshop : les bases »
@@ -2700,7 +2717,7 @@ function construirePage() {
   // --- le parcours : les tables, une par atelier
   const tables = $('#tables-liste'); tables.dataset.n = N;   // la feuille de style en tire la disposition (3 + 2 centrées pour cinq tables)
   tables.innerHTML = AT.map((a, i) => `<a class="table-wc rv" href="#atelier-${a.id}" style="--i:${i};--r:${ROT[i % 6]}deg;--ca:${a.couleur};--c:${a.papier}">
-      <svg viewBox="0 0 120 84" aria-hidden="true"><path d="M14 32c-8 4-8 16 0 20M106 32c8 4 8 16 0 20M42 14c4-8 32-8 36 0M42 70c4 8 32 8 36 0"/><ellipse class="plateau" cx="60" cy="42" rx="38" ry="20"/><text x="60" y="50">${a.id}</text></svg>
+      <svg class="ic-seance" viewBox="0 0 48 48" aria-hidden="true">${ICONES_SEANCES[a.id] || ''}</svg>
       <span class="tampon-fait" data-fait="${a.id}" aria-hidden="true">${FAIT.tampon}</span>
       <span class="etq">${esc(D.mot || 'atelier')} ${a.id} · ${esc(a.court.toLowerCase())}</span><h3>${esc(a.titre)}</h3><p>${esc(a.sousTitre)}</p><span class="duree">${a.duree ? `durée${NB}: ${a.duree} min` : 'à votre rythme'}${a.niveau ? ` · <span class="etoiles" title="niveau ${a.niveau} sur 3">${'★'.repeat(a.niveau)}${'☆'.repeat(3 - a.niveau)}</span>` : ''}</span></a>`).join('');
   const total = AT.reduce((t, a) => t + (a.duree || 0), 0);

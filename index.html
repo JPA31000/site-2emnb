@@ -1044,6 +1044,8 @@ const DONNEES = {
       resume: 'Neuf séances pour construire la maquette numérique du local vélos : niveaux, murs, portes et fenêtres, familles et types, sol, toit, pièce, nomenclatures, vues cotées, feuille et PDF. Exercices corrigés et contrôles dans la maquette à chaque étape.' },
     { nom: 'Photoshop · les bases', court: 'Photoshop', etiq: 'Logiciel métier · image', groupe: 'metiers', visuel: 'photoshop', couleur: 'orange', url: 'photoshop-bases.html',   // page du carnet (parcours d'exercices)
       resume: 'Neuf séances pour insérer le local vélos dans une photo de la cour : pixels et résolution, recadrage, sélections, calques, masques et réglages, photomontage à la bonne échelle, puis une planche A3 exportée en PDF. Exercices corrigés et contrôles à chaque étape.' },
+    { nom: 'Twinmotion · les bases', court: 'Twinmotion', etiq: 'Logiciel métier · visualisation', groupe: 'metiers', visuel: 'twinmotion', couleur: 'vert', url: 'twinmotion-bases.html',   // page du carnet (parcours d'exercices)
+      resume: 'Neuf séances pour faire de la maquette Revit du local vélos une scène vivante : navigation, Direct Link, matériaux, lieu et vrai soleil, végétation et personnages, puis images, vidéo, panorama et présentation. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'PFMP', etiq: 'Stages 2026-2027', visuel: 'pfmp', couleur: 'orange', url: 'pfmp.html',   // page du carnet (le dossier Drive des PFMP s’ouvre depuis la page)
       resume: 'Dates, CV, mail à l’entreprise, convention : tout pour préparer vos deux PFMP.' },
     { nom: 'Rendu', etiq: 'Dossier Drive', visuel: 'rendu', couleur: 'violet', url: 'https://drive.google.com/drive/folders/1nXNi4qjC1mdMxLex89h6b1lY2WjYfryr?usp=sharing',
@@ -1397,6 +1399,17 @@ const ILLUS = {
       <path class="c-orange f-orange" d="M98 90h62v30H98z"/><path class="c-blanc" d="M94 86h70" stroke-width="2"/><path class="c-blanc f-fond" d="M106 98h10v22h-10z"/>
       <circle class="c-vert f-vert" cx="166" cy="76" r="14"/><path class="c-vert" d="M166 90v34"/>
       <path class="c-cyan" d="M94 84h72v40H94z" stroke-dasharray="5 4"/></svg>`;
+  },
+  twinmotion() {   // la maquette en scène : soleil, ombre, arbre, caméra
+    const p = (x, y, z) => [(70 + (x + y) * 1.2).toFixed(1), (122 - (y - x) * 0.6 - z * 1.4).toFixed(1)];
+    const f = pts => 'M' + pts.map(q => p(...q).join(' ')).join('L') + 'Z';
+    return `<svg class="il il--twinmotion" viewBox="0 0 240 170" aria-hidden="true">
+      <path class="c-dim f-blanc" d="${f([[-14, -14, 0], [70, -14, 0], [70, 56, 0], [-14, 56, 0]])}"/><path class="c-dim f-fond" d="${f([[54, 0, 0], [80, 22, 0], [80, 60, 0], [54, 39, 0]])}" opacity=".55"/>
+      <path class="c-blanc f-fond" d="${f([[0, 0, 0], [54, 0, 0], [54, 0, 30], [0, 0, 30]])}"/><path class="c-blanc f-fond" d="${f([[54, 0, 0], [54, 39, 0], [54, 39, 30], [54, 0, 30]])}"/>
+      <path class="c-blanc f-blanc" d="${f([[-3, -3, 32], [57, -3, 32], [57, 42, 32], [-3, 42, 32]])}"/><path class="c-cyan f-cyan" d="${f([[7, 0, 0], [16, 0, 0], [16, 0, 22], [7, 0, 22]])}"/>
+      <circle class="c-orange f-orange" cx="38" cy="34" r="11"/><path class="c-orange" d="M38 15v5M38 48v5M19 34h5M52 34h5M25 21l3 3M51 21l-3 3"/>
+      <circle class="c-vert f-vert" cx="205" cy="62" r="17"/><path class="c-vert" d="M205 79v42"/>
+      <path class="c-violet f-violet" d="M30 136h18v12H30zM48 139l8-4v14l-8-4"/><path class="c-violet" d="M56 142l46-30" stroke-dasharray="4 4"/></svg>`;
   },
   pfmp() {
     return `<svg class="il il--pfmp" viewBox="0 0 240 170" aria-hidden="true">
@@ -2364,7 +2377,7 @@ function initRaccourcis() {
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
   let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
   // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
-  const PICTOS = { photoshop: 'photo', revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
+  const PICTOS = { twinmotion: 'cube', photoshop: 'photo', revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
     escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
     model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
     studio: '<circle cx="8" cy="15.5" r="5"/><path d="M14 6c0-1.4 1.6-2.5 3.5-2.5S21 4.6 21 6v8c0 1.4-1.6 2.5-3.5 2.5S14 15.4 14 14zM14 6c0 1.4 1.6 2.5 3.5 2.5S21 7.4 21 6"/>',

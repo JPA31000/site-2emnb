@@ -1010,6 +1010,22 @@ kbd.cmd{display:inline-block;padding:0 .38em;margin:0 .05em;border:1.4px solid c
 .exo{min-width:0}
 .exo-choix{max-width:100%}
 
+
+/* ===== cartes des séances : petites, avec une icône de thème ===== */
+.table-wc{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:12px;align-content:start;padding:12px 14px 11px}
+.table-wc>:not(.ic-seance):not(.tampon-fait){grid-column:2}
+.table-wc svg.ic-seance{grid-column:1;grid-row:1/span 4;width:50px;height:50px;margin:2px 0 0;filter:url(#crayon)}
+.table-wc .ic-seance path,.table-wc .ic-seance circle{fill:none;stroke:var(--gr);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.table-wc .ic-seance .f{fill:var(--c,var(--pb));stroke:none}
+.table-wc .ic-seance .a{stroke:var(--ca,var(--rouge));stroke-width:2.6}
+.table-wc .ic-seance .n{fill:var(--gr);stroke:none}
+.table-wc .etq{font-size:13px;line-height:1.2}
+.table-wc h3{margin:1px 0 4px;font-size:clamp(1.02rem,1.25vw,1.16rem);line-height:1.12}
+.table-wc p{margin:0 0 6px;font-size:13.5px;line-height:1.38}
+.table-wc .duree{font-size:13.5px}
+.table-wc .tampon-fait{top:8px;right:8px;font-size:12px}
+.tables{gap:18px;margin-top:26px}
+@media (min-width:981px){.tables[data-n="9"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1141,6 +1157,7 @@ kbd.cmd{display:inline-block;padding:0 .38em;margin:0 .05em;border:1.4px solid c
 <script>
 (() => {
 'use strict';
+const ICONES_SEANCES = {1: '<path class="f" d="M6 13h36v24H6z"/><path d="M6 13h36v24H6zM6 13l18 14 18-14"/><circle class="a" cx="38" cy="35" r="6"/><path class="a" d="M38 32v3.5M38 38.2v.1"/>', 2: '<path class="f" d="M5 8h38v26H5z"/><path d="M5 8h38v26H5zM17 42h14M24 34v8M5 28h38"/><path class="a" d="M9 31.2h6M24 12v12M18 18h12"/>', 3: '<path d="M8 40V7M8 40h33M5 10l3-3 3 3M38 37l3 3-3 3"/><path d="M8 16h22M30 40V20" stroke-dasharray="3 3"/><path class="a" d="M30 10v12M24 16h12"/>', 4: '<path d="M6 10h36M6 38h36"/><path class="a" d="M6 24h36"/><path d="M24 13v8M20.5 17.5l3.5 3.5 3.5-3.5"/>', 5: '<path class="f" d="M24 8l18 8-18 8-18-8z"/><path d="M24 8l18 8-18 8-18-8z"/><path class="a" d="M6 24l18 8 18-8"/><path d="M6 32l18 8 18-8"/>', 6: '<path class="f" d="M8 8h32v10H8z"/><path d="M8 8h32v10H8zM12 18l10-10M20 18l10-10M28 18l10-10"/><path d="M8 24v14M40 24v14"/><path class="a" d="M8 33h32M5 36l6-6M37 36l6-6"/>', 7: '<path class="f" d="M6 18h36v16H6z"/><path d="M6 18h36v16H6zM14 18V6h20v12M14 28h20v14H14z"/><path class="a" d="M18 33h12M18 37h8"/>', 8: '<path class="f" d="M10 8h28v34H10z"/><path d="M10 8h28v34H10zM18 5h12v6H18z"/><path class="a" d="M16 27l6 6 11-13"/>', 9: '<path class="f" d="M9 6h24l6 6v30H9z"/><path d="M9 6h24l6 6v30H9zM33 6v6h6M15 22h18M15 28h18M15 34h12"/><path class="a" d="M15 15h11"/>'};
 
 /* =====================================================================
    1. DONNÉES — parcours « Dessiner avec AutoCAD : les bases »
@@ -2696,7 +2713,7 @@ function construirePage() {
   // --- le parcours : les tables, une par atelier
   const tables = $('#tables-liste'); tables.dataset.n = N;   // la feuille de style en tire la disposition (3 + 2 centrées pour cinq tables)
   tables.innerHTML = AT.map((a, i) => `<a class="table-wc rv" href="#atelier-${a.id}" style="--i:${i};--r:${ROT[i % 6]}deg;--ca:${a.couleur};--c:${a.papier}">
-      <svg viewBox="0 0 120 84" aria-hidden="true"><path d="M14 32c-8 4-8 16 0 20M106 32c8 4 8 16 0 20M42 14c4-8 32-8 36 0M42 70c4 8 32 8 36 0"/><ellipse class="plateau" cx="60" cy="42" rx="38" ry="20"/><text x="60" y="50">${a.id}</text></svg>
+      <svg class="ic-seance" viewBox="0 0 48 48" aria-hidden="true">${ICONES_SEANCES[a.id] || ''}</svg>
       <span class="tampon-fait" data-fait="${a.id}" aria-hidden="true">${FAIT.tampon}</span>
       <span class="etq">${esc(D.mot || 'atelier')} ${a.id} · ${esc(a.court.toLowerCase())}</span><h3>${esc(a.titre)}</h3><p>${esc(a.sousTitre)}</p><span class="duree">${a.duree ? `durée${NB}: ${a.duree} min` : 'à votre rythme'}${a.niveau ? ` · <span class="etoiles" title="niveau ${a.niveau} sur 3">${'★'.repeat(a.niveau)}${'☆'.repeat(3 - a.niveau)}</span>` : ''}</span></a>`).join('');
   const total = AT.reduce((t, a) => t + (a.duree || 0), 0);
