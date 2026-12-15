@@ -1040,6 +1040,8 @@ const DONNEES = {
       resume: 'Ouvre un PDF de cours ou un CCTP : le texte est mis en Markdown tout seul, puis devient une carte mentale en arbre, sur deux côtés ou en organigramme. Plie, déplie, renomme, ajoute tes idées et exporte ta carte en image. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'AutoCAD · les bases', court: 'AutoCAD', etiq: 'Logiciel métier · DAO', groupe: 'metiers', visuel: 'autocad', couleur: 'cyan', url: 'autocad-bases.html',   // page du carnet (parcours d'exercices)
       resume: 'Neuf séances pour apprendre AutoCAD sur un seul dessin, le plan du local vélos : interface, coordonnées, accrochages, modifications, calques, blocs, cotes, hachures, textes, puis le PDF au 1/50. Exercices corrigés et contrôles à chaque étape.' },
+    { nom: 'Revit Architecture · les bases', court: 'Revit', etiq: 'Logiciel métier · BIM', groupe: 'metiers', visuel: 'revit', couleur: 'violet', url: 'revit-bases.html',   // page du carnet (parcours d'exercices)
+      resume: 'Neuf séances pour construire la maquette numérique du local vélos : niveaux, murs, portes et fenêtres, familles et types, sol, toit, pièce, nomenclatures, vues cotées, feuille et PDF. Exercices corrigés et contrôles dans la maquette à chaque étape.' },
     { nom: 'PFMP', etiq: 'Stages 2026-2027', visuel: 'pfmp', couleur: 'orange', url: 'pfmp.html',   // page du carnet (le dossier Drive des PFMP s’ouvre depuis la page)
       resume: 'Dates, CV, mail à l’entreprise, convention : tout pour préparer vos deux PFMP.' },
     { nom: 'Rendu', etiq: 'Dossier Drive', visuel: 'rendu', couleur: 'violet', url: 'https://drive.google.com/drive/folders/1nXNi4qjC1mdMxLex89h6b1lY2WjYfryr?usp=sharing',
@@ -1376,6 +1378,14 @@ const ILLUS = {
       <path class="c-violet" d="M62 124h112M58 128l8-8M170 128l8-8"/><text x="118" y="121" text-anchor="middle">5400</text>
       <path class="c-orange" d="M150 78v28M136 92h28"/><rect class="c-orange" x="146" y="88" width="8" height="8"/>
       <text x="34" y="29">LIGNE  @5400,0</text><text x="34" y="143">Commande : DECALER</text></svg>`;
+  },
+  revit() {   // la maquette du local vélos en axonométrie, avec ses niveaux
+    const p = (x, y, z) => [(62 + (x + y) * 1.25).toFixed(1), (118 - (y - x) * 0.62 - z * 1.5).toFixed(1)];
+    const f = pts => 'M' + pts.map(q => p(...q).join(' ')).join('L') + 'Z';
+    return `<svg class="il il--revit" viewBox="0 0 240 170" aria-hidden="true">
+      <path class="c-blanc f-blanc" d="${f([[0, 0, 0], [54, 0, 0], [54, 0, 44], [0, 0, 44]])}"/><path class="c-blanc f-fond" d="${f([[54, 0, 0], [54, 39, 0], [54, 39, 44], [54, 0, 44]])}"/>
+      <path class="c-blanc f-fond" d="${f([[-3, -3, 44], [57, -3, 44], [57, 42, 44], [-3, 42, 44]])}"/>
+      <path class="c-violet f-violet" d="${f([[6, 0, 0], [15, 0, 0], [15, 0, 21], [6, 0, 21]])}"/><path class="c-cyan f-cyan" d="${f([[54, 13, 11], [54, 25, 11], [54, 25, 21], [54, 13, 21]])}"/></svg>`;
   },
   pfmp() {
     return `<svg class="il il--pfmp" viewBox="0 0 240 170" aria-hidden="true">
@@ -2343,7 +2353,7 @@ function initRaccourcis() {
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
   let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
   // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
-  const PICTOS = { autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
+  const PICTOS = { revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
     escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
     model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
     studio: '<circle cx="8" cy="15.5" r="5"/><path d="M14 6c0-1.4 1.6-2.5 3.5-2.5S21 4.6 21 6v8c0 1.4-1.6 2.5-3.5 2.5S14 15.4 14 14zM14 6c0 1.4 1.6 2.5 3.5 2.5S21 7.4 21 6"/>',
