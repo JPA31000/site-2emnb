@@ -742,6 +742,10 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
       <h2 class="titre" id="t-travail" data-ecrit>Tout pour travailler, <span class="souligne">au même endroit.<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6C60 10 130 2 197 7"/></svg></span></h2>
     </header>
     <div class="bento" id="bento"></div>
+    <header class="entete entete--suite">
+      <h2 class="titre" id="t-metiers" data-ecrit>Logiciels <span class="souligne">métiers.<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6C60 10 130 2 197 7"/></svg></span></h2>
+    </header>
+    <div class="bento" id="bento-metiers"></div>
   </section>
 
   <!-- ===================== ATELIERS ===================== -->
@@ -1034,6 +1038,8 @@ const DONNEES = {
       resume: 'Étudie un dossier de consultation comme une entreprise : la maquette numérique IFC du projet est reliée, famille d’ouvrages par famille d’ouvrages, aux articles du CCTP et aux lignes du CDPGF. Compare les quantités du maître d’œuvre à celles mesurées sur la maquette. Ouvre l’exemple de l’école Fleurance ou dépose ton dossier. Un outil pédagogique, pas un logiciel professionnel.' },
     { nom: 'CartMap Educ', court: 'CartMap', etiq: 'Carte mentale', groupe: 'applis', visuel: 'carte', couleur: 'vert', url: 'https://jpa31000.github.io/CartMap_Educ/',   // appli en ligne (dépôt CartMap_Educ)
       resume: 'Ouvre un PDF de cours ou un CCTP : le texte est mis en Markdown tout seul, puis devient une carte mentale en arbre, sur deux côtés ou en organigramme. Plie, déplie, renomme, ajoute tes idées et exporte ta carte en image. Un outil pédagogique, pas un logiciel professionnel.' },
+    { nom: 'AutoCAD · les bases', court: 'AutoCAD', etiq: 'Logiciel métier · DAO', groupe: 'metiers', visuel: 'autocad', couleur: 'cyan', url: 'autocad-bases.html',   // page du carnet (parcours d'exercices)
+      resume: 'Neuf séances pour apprendre AutoCAD sur un seul dessin, le plan du local vélos : interface, coordonnées, accrochages, modifications, calques, blocs, cotes, hachures, textes, puis le PDF au 1/50. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'PFMP', etiq: 'Stages 2026-2027', visuel: 'pfmp', couleur: 'orange', url: 'pfmp.html',   // page du carnet (le dossier Drive des PFMP s’ouvre depuis la page)
       resume: 'Dates, CV, mail à l’entreprise, convention : tout pour préparer vos deux PFMP.' },
     { nom: 'Rendu', etiq: 'Dossier Drive', visuel: 'rendu', couleur: 'violet', url: 'https://drive.google.com/drive/folders/1nXNi4qjC1mdMxLex89h6b1lY2WjYfryr?usp=sharing',
@@ -1362,6 +1368,15 @@ const ILLUS = {
       <g class="flip"><path class="c-violet f-fond" d="M120 44c18-12 46-16 78-12v96c-32-4-60 0-78 12z"/><path class="c-violet f-violet" d="M120 44c18-12 46-16 78-12v96c-32-4-60 0-78 12z"/><path class="c-violet" d="M134 66c14-5 30-7 46-5M134 82c14-5 30-7 46-5" opacity=".7"/></g>
       <path class="c-blanc" d="M120 44v96"/></svg>`;
   },
+  autocad() {   // un écran de DAO : le plan du local vélos, coté, et le réticule
+    return `<svg class="il il--autocad" viewBox="0 0 240 170" aria-hidden="true">
+      <rect class="c-dim f-fond" x="28" y="18" width="184" height="128" rx="5"/><path class="c-dim" d="M28 34h184M28 132h184" opacity=".7"/>
+      <path class="c-blanc" d="M62 50h112v66H62zM67 55h102v56H67z" stroke-width="2"/><path class="f-fond" d="M78 112h20v6H78z" stroke="none"/>
+      <path class="c-cyan" d="M98 111V92M78 111a20 20 0 0 1 20-19"/><path class="c-vert" d="M90 58v16M104 58v16M118 58v16M132 58v16M146 58v16"/>
+      <path class="c-violet" d="M62 124h112M58 128l8-8M170 128l8-8"/><text x="118" y="121" text-anchor="middle">5400</text>
+      <path class="c-orange" d="M150 78v28M136 92h28"/><rect class="c-orange" x="146" y="88" width="8" height="8"/>
+      <text x="34" y="29">LIGNE  @5400,0</text><text x="34" y="143">Commande : DECALER</text></svg>`;
+  },
   pfmp() {
     return `<svg class="il il--pfmp" viewBox="0 0 240 170" aria-hidden="true">
       <path class="c-dim" d="M36 142h168M60 142v-30h30v30M150 142V96h36v46" opacity=".6"/>
@@ -1609,7 +1624,8 @@ function construirePage() {
       ${FLECHE_RONDE}${interne(c.url) ? '' : NO}
     </a>`;
   $('#bento-applis').innerHTML = DONNEES.espace.filter(c => c.groupe === 'applis').map(carteEspace).join('');
-  $('#bento').innerHTML = DONNEES.espace.filter(c => c.groupe !== 'applis').map(carteEspace).join('');
+  $('#bento').innerHTML = DONNEES.espace.filter(c => !c.groupe).map(carteEspace).join('');
+  $('#bento-metiers').innerHTML = DONNEES.espace.filter(c => c.groupe === 'metiers').map(carteEspace).join('');
 
   // --- Ateliers : dessins étendus sur la corde à linge
   const AT = DONNEES.ateliers;
@@ -2320,13 +2336,14 @@ function initRaccourcis() {
   // le volet : titre et lien de chaque étiquette d'un chapitre, en ligne, vers la gauche
   const VOLETS = {
     applis: { titre: 'Les applications', ancre: '#espace', cartes: () => DONNEES.espace.filter(c => c.groupe === 'applis') },
-    travail: { titre: 'Tout pour travailler, au même endroit', ancre: '#t-travail', cartes: () => [{ nom: 'Synthèses de cours', url: DONNEES.syntheses.url, couleur: 'vert' }, ...DONNEES.espace.filter(c => c.groupe !== 'applis')] },
+    travail: { titre: 'Tout pour travailler, au même endroit', ancre: '#t-travail', cartes: () => [{ nom: 'Synthèses de cours', url: DONNEES.syntheses.url, couleur: 'vert' }, ...DONNEES.espace.filter(c => !c.groupe)] },
+    metiers: { titre: 'Logiciels métiers', ancre: '#t-metiers', cartes: () => DONNEES.espace.filter(c => c.groupe === 'metiers') },
     ateliers: { titre: 'Co-interventions et projets à part', ancre: '#ateliers', cartes: () => DONNEES.ateliers },
   };
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
   let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
   // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
-  const PICTOS = { bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
+  const PICTOS = { autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
     escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
     model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
     studio: '<circle cx="8" cy="15.5" r="5"/><path d="M14 6c0-1.4 1.6-2.5 3.5-2.5S21 4.6 21 6v8c0 1.4-1.6 2.5-3.5 2.5S14 15.4 14 14zM14 6c0 1.4 1.6 2.5 3.5 2.5S21 7.4 21 6"/>',
