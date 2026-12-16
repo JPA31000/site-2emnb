@@ -194,11 +194,13 @@ mark{color:inherit;background:linear-gradient(100deg,transparent 2%,var(--jaune)
 .legende{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:40px;padding:16px 22px 18px;background:var(--fiche);border:1.5px solid var(--gr3);border-left:6px solid var(--rouge);box-shadow:0 12px 22px -18px rgba(0,0,0,.45)}
 .legende__titre{font:400 22px var(--main);color:var(--rouge);margin-right:4px}
 .legende span{display:inline-flex;align-items:center;gap:10px;font:400 18px var(--main);color:var(--gr)}
-.legende small{font:400 16px var(--texte);color:var(--gr2)}
-.legende i{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 8px;font:400 19px/1 var(--main);font-style:normal;color:#fffdf7;background:var(--et-wc);box-shadow:0 6px 9px -6px rgba(0,0,0,.5);transform:rotate(-2.5deg)}
-.legende i.sup{background:var(--et-sup);transform:rotate(1.8deg)}
-.legende i.td{background:var(--et-td);color:#161616;transform:rotate(-1.4deg)}
-.legende i svg{width:22px;height:22px;flex:none}
+.legende i{--ca:var(--et-wc);--c:#e3eac6;display:inline-grid;grid-template-columns:40px auto;column-gap:10px;align-items:center;padding:9px 16px 10px 12px;font-style:normal;background:#fff;border:1px solid rgba(0,0,0,.08);border-bottom:4px solid var(--ca);box-shadow:0 9px 14px -10px rgba(0,0,0,.5);transform:rotate(-1.2deg)}
+.legende i.sup{--ca:var(--et-sup);--c:#d5e4f1;transform:rotate(.9deg)}
+.legende i.td{--ca:#a3456a;--c:#f7d9e5;transform:rotate(-.7deg)}
+.legende i svg{grid-row:1/span 2;width:40px;height:40px}
+.legende b{font:400 20px/1.15 var(--main);color:var(--ca)}
+.legende small{font:400 14.5px/1.3 var(--texte);color:var(--gr2)}
+.legende .legende__titre{color:var(--rouge);font-size:22px}
 .legende #legende-cadenas{padding:6px 14px 7px;border:1.5px dashed var(--rouge);border-radius:4px;color:var(--rouge)}
 @media(max-width:700px){.legende{padding:14px 16px 16px;gap:12px 18px}}
 .cadenas{display:inline-grid;place-items:center;width:20px;height:20px;color:var(--rouge);vertical-align:-3px;flex:none}
@@ -252,17 +254,20 @@ mark{color:inherit;background:linear-gradient(100deg,transparent 2%,var(--jaune)
 .act__pb{position:relative;margin:7px 0 0;padding-left:30px;font:italic 400 15.5px/1.5 var(--texte);color:var(--gr2)}
 .act__pb::before{content:"?";position:absolute;left:0;top:1px;display:grid;place-items:center;width:20px;height:20px;font:400 15px/1 var(--main);font-style:normal;color:var(--rouge);border:1.5px solid var(--rouge);border-radius:50% 46% 52% 48%/55% 50% 50% 45%}
 .act .postits{margin-top:20px}
-.postits{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px 10px}
-.act .postits + .postits{margin-top:34px}   /* après un « saut » : la seconde liste se pose plus bas, sans toucher le « bientôt » de la première */
-.postit{position:relative;display:flex;align-items:center;gap:6px;max-width:158px;padding:5px 9px 6px;background:var(--et-wc);color:#fffdf7;font:400 13.5px/1.2 var(--texte);box-shadow:0 7px 10px -7px rgba(0,0,0,.45);transform:rotate(var(--r,-1deg));transition:transform .4s var(--e-ressort),box-shadow .3s}
-.postit--sup{background:var(--et-sup)}
-.postit--sup::after{content:"";position:absolute;right:8px;top:-13px;width:9px;height:21px;border:2px solid #8b8f99;border-radius:6px;transform:rotate(14deg)}   /* au bord du papier : il ne masque aucune lettre */
-.postit--td{background:var(--et-td);color:#161616}   /* travaux dirigés : le post-it rose, à l'encre foncée (le blanc n'y est pas assez lisible) */
-.postit__ico{flex:none;width:17px;height:17px;opacity:.92}
-.postit:hover,.postit:focus-visible{transform:rotate(0) translateY(-4px) scale(1.05);box-shadow:0 14px 16px -10px rgba(0,0,0,.45);z-index:2}
-.postit--bientot{cursor:default}   /* l'étiquette est posée mais n'a pas encore de page : ni lien, ni soulèvement */
-.postit--bientot:hover{transform:rotate(var(--r,-1deg));box-shadow:0 7px 10px -7px rgba(0,0,0,.45);z-index:auto}
-.postit--bientot::before{content:"bientôt";position:absolute;right:3px;bottom:-10px;padding:0 5px;font:400 11.5px/1.4 var(--main);color:var(--rouge);background:var(--fiche);border:1px solid rgba(201,59,49,.4);border-radius:3px;transform:rotate(-3deg)}
+.postits{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px 10px}
+.act .postits + .postits{margin-top:14px}
+.postit{--ca:var(--et-wc);--c:#e3eac6;position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:9px;align-content:center;height:100%;padding:8px 10px 9px;background:var(--fiche);color:var(--gr);border:1px solid rgba(0,0,0,.07);box-shadow:0 9px 14px -10px rgba(0,0,0,.5);transform:rotate(calc(var(--r,0deg) * .3));transition:transform .4s var(--e-ressort),box-shadow .3s}
+.postit--sup{--ca:var(--et-sup);--c:#d5e4f1}
+.postit--td{--ca:#a3456a;--c:#f7d9e5}
+.postit__ico{grid-row:1/span 2;align-self:center;width:36px;height:36px;overflow:visible;filter:url(#crayon)}
+.postit__ico path,.postit__ico circle{fill:none;stroke:var(--gr);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.postit__ico .f{fill:var(--c);stroke:none}
+.postit__ico .a{stroke:var(--ca);stroke-width:3}
+.postit__ico .n{fill:var(--gr);stroke:none}
+.postit__genre{font:400 12.5px/1.25 var(--main);color:var(--ca)}
+.postit__nom{font:400 15.5px/1.15 var(--main)}
+a.postit:hover,a.postit:focus-visible{transform:rotate(0) translateY(-4px);box-shadow:0 16px 20px -12px rgba(0,0,0,.5);z-index:2}
+.postit--bientot{cursor:default;border:1.5px dashed var(--gr3);box-shadow:none;background:rgba(255,253,247,.6)}   /* l'étiquette est posée mais n'a pas encore de page : ni lien, ni soulèvement */
 /* ---------- Plier / déplier : les pages du chapitre 01 (une séquence par page), le chapitre 04 et ses sous-chapitres ---------- */
 .pli__zone{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--e-out),padding-bottom .55s var(--e-out)}
 .pli__zone.ouvert{grid-template-rows:1fr}
@@ -605,6 +610,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 .dock__vol ul{display:contents;list-style:none}
 .dock__vol li{display:block}
 .dock__puce{--ca:var(--bleu);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;padding:3px 2px;text-align:center;font:400 11.5px/1.08 var(--main);color:var(--gr);text-decoration:none;border:1.4px solid color-mix(in srgb,var(--ca) 45%,#fff);border-radius:9px 12px 8px 11px;transition:background .2s,border-color .2s,transform .35s var(--e-ressort)}
+.dock__puce span.long{letter-spacing:-.03em;font-size:.86em}   /* « Twinmotion » : un mot d’un seul tenant, plus large que les autres */
 .dock__puce>svg{flex:none;width:23px;height:23px;fill:none;stroke:var(--ca);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:url(#crayon)}
 .dock__puce:hover,.dock__puce:focus-visible{background:color-mix(in srgb,var(--ca) 14%,var(--fiche));border-color:var(--ca);transform:translateY(-3px)}
 .dock__puce i{position:absolute;top:1px;font:400 11px/1 var(--texte);color:var(--gr2)}
@@ -710,9 +716,9 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
     <header class="entete">
       <p class="sur rv"><svg viewBox="0 0 34 20" aria-hidden="true"><path d="M2 12C9 6 18 16 30 8M24 4l6 4-5 6"/></svg>01 · projets</p>
       <h2 class="titre" id="t-projets" data-ecrit>Quatre projets, <span class="souligne">quatre séquences.<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8C50 3 120 11 197 5"/></svg></span></h2>
-      <p class="chapo-sec rv">Chaque projet ouvre sa séquence, qui pose sa problématique puis se découpe en activités, avec leur titre, leur problématique et leurs étiquettes : World cafés, supports de cours et TD. Un clic sur un post-it, et la page du cours s’ouvre ; ceux marqués « bientôt » arrivent prochainement.</p>
+      <p class="chapo-sec rv">Chaque projet ouvre sa séquence, qui pose sa problématique puis se découpe en activités, avec leur titre, leur problématique et leurs étiquettes : World cafés, supports de cours et TD. Un clic sur une étiquette, et la page du cours s’ouvre ; ceux marqués « bientôt » arrivent prochainement.</p>
     </header>
-    <div class="legende rv" role="group" aria-label="Légende des étiquettes"><b class="legende__titre">les étiquettes :</b><span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h11v8H9l-3 3v-3H4z"/><path d="M17.5 9.5H20v8h-2v3l-3-3h-5v-2.5"/></svg>World café</i><small>atelier en groupe</small></span><span><i class="sup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h12a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 17.5a2 2 0 0 1 2-2h12"/></svg>Support de cours</i><small>à lire et à retenir</small></span><span><i class="td"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>TD</i><small>travaux dirigés</small></span><span id="legende-cadenas"></span></div>
+    <div class="legende rv" role="group" aria-label="Légende des étiquettes"><b class="legende__titre">les étiquettes :</b><i><svg class="postit__ico" viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M5 8h27v20H17l-7 6v-6H5z"/><path d="M5 8h27v20H17l-7 6v-6H5zM37 17h6v19h-4v6l-7-6H21v-4"/><path class="a" d="M11 15h15M11 21h9"/></svg><b>World café</b><small>atelier en groupe</small></i><i class="sup"><svg class="postit__ico" viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M10 8h28v28H10z"/><path d="M10 40V11a3 3 0 0 1 3-3h25v28H14a4 4 0 0 0 0 8h24v-8"/><path class="a" d="M17 16h14M17 23h14"/></svg><b>Cours</b><small>à lire et à retenir</small></i><i class="td"><svg class="postit__ico" viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M8 38l3-11 21-20 8 8-21 20z"/><path d="M8 38l3-11 21-20 8 8-21 20zM11 27l8 8"/><path class="a" d="M27 12l8 8M22 43h20"/></svg><b>TD</b><small>travaux dirigés</small></i><span id="legende-cadenas"></span></div>
     <div class="pli-barre" role="group" aria-label="Plier ou déplier toutes les séquences"><button class="pli-btn" type="button" data-pli-tout="deplier" data-pli-g="projets">Tout déplier</button><button class="pli-btn" type="button" data-pli-tout="replier" data-pli-g="projets">Tout replier</button></div>
     <div class="projets" id="projets-liste"></div>
     <div id="synth"></div>
@@ -1064,9 +1070,9 @@ const DONNEES = {
     { sep: true },
     { court: 'Synthèses', nom: 'Synthèses de cours', icone: 'savoirs', ton: 'vert', url: 'syntheses.html', volet: 'travail' },
     { court: 'BIM Éduc', nom: 'BIM Éducation', icone: 'cube', ton: 'bleu', url: 'bim-education.html', volet: 'applis' },
+    { court: 'TD logiciels', nom: 'TD des logiciels métiers', icone: 'portable', ton: 'violet', url: '#t-metiers', volet: 'metiers' },
     { sep: true },
-    { court: 'Co-inter maths', nom: 'Co-intervention maths', icone: 'mesure', ton: 'orange', url: 'https://sites.google.com/view/emnbco-inter/ma-terrasse', volet: 'ateliers' },
-    { court: 'Co-inter français', nom: 'Co-intervention français', icone: 'crayon', ton: 'violet', url: 'https://sites.google.com/view/co-inter-lh/accueil', volet: 'ateliers' },
+    { court: 'Co-inter', nom: 'Co-interventions et projets à part', icone: 'groupes', ton: 'orange', url: '#ateliers', volet: 'ateliers' },
   ],
 
   // Ateliers, co-interventions et projets à part
@@ -1576,40 +1582,55 @@ function construirePage() {
   // --- Projets : une page de copie double par projet
   const rp = [-2, 1.5, -1, 2.2, -1.6, .8, -2.4];
   const GENRE = { wc: ['World café', ''], sup: ['support de cours', ' postit--sup'], td: ['TD, travaux dirigés', ' postit--td'] };   // le genre d'une étiquette : ce que lit un lecteur d'écran, et sa couleur
-  // Pictogramme d'une étiquette : d'après son titre (premier motif qui convient), sinon d'après son genre
+  // Pictogramme d'une étiquette, dessiné comme ceux des séances des parcours (.f lavis, .a accent) : d'après son titre, sinon d'après son genre
   const PET = {
-    groupes: ICONES.groupes, drapeau: '<path d="M6 21V4M6 5h11l-2.5 4 2.5 4H6"/>', compas: '<circle cx="12" cy="5" r="1.6"/><path d="M11 6.4L5.5 20M13 6.4L18.5 20M8 15h8"/>',
-    plan: '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M3.5 10h8M11.5 4.5v8M11.5 14h9M15.5 14v5.5"/>',
-    maison: '<path d="M3.5 11.5L12 4l8.5 7.5M6 10v10h12V10M10 20v-5h4v5"/>', valise: '<rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5v-2h6v2M3.5 13h17"/>',
-    doc: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>', cube: ICONES.cube,
-    liste: '<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17" r=".9"/>',
-    mur: '<rect x="3.5" y="5" width="17" height="14"/><path d="M3.5 9.7h17M3.5 14.3h17M9 5v4.7M15 9.7v4.6M9 14.3V19"/>',
-    cloison: '<path d="M3.5 4h17M3.5 20h17"/><rect x="10" y="4" width="4" height="16"/><path d="M10 9l4-2M10 14l4-2M10 19l4-2"/>',
-    plancher: '<rect x="3.5" y="6.5" width="17" height="4"/><path d="M6 10.5v6M10 10.5v6M14 10.5v6M18 10.5v6"/>', toit: '<path d="M2.5 15L12 5.5 21.5 15M6 15l6-6 6 6M9 15l3-3 3 3"/>',
-    ville: '<path d="M3.5 20.5h17M5.5 20.5V9h6v11.5M11.5 20.5V4.5h7v16M8 12.5h1.5M8 16h1.5M14.5 8h1.5M14.5 12h1.5M14.5 16h1.5"/>',
-    carte: '<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/>', permis: '<path d="M6 3.5h12v17H6z"/><path d="M9 9l2 2 4-4M9 15h6"/>',
-    fauteuil: '<circle cx="10" cy="4.5" r="1.6"/><path d="M10 7.5v6h5l2.5 5.5M10 10.5h4.5"/><path d="M6.5 11.5a5.5 5.5 0 1 0 8 7"/>',
-    flamme: '<path d="M12 3.5c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 2.5 1.5 2.5C10.5 8.5 11 6 12 3.5z"/>', escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
-    regle: '<rect x="2.5" y="8" width="19" height="8" rx="1"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5"/>', tableau: '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
-    perspective: '<path d="M3 19h18M12 8L3 19M12 8l9 11M12 8V4M8.5 19l3.5-11 3.5 11"/>', scanner: ICONES.scanner3d,
-    fenetre: '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M3 9h18M8 12.5h8M8 15.5h5"/>', lecture: '<circle cx="12" cy="12" r="8.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
-    couches: '<path d="M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/>', porte: '<path d="M6 20.5V4.5h12v16M3.5 20.5h17"/><circle cx="15" cy="12.5" r=".8"/>',
-    curseurs: '<path d="M4 7h4M12 7h8M4 12h9M17 12h3M4 17h2M10 17h10"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',
-    semelle: '<path d="M9 3.5h6v10H9zM3.5 13.5h17v4h-17zM2.5 20.5h19"/>', grue: '<path d="M7 20.5V3.5M7 5.5h13M7 3.5l-3 2M17 5.5v6M15 11.5h4v3h-4zM4 20.5h6"/>',
-    crayon: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', bulles: '<path d="M4 5.5h11v8H9l-3 3v-3H4z"/><path d="M17.5 9.5H20v8h-2v3l-3-3h-5v-2.5"/>',
-    livre: '<path d="M5 4.5h12a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 17.5a2 2 0 0 1 2-2h12"/>',
+    groupes: '<circle class="f" cx="24" cy="15" r="7"/><path class="f" d="M12 40a12 12 0 0 1 24 0z"/><circle cx="24" cy="15" r="7"/><path d="M12 40a12 12 0 0 1 24 0z"/><circle class="a" cx="8" cy="22" r="4.5"/><circle class="a" cx="40" cy="22" r="4.5"/>',
+    drapeau: '<path class="f" d="M13 7h27l-6 10 6 10H13z"/><path d="M13 43V6M13 7h27l-6 10 6 10H13M7 43h12"/><path class="a" d="M19 17l4 4 7-8"/>',
+    compas: '<path class="f" d="M24 12L12 42h8l4-11 4 11h8z"/><circle cx="24" cy="10" r="4"/><path d="M22 13.5L11 42M26 13.5L37 42"/><path class="a" d="M16 31h16M24 6V3"/>',
+    plan: '<path class="f" d="M7 9h34v30H7z"/><path d="M7 9h34v30H7zM7 22h16M23 9v30M32 29h9"/><path class="a" d="M23 29a9 9 0 0 1 9-9v9"/>',
+    facade: '<path class="f" d="M9 21h30v19H9z"/><path d="M9 21h30v19H9zM6 22l18-14 18 14M15 26h7v7h-7zM28 40V28h6v12"/><path class="a" d="M5 45h38M9 42v6M39 42v6"/>',
+    maison: '<path class="f" d="M10 22L24 10l14 12v19H10z"/><path d="M10 22v19h28V22M20 41V29h8v12"/><path class="a" d="M5 25L24 9l19 16"/>',
+    valise: '<path class="f" d="M7 16h34v25H7z"/><path d="M7 16h34v25H7zM18 16V9h12v7"/><path class="a" d="M7 27h34M21 24h6v6h-6z"/>',
+    doc: '<path class="f" d="M11 6h18l9 9v27H11z"/><path d="M11 6h18l9 9v27H11zM29 6v9h9M17 23h15M17 29h15M17 35h9"/><path class="a" d="M17 16h6"/>',
+    cube: '<path class="f" d="M24 6l16 9v18l-16 9-16-9V15z"/><path d="M24 6l16 9v18l-16 9-16-9V15z"/><path class="a" d="M8 15l16 9 16-9M24 24v18"/>',
+    liste: '<path class="f" d="M9 7h30v34H9z"/><path d="M9 7h30v34H9zM23 16h11M23 24h11M23 32h11"/><path class="a" d="M14 16l2 2 3-4M14 24l2 2 3-4M14 32l2 2 3-4"/>',
+    mur: '<path class="f" d="M6 11h36v27H6z"/><path d="M6 11h36v27H6z"/><path class="a" d="M6 20h36M6 29h36M18 11v9M31 11v9M12 20v9M25 20v9M37 20v9M18 29v9M31 29v9"/>',
+    cloison: '<path class="f" d="M19 9h10v30H19z"/><path d="M6 9h36M6 39h36M19 9v30M29 9v30"/><path class="a" d="M19 19l10-7M19 28l10-7M19 37l10-7"/>',
+    plancher: '<path class="f" d="M5 13h38v9H5z"/><path d="M5 13h38v9H5zM11 22v13M20 22v13M29 22v13M37 22v13"/><path class="a" d="M7 35h8M17 35h6M26 35h6M33 35h8"/>',
+    toit: '<path class="f" d="M5 29L24 10l19 19z"/><path d="M5 29L24 10l19 19zM10 29v12h28V29"/><path class="a" d="M14 25h20M19 20h10"/>',
+    ville: '<path class="f" d="M9 19h13v23H9zM25 8h15v34H25z"/><path d="M5 42h38M9 42V19h13v23M25 42V8h15v34M13 26h5M13 33h5"/><path class="a" d="M29 15h7M29 22h7M29 29h7"/>',
+    carte: '<path class="f" d="M6 12l12-4 12 5 12-4v27l-12 4-12-5-12 4z"/><path d="M6 12l12-4 12 5 12-4v27l-12 4-12-5-12 4zM18 8v27M30 13v27"/><path class="a" d="M10 31c8-2 10-12 18-9s8 6 11 0"/>',
+    permis: '<path class="f" d="M11 6h26v36H11z"/><path d="M11 6h26v36H11zM17 14h14M17 20h10"/><circle class="a" cx="27" cy="32" r="7"/><path class="a" d="M24 32l2.5 2.5 4-4.5"/>',
+    fauteuil: '<circle class="f" cx="22" cy="31" r="12"/><circle cx="21" cy="8" r="4"/><path d="M20 15v14h11l6 12h5M20 21h10"/><path class="a" d="M14 23a12 12 0 1 0 17 14"/>',
+    flamme: '<path class="f" d="M24 5c2 9 13 13 13 24a13 13 0 0 1-26 0c0-5 2-9 5-11 0 5 2 6 4 6-2-8 1-15 4-19z"/><path d="M24 5c2 9 13 13 13 24a13 13 0 0 1-26 0c0-5 2-9 5-11 0 5 2 6 4 6-2-8 1-15 4-19z"/><path class="a" d="M24 26c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z"/>',
+    escalier: '<path class="f" d="M6 42v-8h9v-8h9v-8h9v-8h9v32z"/><path d="M6 42v-8h9v-8h9v-8h9v-8h9v32H6"/><path class="a" d="M6 24L24 8M24 8h-7M24 8v7"/>',
+    regle: '<path class="f" d="M5 14h38v15H5z"/><path d="M5 14h38v15H5zM11 14v6M17 14v9M24 14v6M30 14v9M37 14v6"/><path class="a" d="M5 38h38M5 34v8M43 34v8"/>',
+    tableau: '<path class="f" d="M7 9h34v10H7z"/><path d="M7 9h34v30H7zM7 29h34M19 19v20M30 19v20"/><path class="a" d="M7 19h34M19 9v10M30 9v10"/>',
+    perspective: '<path class="f" d="M17 19h14v10H17z"/><path d="M17 19h14v10H17zM17 19L6 9M31 19l11-10M17 29L6 40M31 29l11 11"/><path class="a" d="M3 24h14M31 24h14"/>',
+    scanner: '<path class="f" d="M15 8h15v15H15z"/><path d="M15 8h15v15H15zM22 23v7M22 30l-10 13M22 30l10 13M22 30v13"/><circle cx="22" cy="15" r="3.5"/><path class="a" d="M35 9l8-4M35 15h9M35 21l8 4"/>',
+    fenetre: '<path class="f" d="M5 9h38v9H5z"/><path d="M5 9h38v30H5zM5 18h38M16 18v21"/><path class="a" d="M9 24h3M9 29h3M9 34h3M22 33l6-9 4 5 6-6"/>',
+    lecture: '<circle class="f" cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="17"/><path class="a" d="M20 16l13 8-13 8z"/>',
+    couches: '<path class="f" d="M24 6l18 9-18 9-18-9z"/><path d="M24 6l18 9-18 9-18-9zM6 33l18 9 18-9"/><path class="a" d="M6 24l18 9 18-9"/>',
+    porte: '<path class="f" d="M13 7h22v35H13z"/><path d="M7 42h34M13 42V7h22v35"/><path class="a" d="M13 7l13 6v35l-13-6"/><circle class="n" cx="22" cy="28" r="2"/>',
+    curseurs: '<path d="M6 12h36M6 24h36M6 36h36"/><circle class="f" cx="16" cy="12" r="5"/><circle class="f" cx="32" cy="24" r="5"/><circle class="f" cx="21" cy="36" r="5"/><circle cx="16" cy="12" r="5"/><circle class="a" cx="32" cy="24" r="5"/><circle cx="21" cy="36" r="5"/>',
+    semelle: '<path class="f" d="M8 31h32v10H8z"/><path d="M8 31h32v10H8zM19 31V7h10v24"/><path class="a" d="M3 22h13M32 22h13M4 28l5-6M10 28l5-6M33 28l5-6M39 28l5-6"/>',
+    grue: '<path class="f" d="M29 30h13v10H29z"/><path d="M12 43V7M6 43h13M12 11h32M12 7l-7 4M36 11v19M29 30h13v10H29z"/><path class="a" d="M12 11l10 9M12 20l10-9"/>',
+    crayon: '<path class="f" d="M8 38l3-11 21-20 8 8-21 20z"/><path d="M8 38l3-11 21-20 8 8-21 20zM11 27l8 8"/><path class="a" d="M27 12l8 8M22 43h20"/>',
+    bulles: '<path class="f" d="M5 8h27v20H17l-7 6v-6H5z"/><path d="M5 8h27v20H17l-7 6v-6H5zM37 17h6v19h-4v6l-7-6H21v-4"/><path class="a" d="M11 15h15M11 21h9"/>',
+    livre: '<path class="f" d="M10 8h28v28H10z"/><path d="M10 40V11a3 3 0 0 1 3-3h25v28H14a4 4 0 0 0 0 8h24v-8"/><path class="a" d="M17 16h14M17 23h14"/>',
   };
-  const MOTIFS = [[/^TD/, 'crayon'], [/acteurs/i, 'groupes'], [/missions|phases/i, 'drapeau'], [/^ARC/, 'compas'], [/lecture de plans/i, 'plan'], [/pièces graphiques/i, 'plan'],
+  const MOTIFS = [[/^TD/, 'crayon'], [/acteurs/i, 'groupes'], [/missions|phases/i, 'drapeau'], [/^ARC/, 'compas'], [/lecture de plans/i, 'plan'], [/pièces graphiques/i, 'facade'],
     [/clos et couvert/i, 'maison'], [/pfmp/i, 'valise'], [/cctp/i, 'doc'], [/maquette/i, 'cube'], [/description des ouvrages/i, 'liste'], [/ouvertures/i, 'porte'], [/famille|type de mur/i, 'couches'], [/murs?\b/i, 'mur'],
     [/cloisons/i, 'cloison'], [/planchers/i, 'plancher'], [/toitures/i, 'toit'], [/urbanisme/i, 'ville'], [/^PLU/, 'carte'], [/permis/i, 'permis'], [/accessibilité/i, 'fauteuil'],
     [/incendie/i, 'flamme'], [/escaliers/i, 'escalier'], [/nomenclature/i, 'liste'], [/export|excel/i, 'tableau'], [/métré/i, 'regle'], [/perspective/i, 'perspective'],
     [/scanner|nuage/i, 'scanner'], [/relevé/i, 'regle'], [/interface/i, 'fenetre'], [/démarrer/i, 'lecture'],
     [/propriété/i, 'curseurs'], [/fondations/i, 'semelle'], [/gros œuvre|maçonnerie/i, 'grue']];
-  const pictoEt = c => { const m = MOTIFS.find(([re]) => re.test(c.nom)); const k = m ? m[1] : { wc: 'bulles', sup: 'livre', td: 'crayon' }[c.type]; return `<svg class="postit__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PET[k]}</svg>`; };
+  const pictoEt = c => { const m = MOTIFS.find(([re]) => re.test(c.nom)); const k = m ? m[1] : { wc: 'bulles', sup: 'livre', td: 'crayon' }[c.type]; return `<svg class="postit__ico" viewBox="0 0 48 48" aria-hidden="true">${PET[k]}</svg>`; };
+  const SURTITRE = { wc: 'World café', sup: 'cours', td: 'TD' };
   const etiquette = (c, i) => {
     const [genre, couleur] = GENRE[c.type], st = `style="--r:${rp[i % rp.length]}deg"`;
-    if (!c.url) return `<li><span class="postit${couleur} postit--bientot" ${st}>${pictoEt(c)}<span>${esc(c.nom)}</span><span class="sr"> (${genre}, bientôt disponible)</span></span></li>`;   // pas encore de page : posée, sans lien
-    return `<li><a class="postit${couleur}" ${interne(c.url) ? `href="${esc(c.url)}"` : ext(c.url)} ${st}>${pictoEt(c)}<span>${esc(c.nom)}</span><span class="sr"> (${genre}${interne(c.url) ? '' : ', nouvel onglet'})</span></a></li>`;
+    if (!c.url) return `<li><span class="postit${couleur} postit--bientot" ${st}>${pictoEt(c)}<span class="postit__genre" aria-hidden="true">${SURTITRE[c.type]} · bientôt</span><span class="postit__nom">${esc(c.nom)}</span><span class="sr"> (${genre}, bientôt disponible)</span></span></li>`;   // pas encore de page : posée, sans lien
+    return `<li><a class="postit${couleur}" ${interne(c.url) ? `href="${esc(c.url)}"` : ext(c.url)} ${st}>${pictoEt(c)}<span class="postit__genre" aria-hidden="true">${SURTITRE[c.type]}</span><span class="postit__nom">${esc(c.nom)}</span><span class="sr"> (${genre}${interne(c.url) ? '' : ', nouvel onglet'})</span></a></li>`;
   };
   // une étiquette marquée « saut: true » commence une nouvelle ligne : une nouvelle liste, posée sous la précédente
   const postits = L => { const g = []; L.forEach((c, i) => { if (!g.length || c.saut) g.push([]); g[g.length - 1].push(etiquette(c, i)); }); return g.map(x => `<ul class="postits">${x.join('')}</ul>`).join(''); };
@@ -2381,7 +2402,8 @@ function initRaccourcis() {
   const VOLETS = {
     applis: { titre: 'Les applications', ancre: '#espace', cartes: () => DONNEES.espace.filter(c => c.groupe === 'applis') },
     travail: { titre: 'Tout pour travailler, au même endroit', ancre: '#t-travail', cartes: () => [{ nom: 'Synthèses de cours', url: DONNEES.syntheses.url, couleur: 'vert' }, ...DONNEES.espace.filter(c => !c.groupe)] },
-    metiers: { titre: 'Logiciels métiers', ancre: '#t-metiers', cartes: () => DONNEES.espace.filter(c => c.groupe === 'metiers') },
+    metiers: { titre: 'TD des logiciels métiers', ancre: '#t-metiers', cartes: () => [...DONNEES.espace.filter(c => c.groupe === 'metiers'),   // les parcours, puis les TD qui existent ailleurs
+      { nom: 'TD Revit · la maison Bose', court: 'Maison Bose', visuel: 'maison', couleur: 'violet', url: 'revit-bose.html' }, { nom: 'Exercices tableur', court: 'Excel', visuel: 'tableur', couleur: 'vert', url: 'excel.html' }] },
     ateliers: { titre: 'Co-interventions et projets à part', ancre: '#ateliers', cartes: () => DONNEES.ateliers },
   };
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
@@ -2389,6 +2411,7 @@ function initRaccourcis() {
   // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
   const PICTOS = { twinmotion: 'cube', photoshop: 'photo', revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
     escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
+    tableur: '<path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/>',
     model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
     studio: '<circle cx="8" cy="15.5" r="5"/><path d="M14 6c0-1.4 1.6-2.5 3.5-2.5S21 4.6 21 6v8c0 1.4-1.6 2.5-3.5 2.5S14 15.4 14 14zM14 6c0 1.4 1.6 2.5 3.5 2.5S21 7.4 21 6"/>',
     carte: '<circle cx="5.5" cy="12" r="2.8"/><circle cx="18.5" cy="4.8" r="2.2"/><circle cx="18.5" cy="12" r="2.2"/><circle cx="18.5" cy="19.2" r="2.2"/><path d="M8.3 12h8M7.8 10.2l8.6-4.6M7.8 13.8l8.6 4.6"/>',
@@ -2403,7 +2426,7 @@ function initRaccourcis() {
   const puce = c => {
     const dedans = interne(c.url);
     const court = c.court || c.nom, complet = c.nom + (dedans ? '' : ' (nouvel onglet)') + (c.protege ? ', espace réservé' : '');
-    return `<li><a class="dock__puce" ${dedans ? `href="${esc(c.url)}"` : ext(c.url)} style="--ca:${COUL[c.couleur] || 'var(--bleu)'}" title="${esc(c.nom)}" aria-label="${esc(complet)}">${c.protege ? `<i class="verrou">${icone('verrou')}</i>` : ''}${dedans ? '' : '<i class="ext" aria-hidden="true">↗</i>'}${picto(c)}<span aria-hidden="true">${esc(court)}</span></a></li>`;
+    return `<li><a class="dock__puce" ${dedans ? `href="${esc(c.url)}"` : ext(c.url)} style="--ca:${COUL[c.couleur] || 'var(--bleu)'}" title="${esc(c.nom)}" aria-label="${esc(complet)}">${c.protege ? `<i class="verrou">${icone('verrou')}</i>` : ''}${dedans ? '' : '<i class="ext" aria-hidden="true">↗</i>'}${picto(c)}<span aria-hidden="true"${court.length > 9 && !court.includes(' ') ? ' class="long"' : ''}>${esc(court)}</span></a></li>`;
   };
   const placer = () => {   // à hauteur du raccourci, sans sortir de l'écran
     if (!ouvert || etroit.matches) { vol.style.top = vol.style.maxWidth = ''; return; }
