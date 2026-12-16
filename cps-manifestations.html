@@ -892,5 +892,25 @@ if (location.hash === '#prof') basculer(true);
 })();
 </script>
 <script src="stats.js"></script>
+<!-- carnet : parties contrastées et cartes illustrées -->
+<style>
+/* un léger contraste d'une partie à l'autre : une partie sur deux sur un fond kraft très pâle, d'un bord à l'autre de l'écran */
+main>section:nth-of-type(even){border-image:conic-gradient(rgba(196,154,88,.13) 0 0) fill 0//0 100vw}
+@media print{main>section:nth-of-type(even){border-image:none}}
+/* les cartes d'atelier : un dessin à gauche, comme les séances des parcours */
+.table-wc.carte-picto{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:13px;align-content:start;padding:13px 15px 12px;border:1px solid rgba(0,0,0,.07)}
+.table-wc.carte-picto>:not(.ic-seance):not(.tampon-fait){grid-column:2}
+.tables .table-wc.carte-picto svg.ic-seance{grid-column:1;grid-row:1/span 4;width:52px;height:52px;margin:2px 0 0;filter:url(#crayon)}
+.tables .table-wc.carte-picto .ic-seance path,.tables .table-wc.carte-picto .ic-seance circle{fill:none;stroke:var(--gr);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tables .table-wc.carte-picto .ic-seance .f{fill:var(--c,var(--pb));stroke:none}
+.tables .table-wc.carte-picto .ic-seance .a{stroke:var(--ca,var(--rouge));stroke-width:2.8}
+.tables .table-wc.carte-picto .ic-seance .n{fill:var(--gr);stroke:none}
+.table-wc.carte-picto .etq{font-size:13.5px;line-height:1.25}
+.table-wc.carte-picto h3{margin:1px 0 4px;font-size:clamp(1.05rem,1.3vw,1.2rem);line-height:1.14}
+.table-wc.carte-picto p{margin:0 0 6px;font-size:14px;line-height:1.4}
+.table-wc.carte-picto .duree{font-size:14px}
+.table-wc.carte-picto .tampon-fait{top:8px;right:8px;font-size:12px}
+</style>
+<!-- /carnet : parties contrastées et cartes illustrées -->
 </body>
 </html>
