@@ -257,6 +257,10 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 .probleme:hover{transform:rotate(-.4deg)}
 .bloc-titre{margin:0 0 14px;font:400 clamp(1.35rem,2vw,1.7rem)/1.15 var(--main)}
 .consigne{margin:-6px 0 16px;font:400 16.5px var(--main);color:var(--bleu);transform:rotate(-.6deg);transform-origin:0 50%}
+.video{margin:0}
+.video__cadre{position:relative;aspect-ratio:16/9;background:#1b1b1b;box-shadow:var(--ombre);border-radius:4px;overflow:hidden}
+.video__cadre iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video figcaption{margin-top:10px;font:400 16px var(--main)}
 .definition{--r:.4deg;max-width:880px}
 .definition p{font-size:17.5px;color:var(--gr)}
 .definition strong,.texte strong,.duo-cartes strong{color:var(--ca)}
@@ -1221,6 +1225,7 @@ const DONNEES = {
     // ---------- temps 3 : le cours interactif ----------
     3: [
       { type: 'phrase', titre: 'En une phrase', texte: 'Un **plan d’étage** est une **coupe horizontale** du bâtiment, faite à environ **1 m au-dessus du sol** et regardée **de dessus** : tout ce que le plan de coupe tranche (murs, cloisons, baies) est dessiné en traits forts.' },
+      { type: 'video', drive: '1iyw9ONNu-eCNe9d9geKtFn6h2G7O4FJC', titre: 'La vidéo · lire les plans du pavillon 2', consigne: 'Regardez la vidéo, puis passez au cours : vous pourrez la revoir à tout moment.' },
       { type: 'scene', id: 'plan', titre: 'Le plan du RDC, couche par couche', hint: 'Allumez et éteignez les couches : le plan se construit comme dans la maquette. Ce plan est dessiné à partir des données du pavillon 2 de BIM Educ.' },
       { type: 'bim', titre: 'Dans BIM Educ · vérifier sur la maquette', etapes: [
         'Ouvrez BIM Educ, cliquez **Entrer**, puis **Ouvrir le pavillon d’exemple 2**.',
@@ -1642,6 +1647,7 @@ const BLOCS = {   // un rendu par type de bloc
   compare: b => `<div class="rv"><h3 class="bloc-titre">${esc(b.titre)}</h3>${hint(b)}<div class="compare">${b.items.map((c, k) => `<div class="fiche" style="--r:${k ? .6 : -.6}deg;--rt:${k ? 3 : -3}deg"><h4>${picto(c.picto)}<span>${esc(c.titre)}</span></h4><p>${fmt(c.texte)}</p><ul>${c.points.map(p => { const [cl, signe, sr] = MARQUES[p[0]] || MARQUES['•']; return `<li class="${cl}">${signe}<span>${sr ? `<span class="sr">${sr}</span>` : ''}${esc(p.slice(1))}</span></li>`; }).join('')}</ul></div>`).join('')}</div></div>`,
   tableau: b => `<div class="rv"><h3 class="bloc-titre">${esc(b.titre)}</h3><div class="tableau-zone" tabindex="0" role="region" aria-label="${esc(b.titre)}"><table class="tableau"><thead><tr>${b.entetes.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.lignes.map(l => `<tr>${l.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div></div>`,
   scene: b => `<div class="rv"><h3 class="bloc-titre">${esc(b.titre)}</h3>${hint(b)}<figure class="scene" data-scene="${b.id}"></figure></div>`,
+  video: b => `<div class="rv"><h3 class="bloc-titre">${esc(b.titre)}</h3>${b.consigne ? `<p class="consigne">${esc(b.consigne)}</p>` : ''}<figure class="video"><div class="video__cadre"><iframe src="https://drive.google.com/file/d/${b.drive}/preview" title="${esc(b.titre)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div><figcaption><a class="lien" href="https://drive.google.com/file/d/${b.drive}/view" target="_blank" rel="noopener">Ouvrir la vidéo dans Drive ↗</a></figcaption></figure></div>`,
 };
 
 /* =====================================================================
