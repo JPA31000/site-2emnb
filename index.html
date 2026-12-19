@@ -1108,6 +1108,7 @@ const DONNEES = {
       { nom: 'Les podcasts', icone: 'podcast', url: WIX + 'tuto-et-podcast', resume: 'Bâtir l’invisible, décoder les plans, le chantier en coulisses…' },
       { nom: 'Atelier Structure', icone: 'poutre', url: 'atelier-structure.html', resume: 'Banc d’essai : poser des charges, lire les efforts sur des cadrans, faire rompre une poutre… puis la réparer.' },   // page du carnet
       { nom: 'Découvrir les structures', icone: 'mesure', url: 'sequence-structure.html', resume: 'Sept séances guidées : mesurer sur l’Atelier Structure et retrouver soi-même les règles de la mécanique.' },   // page du carnet
+      { nom: 'Le planning de chantier', icone: 'planning', url: 'planning-chantier.html', resume: 'Jeu : remettez les phases du chantier dans l’ordre du planning ; à chaque bonne réponse, le film du chantier avance. Pavillon R+1 ou 29 logements.' },   // page du carnet (jeu, vidéos dans videos/)
       { nom: 'Le Grand Palais en 3D', icone: 'palais', url: 'maquette-grand-palais.html', resume: 'Maquette de 1900 : pieux, charpente métallique, verrière, chantier et descente de charges.' },   // page du carnet
       { nom: 'Maisons groupées d’Albi', icone: 'albi', url: 'maquette-albi.html', resume: 'Maquette de six maisons relevées sur plans : fondations, murs, charpente, lots du CCTP et thermique.' },   // page du carnet
       { nom: 'Notre-Dame en 3D', icone: 'ndame', url: 'maquette-notre-dame.html', resume: 'Maquette de la cathédrale : structure, arcs-boutants, chantier de 1163 à 2024 et incendie de 2019.' },   // page du carnet
@@ -1209,6 +1210,7 @@ const ICONES = {
   scanner3d: '<rect x="8" y="3" width="8" height="6" rx="1.2"/><path d="M12 9v3M6 21l6-9 6 9M12 12v9M9 17.5h6"/><path d="M3 5h.01M3 9h.01M21 5h.01M21 9h.01M4.5 13h.01M19.5 13h.01"/>',
   capture: '<path d="M5 20v-8l7-5.5 7 5.5v8z"/><path d="M9.5 20v-4.5h5V20M2.5 20h19"/><path d="M3 4.5h.01M7 2.8h.01M12 2.2h.01M17 2.8h.01M21 4.5h.01M2.5 9h.01M21.5 9h.01"/>',
   planeur: '<path d="M12 2.6c1.3 1.5 1.7 4.2 1.7 7.4l-.6 9.6h-2.2l-.6-9.6c0-3.2.4-5.9 1.7-7.4z"/><path d="M1.8 9.6L12 7.9l10.2 1.7v2.7L12 11.4l-10.2.9z"/><path d="M7.6 19.6l4.4-.8 4.4.8v1.9l-4.4-.5-4.4.5z"/>',
+  planning: '<path d="M3.5 3.5v17h17"/><rect x="6" y="5.5" width="6" height="3" rx=".8"/><rect x="10" y="10.5" width="6.5" height="3" rx=".8"/><rect x="14" y="15.3" width="5.5" height="2.6" rx=".8"/>',
   evaluation: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12l1.6 1.6L14 10M9 17h6"/>',
 };
 const icone = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n] || ''}</svg>`;
