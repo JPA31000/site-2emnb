@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeu : remettez le chantier dans l'ordre – 2EMNB</title>
+<meta name="description" content="Jeu de planning : remettre dans l'ordre les phases d'un chantier ; à chaque bonne réponse, le film du chantier avance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#f7f4ec; --fiche:#fffdf7; --encre:#2d2a26; --gris:#6f6a61; --quad:#dde6f0;
+  --rouge:#c93b31; --bleu:#2f62a8; --vert:#3b8a4a; --jaune:#ffe66b; --rose:#ffd9d4; --postit:#fff3a6; --ciel:#dcecfb;
+  --main:'Architects Daughter',cursive; --texte:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --cadre:255px 14px 225px 14px/14px 225px 14px 255px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--encre);font:17px/1.55 var(--texte);background:var(--papier);
+  background-image:linear-gradient(var(--quad) 1px,transparent 1px),linear-gradient(90deg,var(--quad) 1px,transparent 1px);
+  background-size:22px 22px;overflow-x:hidden}
+.evitement{position:absolute;left:-999px;top:8px;background:var(--fiche);padding:6px 12px;border:2px dashed var(--bleu);z-index:99}
+.evitement:focus{left:8px}
+:focus-visible{outline:2px dashed var(--bleu);outline-offset:3px}
+a{color:var(--bleu)}
+/* barre du haut */
+.barre{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px clamp(14px,4vw,40px);
+  background:rgba(247,244,236,.94);backdrop-filter:blur(3px);border-bottom:1.5px solid #d8d1c2;transition:transform .3s}
+.barre.cachee{transform:translateY(-100%)}
+.barre .marque{font:22px var(--main);text-decoration:none;color:var(--encre)}
+.barre .marque b{color:var(--rouge);font-weight:400}
+.barre .ou{font:16px var(--main);color:var(--gris)}
+.barre .retour{margin-left:auto;font:17px var(--main)}
+#avancePage{position:fixed;top:0;left:0;height:3px;background:var(--rouge);width:0;z-index:30}
+main{max-width:1240px;margin:0 auto;padding:0 clamp(12px,3vw,34px) 40px}
+/* accueil */
+.tete{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:34px;align-items:center;padding:34px 0 10px}
+h1{font:400 clamp(34px,5vw,58px)/1.08 var(--main);margin:0 0 14px}
+.cerne{position:relative;display:inline-block;white-space:nowrap}
+.cerne svg{position:absolute;left:-15%;top:-30%;width:130%;height:165%;overflow:visible;pointer-events:none}
+.chapo{font-size:19px;max-width:40em;margin:0 0 6px}
+.consigne{color:var(--bleu);font:19px var(--main)}
+.vitrine{background:var(--fiche);padding:14px 16px 10px;transform:rotate(1deg);position:relative;
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 26px -16px rgba(50,35,10,.45)}
+.vitrine ol{margin:6px 0 0;padding-left:1.2em}
+.vitrine li{margin:4px 0}
+.vitrine h2{font:400 22px var(--main);margin:2px 0}
+/* fiches et scotch */
+.fiche{background:var(--fiche);position:relative;padding:18px 20px;margin:18px 0;
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 26px -16px rgba(50,35,10,.45)}
+.fiche.g{transform:rotate(-.35deg)} .fiche.d{transform:rotate(.3deg)}
+.scotch::before{content:"";position:absolute;top:-11px;left:calc(50% - 46px);width:92px;height:24px;
+  background:rgba(238,226,170,.72);transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.titre-fiche{font:400 24px var(--main);margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.titre-fiche small{font:15px var(--texte);color:var(--gris)}
+/* boutons à main levée */
+.btn{font:18px var(--main);color:var(--encre);background:var(--fiche);border:2px solid var(--encre);border-radius:var(--cadre);
+  padding:7px 16px 6px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:rotate(-1deg) translateY(-1px);background:#fff}
+.btn.plein{background:var(--encre);color:var(--fiche)}
+.btn.rouge{border-color:var(--rouge);color:var(--rouge)}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+/* choix du chantier */
+.onglets{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 4px}
+.onglet{font:20px var(--main);text-align:left;background:var(--fiche);border:2px solid var(--encre);border-radius:var(--cadre);
+  padding:10px 18px;cursor:pointer;min-width:250px;transition:transform .15s}
+.onglet span{display:block;font:14px var(--texte);color:var(--gris)}
+.onglet.on{background:var(--jaune);transform:rotate(-1deg)}
+.onglet .record{color:var(--vert);font-weight:700}
+/* zone de jeu */
+.jeu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,.9fr);gap:26px;align-items:start}
+.ecran{position:relative;background:#111;aspect-ratio:16/9;overflow:hidden}
+.ecran video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
+.cartouche{position:absolute;left:12px;top:12px;background:var(--postit);padding:4px 12px 3px;font:19px var(--main);
+  transform:rotate(-1.5deg);box-shadow:0 6px 12px -8px rgba(0,0,0,.6)}
+.cartouche small{display:block;font:13px var(--texte);color:var(--gris)}
+.lecture{position:absolute;right:12px;bottom:10px;font:15px var(--main);color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:3px;opacity:0;transition:opacity .3s}
+.lecture.on{opacity:1}
+.erreurVideo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;font:18px var(--main)}
+.compteurs{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:12px 0 0;font:18px var(--main)}
+.compteurs b{font-weight:400;color:var(--rouge);font-size:22px}
+.compteurs .actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.avance{height:10px;margin-top:10px;background:#ece6d8;position:relative;border-radius:2px}
+.avance i{position:absolute;inset:0 auto 0 0;width:0;background:var(--jaune);border-right:2px solid var(--encre);transition:width .4s}
+/* messages (post-it) */
+.message{margin:14px 0 0;padding:12px 16px;font-size:16.5px;min-height:3.2em;background:var(--ciel);transform:rotate(-.4deg);
+  box-shadow:0 10px 18px -14px rgba(0,0,0,.5)}
+.message.bon{background:#e2f3df}
+.message.non{background:var(--rose)}
+.message.indice{background:var(--postit)}
+.message strong{font:400 19px var(--main)}
+/* pioche */
+.pioche h2{font:400 24px var(--main);margin:0 0 2px}
+.pioche p{margin:0 0 12px;color:var(--gris);font-size:15px}
+.etiquettes{display:flex;flex-direction:column;gap:9px}
+.etiq{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;background:#fff;padding:8px 12px 7px 10px;
+  font:17px/1.25 var(--main);border:1.5px solid #cfc6b4;border-left:9px solid var(--lot);box-shadow:0 5px 10px -8px rgba(0,0,0,.6);
+  transform:rotate(var(--r));transition:transform .15s,box-shadow .15s,opacity .35s}
+.etiq:hover{transform:rotate(0) translateX(-3px);box-shadow:0 8px 14px -8px rgba(0,0,0,.6)}
+.etiq:focus-visible{outline:2px dashed var(--bleu);outline-offset:3px}
+.etiq.non{border-color:var(--rouge);animation:secoue .45s}
+.etiq.part{opacity:0;transform:translateY(-14px) rotate(4deg);pointer-events:none}
+.etiq.montre{box-shadow:0 0 0 3px var(--jaune),0 0 0 5px var(--rouge)}
+@keyframes secoue{20%{transform:translateX(-7px) rotate(-2deg)}40%{transform:translateX(6px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+/* planning */
+.planning-boite{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg.planning{display:block;width:100%;min-width:760px;height:auto;filter:url(#crayon)}
+svg.planning text{font-family:var(--main);fill:var(--encre)}
+svg.planning .mois{font-size:13px;fill:var(--gris)}
+svg.planning .vide{fill:#a29b8d;font-size:15px}
+svg.planning .nom{font-size:15px}
+.trait{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease}
+.trait.go{stroke-dashoffset:0}
+.remplit{opacity:0;transition:opacity .6s .5s}
+.remplit.go{opacity:1}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--gris)}
+.legende i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border:1.5px solid}
+/* fin de partie */
+.fin{display:none;text-align:center;padding:14px 10px 4px}
+.fin.on{display:block}
+.tampon{display:inline-block;font:28px var(--main);color:var(--rouge);border:3px solid var(--rouge);padding:6px 18px;transform:rotate(-5deg);
+  border-radius:var(--cadre);opacity:.9;margin:4px 0 12px}
+.note{position:relative;display:inline-block;font:46px var(--main);color:var(--rouge);margin:0 10px 8px;padding:0 14px}
+.note svg{position:absolute;inset:-14px -18px;width:calc(100% + 36px);height:calc(100% + 28px);overflow:visible}
+.fin p{margin:6px auto;max-width:46em}
+.fin .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+/* mode d'emploi */
+.etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:10px 0 0;padding:0;list-style:none;counter-reset:e}
+.etapes li{background:var(--fiche);padding:14px 16px;position:relative;counter-increment:e;box-shadow:0 12px 22px -16px rgba(50,35,10,.45)}
+.etapes li::before{content:counter(e);font:30px var(--main);color:var(--rouge);display:block;line-height:1}
+.etapes li:nth-child(2){transform:rotate(.6deg)} .etapes li:nth-child(3){transform:rotate(-.5deg)}
+h2.section{font:400 30px var(--main);margin:38px 0 6px}
+h2.section u{text-decoration:none;background:linear-gradient(transparent 62%,var(--jaune) 62%)}
+footer{margin-top:40px;padding:30px clamp(14px,4vw,40px) 20px;border-top:1.5px solid #d8d1c2;overflow:hidden;position:relative}
+footer .grand{font:clamp(70px,14vw,180px)/.9 var(--main);color:rgba(45,42,38,.07);white-space:nowrap;margin:0}
+footer p{margin:6px 0;color:var(--gris);font-size:15px}
+.visuel-masque{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:980px){.tete{grid-template-columns:1fr}.jeu{grid-template-columns:1fr}.etapes{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:40;max-width:min(92vw,520px);padding:10px 16px;font:17px/1.3 var(--main);
+  background:#e2f3df;box-shadow:0 10px 22px -10px rgba(0,0,0,.55);transition:transform .25s;pointer-events:none}
+.toast.non{background:var(--rose)} .toast.on{transform:translate(-50%,0)}
+@media (min-width:981px){.toast{display:none}}
+@media (max-width:700px){body{font-size:16px}.cartouche{font-size:14px;padding:2px 8px;left:8px;top:8px}.cartouche small{display:none}.onglet{min-width:0;flex:1 1 100%}.compteurs .actions{margin-left:0}.barre .ou{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="evitement" href="#jeu">Aller directement au jeu</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="crayon" filterUnits="userSpaceOnUse" x="-40" y="-40" width="2000" height="2000">
+    <feTurbulence id="grain" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/>
+    <feDisplacementMap in="SourceGraphic" scale="2.6"/>
+  </filter>
+</svg>
+<div id="avancePage"></div>
+<div class="toast" id="toast" aria-hidden="true"></div>
+<header class="barre" id="barre">
+  <a class="marque" href="index.html">2EMNB <b>·</b> carnet</a>
+  <span class="ou">Jeu · planning de chantier</span>
+  <a class="retour" href="index.html">← Retour au carnet</a>
+</header>
+
+<main>
+  <section class="tete">
+    <div>
+      <h1>Remettez le chantier dans l'<span class="cerne">ordre<svg viewBox="0 0 120 60" aria-hidden="true"><path class="trait" pathLength="1" id="cerneTitre" d="M9 33 C8 14 43 5 70 7 C102 9 117 21 112 36 C106 53 66 57 38 53 C15 50 4 41 10 27 C14 19 26 13 40 11" fill="none" stroke="#c93b31" stroke-width="2.6" stroke-linecap="round"/></svg></span></h1>
+      <p class="chapo">Les étiquettes du planning ont été mélangées. Retrouvez <strong>l'ordre des phases</strong> du chantier, de l'installation à la réception&nbsp;: à chaque bonne réponse, la phase s'inscrit au planning et <strong>le film du chantier avance</strong>.</p>
+      <p class="consigne">Choisissez un chantier, puis touchez l'étiquette de la phase qui vient ensuite.</p>
+    </div>
+    <aside class="vitrine scotch" aria-label="Ce que vous allez faire">
+      <h2>Dans ce jeu, vous allez&nbsp;:</h2>
+      <ol>
+        <li>lire chaque étiquette et repérer <strong>ce dont la phase a besoin</strong> pour commencer&nbsp;;</li>
+        <li>construire le <strong>planning</strong> ligne après ligne, comme un conducteur de travaux&nbsp;;</li>
+        <li>vérifier dans le <strong>film</strong> que l'ouvrage avance bien comme prévu.</li>
+      </ol>
+    </aside>
+  </section>
+
+  <section aria-labelledby="titreChoix">
+    <h2 class="section" id="titreChoix"><u>Choisir</u> le chantier</h2>
+    <div class="onglets" role="tablist" id="onglets"></div>
+  </section>
+
+  <section id="jeu" aria-label="Le jeu">
+    <div class="jeu">
+      <div>
+        <div class="fiche g scotch">
+          <div class="ecran">
+            <video id="film" muted playsinline preload="auto"></video>
+            <div class="cartouche" aria-hidden="true"><span id="cDate">—</span><small id="cEtat">avant travaux</small></div>
+            <div class="lecture" id="lecture">▶ le chantier avance…</div>
+            <div class="erreurVideo" id="erreurVideo"></div>
+          </div>
+          <div class="avance" aria-hidden="true"><i id="barreAvance"></i></div>
+          <div class="compteurs">
+            <span>Phase <b id="nPlace">0</b> / <span id="nTotal">0</span></span>
+            <span>Erreurs&nbsp;: <b id="nErreurs">0</b></span>
+            <span>Coups de pouce&nbsp;: <b id="nIndices">0</b></span>
+            <span id="chrono">0:00</span>
+            <span class="actions">
+              <button class="btn" id="btnIndice" type="button">Coup de pouce</button>
+              <button class="btn rouge" id="btnRejouer" type="button">Recommencer</button>
+            </span>
+          </div>
+          <div class="message" id="message" aria-live="polite"><strong>À vous&nbsp;!</strong> Quelle est la toute première phase du chantier&nbsp;?</div>
+        </div>
+      </div>
+      <aside class="fiche d scotch pioche" aria-labelledby="titrePioche">
+        <h2 id="titrePioche">Les étiquettes du planning</h2>
+        <p>Touchez la phase qui vient <strong>juste après</strong> la dernière placée.</p>
+        <div class="etiquettes" id="etiquettes"></div>
+      </aside>
+    </div>
+
+    <div class="fiche g scotch" id="ficheplanning">
+      <h2 class="titre-fiche">Le planning <small id="sousPlanning"></small></h2>
+      <div class="planning-boite"><svg class="planning" id="planning" role="img" aria-labelledby="titrePlanning"><title id="titrePlanning">Planning des phases placées</title></svg></div>
+      <div class="legende" id="legende"></div>
+      <div class="fin" id="fin" aria-live="polite">
+        <div class="tampon">Chantier réceptionné ✓</div><br>
+        <span class="note"><span id="note">20</span>/20<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="trait" pathLength="1" id="cerneNote" d="M8 34 C6 13 40 4 64 6 C92 9 99 24 94 38 C88 54 52 58 30 54 C10 50 2 40 8 26 C12 18 24 12 36 10" fill="none" stroke="#c93b31" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>
+        <p id="bilan"></p>
+        <div class="actions">
+          <button class="btn plein" id="btnFilm" type="button">Revoir tout le film</button>
+          <button class="btn" id="btnRejouer2" type="button">Rejouer</button>
+          <button class="btn" id="btnAutre" type="button">Changer de chantier</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="titreRegle">
+    <h2 class="section" id="titreRegle">La <u>règle</u> du jeu</h2>
+    <ol class="etapes">
+      <li><strong>Une phase à la fois.</strong> Touchez l'étiquette de la phase qui commence juste après la dernière placée. Bonne réponse&nbsp;: elle s'inscrit au planning et le film avance jusqu'au début de la phase suivante.</li>
+      <li><strong>Lisez le «&nbsp;pourquoi&nbsp;».</strong> Après chaque bonne réponse, une explication dit ce que la phase attendait pour commencer. Quand deux phases démarrent en même temps, les deux ordres sont acceptés.</li>
+      <li><strong>Note sur 20.</strong> Chaque erreur et chaque coup de pouce retire un point. Votre meilleure note reste sur cet ordinateur seulement&nbsp;: rien n'est envoyé.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p class="grand" aria-hidden="true">planning</p>
+  <p>Seconde Bac Pro EMNB – jeu de planning. Plannings et films de chantier de principe, réalisés pour la classe&nbsp;; dates fictives.</p>
+</footer>
+
+<script>
+'use strict';
+const DONNEES = {"pavillon":{"nom":"Pavillon R+1","court":"Maison individuelle à étage, blocs béton, toiture en tuiles","video":"videos/pavillon.mp4","fps":24,"intro":4.0,"semaine":1.75,"duree":82.0,"debut":"2027-03-01","auteur":"animation façon dessin animé","lots":{"00":{"nom":"Installation de chantier","couleur":"#9E9E9E"},"01":{"nom":"Gros œuvre (terrassement, fondations, maçonnerie, plancher)","couleur":"#C0504D"},"02":{"nom":"Charpente bois","couleur":"#8064A2"},"03":{"nom":"Couverture tuiles et zinguerie","couleur":"#E67E22"},"04":{"nom":"Menuiseries extérieures","couleur":"#4BACC6"},"05":{"nom":"Enduit de façade","couleur":"#F2C14E"},"06":{"nom":"Second œuvre (cloisons, portes, équipements)","couleur":"#9BBB59"},"07":{"nom":"Aménagements extérieurs","couleur":"#2E8B57"}},"phases":[{"id":"P01","nom":"Implantation et installation de chantier","lot":"00","debut":"2027-02-13","fin":"2027-09-14","indice":"Avant tout travail, le terrain doit être sécurisé, organisé et la future maison repérée au sol.","pourquoi":"On commence par clôturer, installer la base vie (cabane, sanitaires) et implanter la maison avec des piquets."},{"id":"P02","nom":"Décapage et fouilles","lot":"01","debut":"2027-03-01","fin":"2027-03-28","indice":"Il faut retirer ce qui recouvre le sol puis creuser là où reposera la maison.","pourquoi":"Le terrassement enlève la terre végétale, puis on creuse les rigoles qui recevront les fondations."},{"id":"P03","nom":"Fondations : semelles et ferraillage","lot":"01","debut":"2027-03-29","fin":"2027-04-30","indice":"Les tranchées sont creusées : on peut y couler l'ouvrage qui portera les murs.","pourquoi":"Les semelles en béton armé sont coulées au fond des fouilles : elles répartissent le poids de la maison sur le sol."},{"id":"P04","nom":"Soubassement et dallage","lot":"01","debut":"2027-05-01","fin":"2027-05-10","indice":"Sur ce qui est enterré, on rattrape le niveau puis on fabrique le sol du rez-de-chaussée.","pourquoi":"Le soubassement relie les fondations au rez-de-chaussée ; le dallage (hérisson, treillis soudé, béton) forme le sol."},{"id":"P05","nom":"Murs du rez-de-chaussée","lot":"01","debut":"2027-05-16","fin":"2027-06-07","indice":"Le sol du rez-de-chaussée est prêt : on peut monter les parois porteuses.","pourquoi":"Les murs en blocs béton s'élèvent sur le dallage, avec un linteau au-dessus de chaque ouverture."},{"id":"P06","nom":"Plancher de l'étage","lot":"01","debut":"2027-06-08","fin":"2027-06-21","indice":"Les parois du bas sont montées : il faut fermer le dessus pour pouvoir travailler plus haut.","pourquoi":"Poutrelles et hourdis s'appuient sur les murs du RDC ; une fois coulé, le plancher devient le sol de l'étage."},{"id":"P07","nom":"Murs de l'étage","lot":"01","debut":"2027-06-27","fin":"2027-07-13","indice":"Un nouveau sol existe au-dessus du rez-de-chaussée : on y monte d'autres parois.","pourquoi":"Les murs de l'étage reposent sur le plancher : impossible de les monter avant qu'il soit coulé."},{"id":"P08","nom":"Charpente bois","lot":"02","debut":"2027-07-15","fin":"2027-08-04","indice":"La maçonnerie est arrivée en haut : il faut maintenant porter le futur toit.","pourquoi":"Fermes, pannes et chevrons s'appuient sur les murs les plus hauts : la charpente vient quand la maçonnerie est finie."},{"id":"P09","nom":"Couverture et zinguerie","lot":"03","debut":"2027-08-06","fin":"2027-08-24","indice":"L'ossature du toit est en place : il faut la rendre étanche à la pluie.","pourquoi":"Tuiles, gouttières et faîtage se posent sur la charpente : la maison est alors « hors d'eau »."},{"id":"P10","nom":"Fenêtres, baies et portes extérieures","lot":"04","debut":"2027-08-26","fin":"2027-09-06","indice":"La pluie ne rentre plus par le haut ; il reste à fermer les trous dans les murs.","pourquoi":"Fenêtres, baies et porte de garage ferment les ouvertures : la maison est « hors d'air », on travaille à l'abri."},{"id":"P11","nom":"Enduit de façade","lot":"05","debut":"2027-09-11","fin":"2027-09-28","indice":"Les ouvertures sont fermées : on protège et on finit l'extérieur des murs.","pourquoi":"L'enduit est projeté une fois les menuiseries posées, pour bien finir le pourtour des fenêtres."},{"id":"P12","nom":"Second œuvre du rez-de-chaussée","lot":"06","debut":"2027-10-04","fin":"2027-10-27","indice":"Le bâtiment est clos : place aux métiers qui aménagent l'intérieur.","pourquoi":"Cloisons, portes et équipements s'installent à l'abri ; le rez-de-chaussée et l'étage avancent en même temps."},{"id":"P13","nom":"Second œuvre de l'étage","lot":"06","debut":"2027-10-03","fin":"2027-10-13","indice":"Le bâtiment est clos : place aux métiers qui aménagent l'intérieur.","pourquoi":"Cloisons, portes et équipements s'installent à l'abri ; l'étage et le rez-de-chaussée avancent en même temps."},{"id":"P14","nom":"Aménagements extérieurs","lot":"07","debut":"2027-11-08","fin":"2027-11-21","indice":"La maison est finie : on s'occupe de ce qui l'entoure.","pourquoi":"Terrasse, pelouse et plantations se font en dernier, pour ne pas être abîmées par les engins de chantier."},{"id":"P15","nom":"Réception des travaux","lot":"00","debut":"2027-11-26","fin":"2027-11-26","indice":"Tous les travaux sont terminés : reste le rendez-vous officiel avec le client.","pourquoi":"À la réception, le maître d'ouvrage accepte l'ouvrage, avec ou sans réserves : le chantier est terminé."}]},"logements":{"nom":"29 logements","court":"Immeuble collectif R+3 en béton banché, toiture-terrasse","video":"videos/29logements.mp4","fps":25,"intro":3.0,"semaine":1.0,"duree":76.28,"debut":"2027-03-01","auteur":"rendu photoréaliste","lots":{"00":{"nom":"Généralités / installation de chantier","couleur":"#9E9E9E"},"01":{"nom":"Gros œuvre élargi (GO, façades, menuiseries ext., étanchéité)","couleur":"#C0504D"},"02":{"nom":"Menuiseries intérieures","couleur":"#8064A2"},"03":{"nom":"Plâtrerie / cloisons / plafonds","couleur":"#4BACC6"},"04":{"nom":"Chapes / carrelage / faïence","couleur":"#F79646"},"05":{"nom":"Peinture / finitions / sols souples","couleur":"#9BBB59"}},"phases":[{"id":"P00","nom":"Installation de chantier, terrassements","lot":"00","debut":"2027-03-01","fin":"2027-03-19","indice":"Avant tout, le terrain doit être sécurisé, équipé (base vie, grue) puis creusé.","pourquoi":"Clôture, base vie et grue sont installées, puis on terrasse le terrain et l'accès au sous-sol."},{"id":"P01","nom":"Fondations : semelles, longrines, radier, murs enterrés, rampe","lot":"01","debut":"2027-03-22","fin":"2027-04-23","indice":"Le terrain est terrassé : on réalise ce qui transmettra les charges au sol.","pourquoi":"Semelles, longrines et murs enterrés reprennent les charges des voiles et les transmettent au sol."},{"id":"P02","nom":"Plancher bas RDC (dallage, prédalles)","lot":"01","debut":"2027-04-26","fin":"2027-05-07","indice":"Les fondations sont faites : il faut créer le premier sol du bâtiment.","pourquoi":"Le dallage et les prédalles forment le plancher bas, sur lequel on montera les murs du rez-de-chaussée."},{"id":"P03","nom":"Voiles, poteaux et escaliers RDC","lot":"01","debut":"2027-05-10","fin":"2027-06-04","indice":"Le sol du rez-de-chaussée existe : on coule les murs porteurs de ce niveau.","pourquoi":"Les voiles en béton banché et les poteaux portent les planchers ; l'escalier est coulé avec eux pour desservir l'étage."},{"id":"P04","nom":"Plancher haut RDC (dalle R+1, poutres)","lot":"01","debut":"2027-06-07","fin":"2027-06-25","indice":"Les éléments porteurs verticaux du niveau sont coulés : on peut fermer le dessus.","pourquoi":"La dalle s'appuie sur les voiles et les poteaux du niveau ; elle devient le sol du niveau suivant."},{"id":"P05","nom":"Voiles, poteaux et escaliers R+1","lot":"01","debut":"2027-06-28","fin":"2027-07-23","indice":"Une nouvelle dalle vient d'être coulée : le cycle recommence un niveau plus haut.","pourquoi":"Les voiles, poteaux et escaliers de ce niveau sont coulés sur la dalle qui vient d'être faite : la structure monte niveau par niveau."},{"id":"P06","nom":"Plancher haut R+1 (dalle R+2, poutres)","lot":"01","debut":"2027-07-26","fin":"2027-08-13","indice":"Les éléments porteurs verticaux du niveau sont coulés : on peut fermer le dessus.","pourquoi":"La dalle s'appuie sur les voiles et les poteaux du niveau ; elle devient le sol du niveau suivant."},{"id":"P07","nom":"Voiles, poteaux et escaliers R+2","lot":"01","debut":"2027-08-16","fin":"2027-09-10","indice":"Une nouvelle dalle vient d'être coulée : le cycle recommence un niveau plus haut.","pourquoi":"Les voiles, poteaux et escaliers de ce niveau sont coulés sur la dalle qui vient d'être faite : la structure monte niveau par niveau."},{"id":"P08","nom":"Plancher haut R+2 (dalle R+3, poutres)","lot":"01","debut":"2027-09-13","fin":"2027-10-01","indice":"Les éléments porteurs verticaux du niveau sont coulés : on peut fermer le dessus.","pourquoi":"La dalle s'appuie sur les voiles et les poteaux du niveau ; elle devient le sol du niveau suivant."},{"id":"P09","nom":"Voiles, poteaux et escaliers R+3","lot":"01","debut":"2027-10-04","fin":"2027-10-29","indice":"Une nouvelle dalle vient d'être coulée : le cycle recommence un niveau plus haut.","pourquoi":"Les voiles, poteaux et escaliers de ce niveau sont coulés sur la dalle qui vient d'être faite : la structure monte niveau par niveau."},{"id":"P10","nom":"Plancher haut R+3 (dalle toiture, poutres)","lot":"01","debut":"2027-11-01","fin":"2027-11-19","indice":"Les porteurs du dernier niveau sont coulés : il faut fermer le bâtiment par le haut.","pourquoi":"La dernière dalle ferme le bâtiment : c'est la dalle de toiture-terrasse."},{"id":"P11","nom":"Acrotères","lot":"01","debut":"2027-11-22","fin":"2027-11-26","indice":"La dalle de toiture est coulée : il faut border le toit-terrasse.","pourquoi":"Les acrotères sont les petits murets en rive de toiture ; ils servent à relever et à arrêter l'étanchéité."},{"id":"P12","nom":"Étanchéité toiture et terrasses, couvertines","lot":"01","debut":"2027-11-29","fin":"2027-12-10","indice":"La structure est terminée : le toit-terrasse doit devenir imperméable.","pourquoi":"Le complexe d'étanchéité se pose sur la dalle et remonte sur les acrotères, coiffés par les couvertines."},{"id":"P14","nom":"Façades ITE (isolant + briquette / enduit), panneaux, brise-vue","lot":"01","debut":"2027-11-29","fin":"2028-02-04","indice":"La structure est terminée : on isole et on habille l'extérieur des murs.","pourquoi":"L'isolation thermique par l'extérieur se pose sur les voiles finis ; elle avance en même temps que l'étanchéité."},{"id":"P16","nom":"Cloisons, doublages et plafonds RDC","lot":"03","debut":"2027-12-13","fin":"2028-01-21","indice":"Le bâtiment est à l'abri : on commence à découper l'intérieur, en partant du bas.","pourquoi":"Cloisons, doublages et plafonds forment les logements ; les gaines d'électricité et de plomberie passent dedans."},{"id":"P22","nom":"Chapes et carrelage RDC","lot":"04","debut":"2028-01-24","fin":"2028-02-11","indice":"Les pièces du rez-de-chaussée sont délimitées : on s'occupe des sols.","pourquoi":"La chape et le carrelage se font après les cloisons, pour ne pas être abîmés par les plaquistes."},{"id":"P26","nom":"Portes intérieures et placards RDC","lot":"02","debut":"2028-02-14","fin":"2028-02-23","indice":"Les sols sont faits : on pose ce qui ferme les pièces et les rangements.","pourquoi":"Portes et placards se posent sur les sols finis, une fois les cloisons en place."},{"id":"P30","nom":"Peinture et sols souples RDC","lot":"05","debut":"2028-02-24","fin":"2028-03-22","indice":"Presque tout est posé au rez-de-chaussée : il reste les finitions les plus fragiles.","pourquoi":"Peinture et sols souples viennent en dernier : ce sont les ouvrages qui s'abîment le plus facilement."},{"id":"P36","nom":"Opérations préalables à la réception","lot":"00","debut":"2028-06-15","fin":"2028-06-28","indice":"Tout est terminé : on contrôle l'ouvrage avant de le remettre au client.","pourquoi":"Les opérations préalables à la réception (OPR) listent les défauts à reprendre avant la réception."}]}};
+const JOUR = 864e5, TOLERANCE = 3 * JOUR;      // deux phases qui démarrent à moins de 3 jours d'écart : ordre indifférent
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jour = s => new Date(s + 'T00:00:00');
+const fmtLong = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const film = $('film');
+const S = { cle: null, ch: null, restantes: [], placees: [], erreurs: 0, indices: 0, niveauIndice: 0, depart: 0, fini: false, cible: 0, chrono: null };
+
+// ---------- mémoire locale (meilleure note) ----------
+const MEMO = 'carnet-jeu-planning';
+const lireMemo = () => { try { return JSON.parse(localStorage.getItem(MEMO)) || {}; } catch (e) { return {}; } };
+const ecrireMemo = m => { try { localStorage.setItem(MEMO, JSON.stringify(m)); } catch (e) { } };
+
+// ---------- temps du film <-> date du planning ----------
+const tDe = d => S.ch.intro + (d - jour(S.ch.debut)) / (7 * JOUR) * S.ch.semaine;
+const dateDe = t => new Date(jour(S.ch.debut).getTime() + Math.max(0, t - S.ch.intro) / S.ch.semaine * 7 * JOUR);
+
+// ---------- onglets ----------
+function dessinerOnglets() {
+  const m = lireMemo(), box = $('onglets'); box.innerHTML = '';
+  for (const [cle, ch] of Object.entries(DONNEES)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'onglet' + (cle === S.cle ? ' on' : ''); b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', cle === S.cle);
+    const rec = m[cle] ? ` · <span class="record">meilleure note ${m[cle].note}/20</span>` : '';
+    b.innerHTML = `${esc(ch.nom)} · ${ch.phases.length} phases<span>${esc(ch.court)} – ${esc(ch.auteur)}${rec}</span>`;
+    b.addEventListener('click', () => { choisirChantier(cle); $('jeu').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }); });
+    box.appendChild(b);
+  }
+}
+
+// ---------- partie ----------
+function melanger(a) {
+  const b = a.slice();
+  do { for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } }
+  while (b.length > 2 && b.every((p, i) => i === 0 || jour(p.debut) >= jour(b[i - 1].debut)));
+  return b;
+}
+function choisirChantier(cle) {
+  S.cle = cle; S.ch = DONNEES[cle];
+  film.poster = S.ch.video.replace(/\.mp4$/, '.jpg'); film.src = S.ch.video; $('erreurVideo').style.display = 'none';
+  $('sousPlanning').textContent = S.ch.nom + ' – ' + S.ch.court;
+  $('legende').innerHTML = Object.values(S.ch.lots).map(l => `<span><i style="background:${l.couleur}55;border-color:${l.couleur}"></i>${esc(l.nom)}</span>`).join('');
+  nouvellePartie();
+  dessinerOnglets();
+}
+function nouvellePartie() {
+  S.restantes = S.ch.phases.slice(); S.placees = []; S.erreurs = 0; S.indices = 0; S.niveauIndice = 0; S.fini = false;
+  S.depart = 0; S.cible = 0; clearInterval(S.chrono); $('chrono').textContent = '0:00';
+  film.pause(); if (film.readyState >= 1) { film.currentTime = 0.8; S.cible = 0.8; }
+  $('fin').classList.remove('on');
+  const box = $('etiquettes'); box.innerHTML = '';
+  for (const p of melanger(S.ch.phases)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'etiq'; b.dataset.id = p.id;
+    b.style.setProperty('--lot', S.ch.lots[p.lot].couleur);
+    b.style.setProperty('--r', ((Math.random() * 2.4) - 1.2).toFixed(2) + 'deg');
+    b.textContent = p.nom;
+    b.setAttribute('aria-label', p.nom + ' (lot ' + S.ch.lots[p.lot].nom + ')');
+    b.addEventListener('click', () => proposer(p.id, b));
+    box.appendChild(b);
+  }
+  message('', '<strong>À vous&nbsp;!</strong> Quelle est la toute première phase du chantier&nbsp;?');
+  compteurs(); dessinerPlanning();
+}
+const attendues = () => {
+  const min = Math.min(...S.restantes.map(p => +jour(p.debut)));
+  return S.restantes.filter(p => +jour(p.debut) <= min + TOLERANCE);
+};
+function proposer(id, bouton) {
+  if (S.fini) return;
+  if (!S.depart) { S.depart = Date.now(); S.chrono = setInterval(majChrono, 1000); }
+  const p = S.restantes.find(x => x.id === id); if (!p) return;
+  const ok = attendues();
+  if (ok.includes(p)) return placer(p, bouton, ok.length > 1);
+  S.erreurs++; compteurs();
+  bouton.classList.remove('non'); void bouton.offsetWidth; bouton.classList.add('non');
+  bouton.addEventListener('animationend', () => bouton.classList.remove('non'), { once: true });
+  if (reduit) setTimeout(() => bouton.classList.remove('non'), 900);
+  toast('non', '✗ Pas encore : « ' + p.nom + ' » vient plus tard.');
+  const avant = jour(p.debut) > Math.min(...S.restantes.map(x => +jour(x.debut)));
+  message('non', `<strong>Pas encore.</strong> « ${esc(p.nom)} » vient ${avant ? 'plus tard' : 'à un autre moment'} dans le chantier. Demandez-vous&nbsp;: de quoi cette phase a-t-elle besoin pour commencer&nbsp;?`);
+}
+function placer(p, bouton, simultanee) {
+  S.restantes = S.restantes.filter(x => x !== p); S.placees.push(p); S.niveauIndice = 0;
+  document.querySelectorAll('.etiq.montre').forEach(e => e.classList.remove('montre'));
+  bouton.classList.add('part'); setTimeout(() => bouton.remove(), reduit ? 0 : 380);
+  const autre = simultanee ? ' <em>Cette phase démarre en même temps qu\'une autre&nbsp;: l\'ordre entre elles n\'a pas d\'importance.</em>' : '';
+  message('bon', `<strong>Oui&nbsp;: ${esc(p.nom)}.</strong> ${esc(p.pourquoi)}${autre}`);
+  toast('', '✓ ' + p.nom + (S.restantes.length ? '' : ' – planning complet !'));
+  compteurs(); dessinerPlanning(true);
+  const duree = isFinite(film.duration) && film.duration ? film.duration : S.ch.duree;
+  S.cible = S.restantes.length ? Math.min(duree, Math.max(S.cible, tDe(Math.min(...S.restantes.map(x => +jour(x.debut)))))) : duree;
+  if (film.currentTime < S.cible - 0.05) film.play().catch(() => { });       // lance aussi le chargement si le navigateur ne l'a pas fait
+  if (!S.restantes.length) terminer();
+}
+function terminer() {
+  S.fini = true; clearInterval(S.chrono);
+  const note = Math.max(0, 20 - S.erreurs - S.indices), temps = majChrono();
+  const m = lireMemo(), ancien = m[S.cle];
+  if (!ancien || note > ancien.note || (note === ancien.note && temps < ancien.temps)) { m[S.cle] = { note, temps }; ecrireMemo(m); }
+  $('note').textContent = note;
+  $('bilan').innerHTML = `${S.ch.phases.length} phases placées en ${fmtTemps(temps)}, avec ${S.erreurs} erreur${S.erreurs > 1 ? 's' : ''} et ${S.indices} coup${S.indices > 1 ? 's' : ''} de pouce.`
+    + (ancien ? ` Votre meilleure note sur ce chantier&nbsp;: ${Math.max(note, ancien.note)}/20.` : '')
+    + ' Le film continue jusqu\'à la remise des clés.';
+  $('fin').classList.add('on');
+  const c = $('cerneNote'); c.classList.remove('go'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('go')));
+  message('bon', '<strong>Bravo, le planning est complet&nbsp;!</strong> Regardez la fin du film puis comparez votre planning à celui d\'un autre chantier.');
+  dessinerOnglets();
+}
+function coupDePouce() {
+  if (S.fini || !S.restantes.length) return;
+  const p = attendues()[0];
+  if (S.niveauIndice === 0) {
+    S.indices++; S.niveauIndice = 1;
+    message('indice', `<strong>Coup de pouce.</strong> ${esc(p.indice)}`);
+  } else if (S.niveauIndice === 1) {
+    S.indices++; S.niveauIndice = 2;
+    const b = document.querySelector(`.etiq[data-id="${p.id}"]`);
+    if (b) { b.classList.add('montre'); b.focus(); }
+    message('indice', `<strong>Deuxième coup de pouce.</strong> L'étiquette entourée est la bonne&nbsp;: touchez-la.`);
+  }
+  compteurs();
+}
+function compteurs() {
+  $('nPlace').textContent = S.placees.length; $('nTotal').textContent = S.ch.phases.length;
+  $('nErreurs').textContent = S.erreurs; $('nIndices').textContent = S.indices;
+  $('btnIndice').disabled = S.fini || S.niveauIndice >= 2;
+}
+const fmtTemps = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function majChrono() { const s = S.depart ? Math.round((Date.now() - S.depart) / 1000) : 0; $('chrono').textContent = fmtTemps(s); return s; }
+let minuteurToast = 0;
+function toast(type, texte) {
+  const t = $('toast'); t.textContent = texte; t.className = 'toast on' + (type ? ' ' + type : '');
+  clearTimeout(minuteurToast); minuteurToast = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function message(type, html) { const m = $('message'); m.className = 'message' + (type ? ' ' + type : ''); m.innerHTML = html; }
+
+// ---------- planning (Gantt) ----------
+const GEO = { W: 1000, L: 330, H: 28, haut: 40 };
+let echelle = null;
+function dessinerPlanning(nouvelle) {
+  const ph = S.ch.phases, n = ph.length, svg = $('planning');
+  const d0 = Math.min(...ph.map(p => +jour(p.debut))), d1 = Math.max(...ph.map(p => +jour(p.fin) + JOUR));
+  const x = d => GEO.L + (GEO.W - GEO.L - 14) * (d - d0) / (d1 - d0);
+  echelle = { x, d0, d1 };
+  const hauteur = GEO.haut + n * GEO.H + 12;
+  svg.setAttribute('viewBox', `0 0 ${GEO.W} ${hauteur}`);
+  let s = '<title id="titrePlanning">Planning des phases placées</title>';
+  s += `<defs>${Object.entries(S.ch.lots).map(([k, l]) => `<pattern id="h${k}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${l.couleur}" fill-opacity=".22"/><line x1="0" y1="0" x2="0" y2="7" stroke="${l.couleur}" stroke-width="2.2" stroke-opacity=".7"/></pattern>`).join('')}</defs>`;
+  const m = new Date(d0); m.setDate(1);
+  for (; +m <= d1; m.setMonth(m.getMonth() + 1)) {
+    const xx = x(+m); if (xx < GEO.L - 1) continue;
+    s += `<line x1="${xx.toFixed(1)}" y1="22" x2="${(xx + .6).toFixed(1)}" y2="${hauteur - 6}" stroke="#cdd8e6" stroke-width="1"/>`;
+    s += `<text class="mois" x="${(xx + 3).toFixed(1)}" y="17">${m.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')} ${String(m.getFullYear()).slice(2)}</text>`;
+  }
+  s += `<path d="M6 ${GEO.haut - 6} L${GEO.W - 6} ${GEO.haut - 5}" stroke="#2d2a26" stroke-width="1.4" fill="none"/>`;
+  for (let i = 0; i < n; i++) {
+    const y = GEO.haut + i * GEO.H, p = S.placees[i];
+    s += `<path d="M6 ${y + GEO.H - .5} L${GEO.W - 6} ${y + GEO.H}" stroke="#e7e0d1" stroke-width="1" fill="none"/>`;
+    if (!p) { s += `<text class="vide" x="10" y="${y + 19}">${i + 1}. ?</text>`; continue; }
+    const xa = x(+jour(p.debut)), xb = Math.max(xa + 6, x(+jour(p.fin) + JOUR)), c = S.ch.lots[p.lot].couleur, neuf = nouvelle && i === S.placees.length - 1;
+    const nom = p.nom.length > 38 ? p.nom.slice(0, 37) + '…' : p.nom;
+    s += `<text class="nom" x="10" y="${y + 19}">${i + 1}. ${esc(nom)}<title>${esc(p.nom)} : ${fmtLong(jour(p.debut))} → ${fmtLong(jour(p.fin))}</title></text>`;
+    s += `<rect class="remplit${neuf ? '' : ' go'}" x="${xa.toFixed(1)}" y="${y + 6}" width="${(xb - xa).toFixed(1)}" height="${GEO.H - 12}" fill="url(#h${p.lot})"/>`;
+    s += `<path class="trait${neuf ? '' : ' go'}" pathLength="1" d="M${xa.toFixed(1)} ${y + 6} L${xb.toFixed(1)} ${y + 6.8} L${(xb + .6).toFixed(1)} ${y + GEO.H - 6} L${(xa - .4).toFixed(1)} ${y + GEO.H - 6.6} Z" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  s += `<g id="curseur"><path d="M0 24 L0.8 ${hauteur - 6}" stroke="#c93b31" stroke-width="2.4" fill="none"/><path d="M-6 22 L6 22 L0 31 Z" fill="#c93b31"/></g>`;
+  svg.innerHTML = s;
+  if (nouvelle) requestAnimationFrame(() => requestAnimationFrame(() => svg.querySelectorAll('.trait:not(.go),.remplit:not(.go)').forEach(e => e.classList.add('go'))));
+  majCurseur();
+}
+function majCurseur() {
+  if (!S.ch || !echelle) return;
+  const t = film.currentTime || 0, d = dateDe(t), c = $('curseur');
+  if (c) { const xx = Math.min(GEO.W - 14, Math.max(GEO.L, echelle.x(+d))); c.setAttribute('transform', `translate(${xx.toFixed(1)} 0)`); c.style.opacity = t < S.ch.intro ? .35 : 1; }
+  $('cDate').textContent = t < S.ch.intro ? 'Avant travaux' : fmtLong(d);
+  const enCours = t < S.ch.intro ? [] : S.placees.filter(p => jour(p.debut) <= d && d <= +jour(p.fin) + JOUR);
+  $('cEtat').textContent = enCours.length ? enCours.map(p => p.nom).slice(0, 2).join(' · ') : (t < S.ch.intro ? 'avant travaux' : '—');
+  $('barreAvance').style.width = (100 * t / (film.duration || S.ch.duree)).toFixed(1) + '%';
+}
+
+// ---------- film ----------
+function boucle() {
+  requestAnimationFrame(boucle);
+  if (!film.paused && film.currentTime >= S.cible - 0.02 && !S.revoir) film.pause();
+  $('lecture').classList.toggle('on', !film.paused);
+  majCurseur();
+}
+film.addEventListener('ended', () => { S.revoir = false; });
+film.addEventListener('error', () => { const e = $('erreurVideo'); e.style.display = 'flex'; e.textContent = 'Le film n\'a pas pu être chargé (' + S.ch.video + '). Le jeu reste jouable sans lui.'; });
+film.addEventListener('loadedmetadata', () => { if (!S.placees.length && film.currentTime < 0.5) { film.currentTime = 0.8; S.cible = 0.8; } if (S.cible > 0.85 && film.currentTime < S.cible) film.play().catch(() => { }); majCurseur(); });
+
+// ---------- boutons ----------
+$('btnIndice').addEventListener('click', coupDePouce);
+$('btnRejouer').addEventListener('click', () => { nouvellePartie(); });
+$('btnRejouer2').addEventListener('click', () => { nouvellePartie(); $('jeu').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }); });
+$('btnAutre').addEventListener('click', () => { const cles = Object.keys(DONNEES); choisirChantier(cles[(cles.indexOf(S.cle) + 1) % cles.length]); $('jeu').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }); });
+$('btnFilm').addEventListener('click', () => { S.revoir = true; S.cible = film.duration || S.ch.duree; film.currentTime = 0; film.play().catch(() => { }); $('jeu').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' }); });
+
+// ---------- barre qui se cache, trait de progression, crayon qui « bout » ----------
+let dernierY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  $('barre').classList.toggle('cachee', y > dernierY && y > 120); dernierY = y;
+  $('avancePage').style.width = (h > 0 ? 100 * y / h : 0) + '%';
+}, { passive: true });
+if (!reduit) { let g = 1; setInterval(() => { if (!document.hidden) $('grain').setAttribute('seed', g = g % 3 + 1); }, 200); }
+requestAnimationFrame(() => requestAnimationFrame(() => $('cerneTitre').classList.add('go')));
+
+choisirChantier(new URLSearchParams(location.search).get('chantier') in DONNEES ? new URLSearchParams(location.search).get('chantier') : 'pavillon');
+boucle();
+</script>
+</body>
+</html>
