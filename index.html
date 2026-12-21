@@ -1047,6 +1047,10 @@ const DONNEES = {
       resume: 'Neuf séances pour apprendre AutoCAD sur un seul dessin, le plan du local vélos : interface, coordonnées, accrochages, modifications, calques, blocs, cotes, hachures, textes, puis le PDF au 1/50. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'Revit Architecture · les bases', court: 'Revit', etiq: 'Logiciel métier · BIM', groupe: 'metiers', visuel: 'revit', couleur: 'violet', url: 'revit-bases.html',   // page du carnet (parcours d'exercices)
       resume: 'Neuf séances pour construire la maquette numérique du local vélos : niveaux, murs, portes et fenêtres, familles et types, sol, toit, pièce, nomenclatures, vues cotées, feuille et PDF. Exercices corrigés et contrôles dans la maquette à chaque étape.' },
+    { nom: 'ArchiCAD · les bases', court: 'ArchiCAD', etiq: 'Logiciel métier · BIM', groupe: 'metiers', visuel: 'archicad', couleur: 'vert', url: 'archicad-bases.html',   // page du carnet (parcours d'exercices)
+      resume: 'Neuf séances pour construire le projet virtuel du local vélos : interface et étages, murs, portes et fenêtres, dalle, toit, zones, listes d’éléments, vues, mise en page et PDF. Exercices corrigés et contrôles à chaque étape.' },
+    { nom: 'SketchUp · les bases', court: 'SketchUp', etiq: 'Logiciel métier · modélisation 3D', groupe: 'metiers', visuel: 'sketchup', couleur: 'cyan', url: 'sketchup-bases.html',   // page du carnet (parcours d'exercices)
+      resume: 'Neuf séances pour modéliser le local vélos en 3D : écran et axes, rectangle, décalage et pousser/tirer, groupes et composants, porte, fenêtre et toit, matières et ombre du 21 décembre, plan de section, scènes et image exportée. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'Photoshop · les bases', court: 'Photoshop', etiq: 'Logiciel métier · image', groupe: 'metiers', visuel: 'photoshop', couleur: 'orange', url: 'photoshop-bases.html',   // page du carnet (parcours d'exercices)
       resume: 'Neuf séances pour insérer le local vélos dans une photo de la cour : pixels et résolution, recadrage, sélections, calques, masques et réglages, photomontage à la bonne échelle, puis une planche A3 exportée en PDF. Exercices corrigés et contrôles à chaque étape.' },
     { nom: 'Twinmotion · les bases', court: 'Twinmotion', etiq: 'Logiciel métier · visualisation', groupe: 'metiers', visuel: 'twinmotion', couleur: 'vert', url: 'twinmotion-bases.html',   // page du carnet (parcours d'exercices)
@@ -1397,6 +1401,27 @@ const ILLUS = {
       <path class="c-blanc f-blanc" d="${f([[0, 0, 0], [54, 0, 0], [54, 0, 44], [0, 0, 44]])}"/><path class="c-blanc f-fond" d="${f([[54, 0, 0], [54, 39, 0], [54, 39, 44], [54, 0, 44]])}"/>
       <path class="c-blanc f-fond" d="${f([[-3, -3, 44], [57, -3, 44], [57, 42, 44], [-3, 42, 44]])}"/>
       <path class="c-violet f-violet" d="${f([[6, 0, 0], [15, 0, 0], [15, 0, 21], [6, 0, 21]])}"/><path class="c-cyan f-cyan" d="${f([[54, 13, 11], [54, 25, 11], [54, 25, 21], [54, 13, 21]])}"/></svg>`;
+  },
+  archicad() {   // un plan d'étage : murs hachurés, zone, porte, fenêtre, étiquette de zone
+    return `<svg class="il il--archicad" viewBox="0 0 240 170" aria-hidden="true">
+      <rect class="c-dim f-fond" x="24" y="16" width="192" height="138" rx="5"/><path class="c-dim" d="M24 32h192M164 32v122" opacity=".7"/>
+      <path class="c-blanc f-fond" d="M40 48h110v78H40z" stroke-width="2.4"/><path class="c-blanc" d="M46 54h98v66H46z"/>
+      <path class="c-vert" d="M40 52l6 6M40 62l6 6M40 72l6 6M40 82l6 6M40 92l6 6M40 102l6 6M40 112l6 6" opacity=".8"/>
+      <path class="f-fond" d="M64 122h20v8H64z" stroke="none"/><path class="c-cyan" d="M84 121V101M64 121a20 20 0 0 1 20-20"/><path class="c-cyan" d="M144 66v28" stroke-width="3"/>
+      <path class="c-violet" d="M60 70v16M72 70v16M84 70v16M96 70v16M108 70v16"/><text x="96" y="108" text-anchor="middle">ZONE 17,5 m²</text>
+      <path class="c-orange" d="M40 138h110M36 142l8-8M146 142l8-8"/><text x="95" y="150" text-anchor="middle">5400</text>
+      <text x="170" y="48">Étages</text><text x="170" y="64">RDC</text><text x="170" y="80">Toiture</text></svg>`;
+  },
+  sketchup() {   // un volume poussé dans les trois axes, la flèche de « pousser/tirer » et l'ombre portée
+    const p = (x, y, z) => [(70 + (x + y) * 1.2).toFixed(1), (126 - (y - x) * 0.6 - z * 1.4).toFixed(1)];
+    const f = pts => 'M' + pts.map(q => p(...q).join(' ')).join('L') + 'Z', [tx, ty] = p(27, 20, 30);
+    return `<svg class="il il--sketchup" viewBox="0 0 240 170" aria-hidden="true">
+      <path class="c-dim f-fond" d="${f([[54, 0, 0], [92, 26, 0], [92, 62, 0], [54, 39, 0]])}" opacity=".5"/>
+      <path class="c-blanc f-blanc" d="${f([[0, 0, 0], [54, 0, 0], [54, 0, 30], [0, 0, 30]])}"/><path class="c-blanc f-fond" d="${f([[54, 0, 0], [54, 39, 0], [54, 39, 30], [54, 0, 30]])}"/>
+      <path class="c-blanc f-blanc" d="${f([[0, 0, 30], [54, 0, 30], [54, 39, 30], [0, 39, 30]])}"/>
+      <path class="c-orange" d="M24 138L98 138" stroke-width="2.4"/><path class="c-vert" d="M24 138L58 118" stroke-width="2.4"/><path class="c-cyan" d="M24 138V70" stroke-width="2.4"/>
+      <path class="c-orange f-orange" d="M${tx} ${ty}v-24M${tx - 6} ${ty - 22}l6-9l6 9z"/>
+      <circle class="c-orange f-orange" cx="30" cy="34" r="8"/><path class="c-orange" d="M30 18v5M30 45v5M14 34h5M41 34h5"/></svg>`;
   },
   photoshop() {   // une photo de la cour, ses calques décalés et le local posé dessus
     return `<svg class="il il--photoshop" viewBox="0 0 240 170" aria-hidden="true">
@@ -2414,7 +2439,7 @@ function initRaccourcis() {
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
   let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
   // le pictogramme de chaque bouton carré, d'après le dessin de la carte (un nom : pictogramme de la page ; un tracé : dessiné ici)
-  const PICTOS = { twinmotion: 'cube', photoshop: 'photo', revit: 'cube', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
+  const PICTOS = { twinmotion: 'cube', photoshop: 'photo', revit: 'cube', archicad: '<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 11h6"/>', sketchup: '<path d="M4 20h16M6 20v-7h8v7M6 13l3-3h8l-3 3M17 10v7"/><path d="M12 8V3M9.5 5.5L12 3l2.5 2.5"/>', autocad: '<path d="M3 4h18v13H3zM8 21h8M12 17v4"/><path d="M7 13V8h5v5zM12 10.5h5"/>', bim: 'cube', livret: 'cahier', cloud: 'photo', nuages: 'scanner3d', dce: 'referentiel', pfmp: 'metiers', rendu: 'ressources', eval: 'evaluation', porto: 'portfolio', terrasse: 'mesure', terrasse3d: 'cube', creche: 'groupes',
     escalier: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>',
     tableur: '<path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/>',
     model: '<path d="M5 20.5h14M7 3.5h10V8l-3 3h-4L7 8zM12 11v3.5M8.5 17.5h7"/>',
