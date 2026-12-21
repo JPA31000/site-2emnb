@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le CCTP en 90 secondes</title>
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+<meta name="description" content="Animation motion design d’une minute trente qui résume le cours sur le CCTP : à quoi il sert, qui l’écrit et quand, comment il est organisé, sur quelles références il s’appuie et ce qu’est un bon article.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Sans:ital,wght@0,400..700;1,500&display=swap">
+<style>
+:root{
+  --bg:#E5EAF0; --surface:#F5F7FA; --ink:#0E2240; --muted:#4B5B74; --line:#C8D1DD;
+  --accent:#2F6FD6; --accent-soft:#DCE6F7; --screen:#0B1A30; --focus:#2F6FD6;
+  --fd:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --fb:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --fm:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#09131F; --surface:#0F1E31; --ink:#E5ECF4; --muted:#9BACC3; --line:#223856;
+    --accent:#7FB0FF; --accent-soft:#16305A; --screen:#050C16; --focus:#7FB0FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#09131F; --surface:#0F1E31; --ink:#E5ECF4; --muted:#9BACC3; --line:#223856;
+  --accent:#7FB0FF; --accent-soft:#16305A; --screen:#050C16; --focus:#7FB0FF;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb)}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:clamp(16px,4vw,40px);padding-block:36px 72px;display:grid;gap:36px}
+.head{display:grid;gap:12px;max-width:800px}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;font:500 12.5px/1.3 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+h1{font:800 clamp(34px,5.4vw,62px)/1 var(--fd);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);font-size:17px;max-width:64ch;text-wrap:pretty}
+
+.player{display:grid;gap:10px}
+.screen{position:relative;border-radius:18px;overflow:hidden;background:var(--screen);box-shadow:0 30px 70px -40px rgba(8,20,40,.7)}
+.screen canvas{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+.screen:fullscreen{display:grid;place-items:center;border-radius:0;background:#000}
+.screen:fullscreen canvas{width:min(100vw,177.78vh)}
+.bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:12px;padding:10px 22px 10px 10px;border:0;border-radius:999px;background:#FFB627;color:#0E2240;font:700 clamp(14px,1.6vw,18px)/1 var(--fb);cursor:pointer;box-shadow:0 16px 40px -14px rgba(0,0,0,.6);white-space:nowrap}
+.bigplay .tri{width:40px;height:40px;border-radius:50%;background:#0E2240;color:#FFB627;display:grid;place-items:center;flex:none}
+.bigplay:hover{background:#FFC24D}
+.qcard{position:absolute;left:3%;bottom:6%;max-width:min(600px,90%);background:rgba(9,22,42,.95);color:#fff;border-radius:16px;padding:16px 18px 18px;display:grid;gap:8px;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.qcard .qk{margin:0;font:500 12px/1.3 var(--fm);letter-spacing:.12em;text-transform:uppercase;color:#FFB627}
+.qcard .qt{margin:0;font:700 clamp(16px,2.1vw,23px)/1.28 var(--fd);text-wrap:pretty}
+.qcard button{justify-self:start;margin-top:4px;height:38px;padding:0 18px;border:0;border-radius:999px;background:#FFB627;color:#0E2240;font:700 14px var(--fb);cursor:pointer}
+.rec{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;background:rgba(9,22,42,.92);color:#fff;font:500 13px/1 var(--fm);padding:8px 12px;border-radius:999px}
+.rec::before{content:"";width:9px;height:9px;border-radius:50%;background:#FF5A4A;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.ib{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ib.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ib svg{display:block}
+.track{flex:1 1 260px;min-width:0;position:relative;height:44px;display:flex;align-items:center}
+.ticks{position:absolute;left:9px;right:9px;top:50%;height:0;pointer-events:none}
+.ticks i{position:absolute;top:-10px;width:2px;height:20px;margin-left:-1px;background:var(--muted);opacity:.45;border-radius:1px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:0;border-radius:999px;background:linear-gradient(to right,var(--accent) var(--p,0%),var(--line) var(--p,0%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+.tc{font:500 14px var(--fm);font-variant-numeric:tabular-nums;color:var(--muted);min-width:10ch}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tog{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:600 14px var(--fb);cursor:pointer;user-select:none}
+.tog input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.btn{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:hover:not(:disabled),.ib:hover,.tog:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.help{margin:0;font:500 12.5px/1.5 var(--fm);color:var(--muted)}
+.note{margin:0;font-size:14px;color:var(--muted);max-width:80ch}
+
+.sec{display:grid;gap:16px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+.sec-head h2{font:800 clamp(24px,2.8vw,32px)/1.1 var(--fd);margin:0;letter-spacing:-.015em}
+.sec-head p{margin:0;color:var(--muted);font-size:15px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0}
+@media (max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.board{grid-template-columns:1fr}}
+.card{width:100%;height:100%;display:grid;grid-template-rows:auto auto 1fr;gap:8px;text-align:left;padding:10px 10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.card:hover{border-color:var(--ink)}
+.card canvas{width:100%;max-width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:9px;background:var(--screen)}
+.card .meta{display:flex;align-items:baseline;gap:10px;padding-inline:4px}
+.card .tm{font:500 12.5px var(--fm);color:var(--muted);font-variant-numeric:tabular-nums}
+.card h3{margin:0;font:700 18px/1.2 var(--fd)}
+.card p{margin:0;padding-inline:4px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.card[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;display:grid;gap:8px;align-content:start}
+.step .when{font:500 12.5px/1.3 var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.step h3{margin:0;font:700 20px/1.2 var(--fd)}
+.step p{margin:0;font-size:15px;text-wrap:pretty}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px;border-top:1px solid var(--line);padding-top:4px}
+@media (max-width:860px){.more{grid-template-columns:1fr}}
+.more h3{font:700 17px/1.2 var(--fd);margin:16px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;padding:4px 11px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.more ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14.5px}
+.more li::marker{color:var(--accent)}
+.fam{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-size:14.5px}
+.fam li{display:inline-flex;align-items:center;gap:7px}
+.fam i{width:12px;height:12px;border-radius:50%;display:block;flex:none}
+@media (prefers-reduced-motion: reduce){.rec::before{animation:none}}
+.retour{margin:0 0 2px;font:500 13px/1.3 var(--fm)}.retour a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}.retour a:hover{color:var(--ink)}
+</style>
+
+<main class="wrap">
+  <header class="head">
+    <p class="retour"><a href="index.html" onclick="try{if(document.referrer&&new window.URL(document.referrer).origin===window.location.origin){window.history.back();return false}}catch(e){}">← Retour au carnet 2EMNB</a> <span aria-hidden="true">·</span> <a href="licence.html">CC BY-NC-SA 4.0</a></p>
+    <p class="kicker"><span class="dots" aria-hidden="true"><i style="background:#FFB627"></i><i style="background:#4D8FEA"></i><i style="background:#FF7A59"></i><i style="background:#3FBF7F"></i></span>CCTP · synthèse de cours · motion design · 1 min 30</p>
+    <h1>Le CCTP en 90 secondes</h1>
+    <p class="lede">Six plans pour résumer le cours : à quoi sert le CCTP, qui l’écrit et quand, comment il est organisé, sur quelles références il s’appuie, et à quoi reconnaît-on un bon article. Sans voix off : le texte animé porte le message et chaque plan laisse le temps de lire. À projeter en fin de séquence, d’une traite puis avec les pauses questions.</p>
+  </header>
+
+  <section class="player" aria-label="Lecteur de l’animation">
+    <div class="screen" id="screen">
+      <canvas id="stage" width="1920" height="1080" role="img" aria-label="Animation en six plans : un plan montre mais ne décrit pas ; le CCTP s’écrit puis devient contractuel ; il est organisé par lot, chapitre et article ; il s’appuie sur la réglementation, les normes et les DTU ; un bon article est précis, mesurable et vérifiable ; synthèse."></canvas>
+      <button class="bigplay" id="bigplay" type="button"><span class="tri"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1.5v15L15 9z" fill="currentColor"/></svg></span><span id="bigtxt">Lancer l’animation · 1&nbsp;min&nbsp;30</span></button>
+      <div class="qcard" id="qcard" role="dialog" aria-live="polite" aria-labelledby="qt" hidden>
+        <p class="qk" id="qk"></p>
+        <p class="qt" id="qt"></p>
+        <button type="button" id="qgo">Continuer</button>
+      </div>
+      <div class="rec" id="rec" hidden></div>
+    </div>
+    <div class="bar">
+      <button class="ib primary" id="play" type="button" aria-label="Lecture"></button>
+      <button class="ib" id="restart" type="button" aria-label="Revenir au début"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2v14M15 2.5v13L5.5 9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <div class="track">
+        <input type="range" id="scrub" min="0" max="90" step="0.01" value="0" aria-label="Position dans l’animation">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <span class="tc" id="tc">0:00 / 1:30</span>
+      <div class="opts">
+        <label class="tog"><input type="checkbox" id="snd" checked> Son</label>
+        <label class="tog"><input type="checkbox" id="pz"> Pauses questions</label>
+        <button class="btn" id="fs" type="button">Plein écran</button>
+        <button class="btn" id="exp" type="button">Exporter en vidéo</button>
+      </div>
+    </div>
+    <p class="help">Espace&nbsp;: lecture ou pause · ← →&nbsp;: une seconde · 1 à 6&nbsp;: aller au plan · F&nbsp;: plein écran · M&nbsp;: son</p>
+    <p class="note" id="expnote"></p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-plans">
+    <div class="sec-head"><h2 id="h-plans">Les six plans</h2><p>Cliquez un plan pour le lire depuis son début.</p></div>
+    <ol class="board" id="board"></ol>
+  </section>
+
+  <section class="sec" aria-labelledby="h-classe">
+    <div class="sec-head"><h2 id="h-classe">Exploiter en classe</h2><p>Une séance d’environ 30 minutes.</p></div>
+    <div class="steps"><article class="step"><span class="when">Avant · 3 min</span><h3>Recueillir les représentations</h3><p>« À quoi sert un CCTP ? Qui l’écrit, qui le lit ? » Chaque élève note deux idées. On les affiche sans les trier : on y reviendra à la fin de l’animation.</p></article><article class="step"><span class="when">Pendant · 2 × 1 min 30</span><h3>Voir, puis revoir</h3><p>Premier passage d’une traite, sans prise de notes. Second passage avec « Pauses questions » cochée : l’animation s’arrête à la fin de chaque plan sur une question, une minute d’échange en binôme.</p></article><article class="step"><span class="when">Après · 25 min</span><h3>Réécrire un article</h3><p>À partir d’un article trop vague (« mur solide, bien posé »), chaque groupe le réécrit en précisant le matériau, la dimension, la norme, la mise en œuvre et le contrôle, puis le compare à un article du lot 02 du World café « CCTP ».</p></article></div>
+    <div class="more">
+      <div><h3>Vocabulaire à retenir</h3><div class="chips"><span>CCTP</span><span>lot</span><span>DCE</span><span>CCAP</span><span>DPGF</span><span>marché de travaux</span><span>pièce contractuelle</span><span>chapitre</span><span>article</span><span>prescription</span><span>norme NF EN</span><span>DTU</span><span>règles de l’art</span><span>interface entre lots</span><span>réception</span></div></div>
+      <div><h3>Comment l’animation est construite</h3><ul><li>Une idée par plan, six plans qu’on peut arrêter.</li><li>Le même exemple traverse l’animation : un mur en blocs de béton, du plan à l’article de CCTP.</li><li>La structure du cours se retrouve à l’écran : le CCTP est une pièce du marché, organisée en lots, chapitres et articles.</li><li>Chaque notion garde sa couleur du début à la fin&nbsp;:<ul class="fam" aria-label="Couleurs des notions"><li><i style="background:#FFB627"></i>le CCTP, l’écrit</li><li><i style="background:#4D8FEA"></i>les normes, les DTU</li><li><i style="background:#FF7A59"></i>la réglementation</li><li><i style="background:#3FBF7F"></i>ce qui se vérifie</li></ul></li></ul></div>
+      <div><h3>Sources et choix</h3><ul><li>CCTP : pièce écrite du marché de travaux, avec le CCAP, les plans et les pièces de prix. L’ordre de priorité des pièces est fixé par le CCAP.</li><li>L’article 2.3.1 cite la NF EN 771-3 et le DTU 20.1 à titre d’exemple ; l’exemple du mur (bloc B40, 20 cm) est fictif et sert à illustrer le cours.</li><li>Le contenu suit le World café « CCTP » du carnet : comprendre le CCTP, ses lots, ses règles et ses interfaces.</li><li>Pour prolonger&nbsp;: <a href="cctp.html">le cours ou le World café associé</a>.</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+/* ============ Réglages de base ============ */
+const W = 1920, H = 1080, DUR = 90, TAU = Math.PI * 2;
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+const C = {
+  ink:'#0E2240', paper:'#EAF0EC', bp:'#123C78', amber:'#FFB627', white:'#FFFFFF',
+  green:'#3FBF7F', coral:'#FF7A59', blue:'#4D8FEA',
+  greenD:'#1F9D5C', coralD:'#E4502C', blueD:'#2F6FD6', amberD:'#B87D00',
+  pencil:'#56667E', sheet:'#FBFCFA', glass:'#BFD7F5', sub:'#33445E'
+};
+// Une couleur par famille d'acteurs, tenue de bout en bout.
+const FAM = {
+  moa: { c: C.coral, d: C.coralD, name: 'Maître d’ouvrage', low: 'maître d’ouvrage' },
+  moe: { c: C.blue, d: C.blueD, name: 'Maître d’œuvre', low: 'maître d’œuvre' },
+  ent: { c: C.amber, d: C.amberD, name: 'Entreprises', low: 'entreprises' },
+  usa: { c: C.green, d: C.greenD, name: 'Utilisateurs', low: 'utilisateurs' }
+};
+const F = {
+  d:'"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif',
+  b:'"Instrument Sans","Segoe UI",system-ui,sans-serif',
+  m:'"IBM Plex Mono",Consolas,"Cascadia Mono",monospace'
+};
+
+/* ============ Mouvement ============ */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  out3: k => 1 - Math.pow(1 - k, 3),
+  in3: k => k * k * k,
+  io3: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+  out5: k => 1 - Math.pow(1 - k, 5),
+  io5: k => k < .5 ? 16 * Math.pow(k, 5) : 1 - Math.pow(-2 * k + 2, 5) / 2,
+  back: k => { const c1 = 1.70158, c3 = c1 + 1; return k <= 0 ? 0 : 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); },
+  elastic: k => k <= 0 ? 0 : k >= 1 ? 1 : Math.pow(2, -10 * k) * Math.sin((k * 10 - .75) * (TAU / 3)) + 1
+};
+const rnd = (s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(19850712);
+
+/* ============ Outils de dessin ============ */
+function setFont(w, s, f) { ctx.font = `${w} ${s}px ${f || F.d}`; }
+function spacing(px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
+function rr(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); }
+
+// Typographie cinétique : chaque mot monte d'un masque, puis ressort par le haut.
+function kWords(str, x, y, o) {
+  const t = o.t, ws = str.split(' '), st = o.stagger ?? .08, du = o.dur ?? .7;
+  if (t < o.t0) return;
+  if (o.tOut != null && t > o.tOut + ws.length * st * .5 + .45) return;
+  let size = o.size;
+  setFont(o.weight || 800, size, o.font);
+  let sp = ctx.measureText(' ').width, wd = ws.map(w => ctx.measureText(w).width);
+  let total = wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  if (o.maxW && total > o.maxW) {
+    size *= o.maxW / total; setFont(o.weight || 800, size, o.font);
+    sp = ctx.measureText(' ').width; wd = ws.map(w => ctx.measureText(w).width);
+    total = wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  }
+  let cx = o.align === 'center' ? x - total / 2 : o.align === 'right' ? x - total : x;
+  const lift = size * 1.3;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(cx - 60, y - size * 1.1, total + 120, size * 1.5); ctx.clip();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (let i = 0; i < ws.length; i++) {
+    const d = o.t0 + i * st;
+    const a = E.out5(P(t, d, d + du));
+    const b = o.tOut != null ? E.in3(P(t, o.tOut + i * st * .5, o.tOut + i * st * .5 + .4)) : 0;
+    const dy = (1 - a) * lift - b * lift;
+    if (a > 0 && b < 1) {
+      let col = o.color;
+      const m = o.marks && o.marks[i];
+      if (m) {
+        const mk = E.io3(P(t, m.t0, m.t0 + .45));
+        if (mk > 0) { ctx.fillStyle = m.color; ctx.fillRect(cx - 10, y - size * .8 + dy, (wd[i] + 20) * mk, size); }
+        if (mk > .55 && m.text) col = m.text;
+      }
+      ctx.fillStyle = col; ctx.fillText(ws[i], cx, y + dy);
+    }
+    cx += wd[i] + sp;
+  }
+  ctx.restore();
+}
+function eyebrow(txt, x, y, col, t, t0, tOut) {
+  const a = E.out5(P(t, t0, t0 + .7)), b = tOut != null ? E.in3(P(t, tOut, tOut + .35)) : 0, k = a * (1 - b);
+  if (k <= .001) return;
+  ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = col;
+  ctx.fillRect(x, y - 9, 40 * a, 4);
+  setFont(500, 22, F.m); spacing(4); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(txt, x + 56 - (1 - a) * 16, y);
+  spacing(0); ctx.restore();
+}
+function label(txt, x, y, o) {
+  const k = o.k; if (k <= .001) return;
+  ctx.save(); ctx.globalAlpha = k * (o.alpha ?? 1); ctx.fillStyle = o.color;
+  setFont(o.weight || 500, o.size || 22, o.font || F.m); spacing(o.ls ?? 3);
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(txt, x, y + (1 - k) * 12);
+  spacing(0); ctx.restore();
+}
+// Texte simple qui respecte l'opacité en cours (pour ce qui est dessiné dans la feuille).
+function txt(s, x, y, font, col, align, alpha, ls) {
+  if (alpha <= .001) return;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.font = font; ctx.fillStyle = col; spacing(ls || 0);
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y);
+  spacing(0); ctx.restore();
+}
+function pill(cx, cy, text, size, bg, fg, k, stroke) {
+  if (k <= .001) return;
+  setFont(700, size, F.b);
+  const w = ctx.measureText(text).width + size * 1.2, h = size * 1.75;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+  rr(-w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = bg; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.stroke(); }
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, size * .06);
+  ctx.restore();
+}
+// Silhouette : pieds en (x, y), hauteur h.
+function person(x, y, h, o) {
+  const hr = h * .14, bw = h * .46, bh = h * .56, k = o.k ?? 1;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.beginPath(); ctx.arc(0, -bh - hr * 1.45, hr, 0, TAU);
+  ctx.moveTo(-bw / 2, 0); ctx.lineTo(-bw / 2, -bh + bw / 2); ctx.arc(0, -bh + bw / 2, bw / 2, Math.PI, 0); ctx.lineTo(bw / 2, 0); ctx.closePath();
+  if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+  if (o.helmet) { ctx.beginPath(); ctx.arc(0, -bh - hr * 1.45 - hr * .15, hr * 1.2, Math.PI, 0); ctx.closePath(); ctx.fillStyle = o.helmet; ctx.fill(); }
+  ctx.restore();
+}
+function checkMark(x, y, s, k, col, lw) {
+  if (k <= 0) return;
+  const a = [x - s * .5, y], b = [x - s * .12, y + s * .4], c = [x + s * .55, y - s * .45];
+  const L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+  let r = (L1 + L2) * clamp(k);
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]);
+  if (r <= L1) ctx.lineTo(a[0] + (b[0] - a[0]) * r / L1, a[1] + (b[1] - a[1]) * r / L1);
+  else { ctx.lineTo(b[0], b[1]); r -= L1; ctx.lineTo(b[0] + (c[0] - b[0]) * r / L2, b[1] + (c[1] - b[1]) * r / L2); }
+  ctx.stroke(); ctx.restore();
+}
+// Tampon : arrive grand et se pose.
+function stamp(x, y, w, h, lines, col, k, alpha, rot) {
+  if (k <= 0 || alpha <= 0) return;
+  const q = clamp(k), sc = 1 + .55 * (1 - E.out3(q));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.globalAlpha *= Math.min(1, q * 2.5) * alpha;
+  ctx.fillStyle = 'rgba(255,255,255,.72)'; rr(-w / 2, -h / 2, w, h, 10); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+  rr(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 6); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  lines.forEach(([s, font, y0, ls]) => { ctx.font = font; spacing(ls || 0); ctx.fillText(s, 0, y0); spacing(0); });
+  ctx.restore();
+}
+
+/* Tracés progressifs : une liste de polylignes dessinée au fil du crayon. */
+function polyLen(p) { let L = 0; for (let i = 2; i < p.length; i += 2) L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return L; }
+function pathPrep(polys) { const lens = polys.map(polyLen); return { polys, total: lens.reduce((a, b) => a + b, 0) }; }
+function drawPath(pp, k) {
+  let rem = pp.total * clamp(k), tip = null;
+  if (rem <= 0) return null;
+  ctx.beginPath();
+  for (let n = 0; n < pp.polys.length && rem > 0; n++) {
+    const p = pp.polys[n];
+    ctx.moveTo(p[0], p[1]); tip = [p[0], p[1]];
+    for (let i = 2; i < p.length && rem > 0; i += 2) {
+      const x0 = p[i - 2], y0 = p[i - 1], x1 = p[i], y1 = p[i + 1], s = Math.hypot(x1 - x0, y1 - y0);
+      if (s <= rem) { ctx.lineTo(x1, y1); tip = [x1, y1]; rem -= s; }
+      else { const u = rem / s; tip = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]; ctx.lineTo(tip[0], tip[1]); rem = 0; }
+    }
+  }
+  ctx.stroke();
+  return tip;
+}
+// Trait d'esquisse : léger débord aux extrémités, légère courbure.
+function sketchLine(x0, y0, x1, y1, amp) {
+  const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, ov = 8 + rnd() * 12, bow = (rnd() - .5) * amp * 2;
+  const ax = x0 - ux * ov, ay = y0 - uy * ov, bx = x1 + ux * ov, by = y1 + uy * ov;
+  const n = Math.max(2, Math.round((L + 2 * ov) / 36)), pts = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, off = bow * Math.sin(u * Math.PI) + (rnd() - .5) * 1.4; pts.push(ax + (bx - ax) * u - uy * off, ay + (by - ay) * u + ux * off); }
+  return pts;
+}
+function sketchEllipse(cx, cy, rx, ry) {
+  const pts = [], a0 = rnd() * TAU, n = 44;
+  for (let i = 0; i <= n * 1.1; i++) { const a = a0 + i / n * TAU, r = 1 + (rnd() - .5) * .03 + i / n * .06; pts.push(cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r); }
+  return pts;
+}
+function pencil(x, y) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-.95);
+  ctx.fillStyle = '#F2D3A0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(20, -7); ctx.lineTo(20, 7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -2.5); ctx.lineTo(7, 2.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.amber; ctx.fillRect(20, -7, 90, 14);
+  ctx.fillStyle = 'rgba(14,34,64,.18)'; ctx.fillRect(20, 2, 90, 5);
+  ctx.fillStyle = C.coral; ctx.fillRect(110, -7, 14, 14);
+  ctx.restore();
+}
+
+/* ============ Pictogrammes (centrés en x, y) ============ */
+function icoEuro(x, y, s, c) { setFont(800, s * 1.9); ctx.fillStyle = c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('€', x, y + s * .1); }
+function icoSquare(x, y, s, c) { // équerre et crayon
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = s * .14; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-s * .85, s * .75); ctx.lineTo(-s * .85, -s * .8); ctx.lineTo(s * .7, s * .75); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-s * .55, s * .47); ctx.lineTo(-s * .55, -s * .05); ctx.lineTo(-s * .03, s * .47); ctx.closePath(); ctx.stroke();
+  ctx.lineWidth = s * .26; ctx.beginPath(); ctx.moveTo(s * .95, -s * .95); ctx.lineTo(s * .38, -s * .38); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(s * .44, -s * .2); ctx.lineTo(s * .2, -s * .2); ctx.lineTo(s * .2, -s * .44); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function icoHelmet(x, y, s, c) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = c;
+  ctx.beginPath(); ctx.moveTo(-s * .8, s * .28); ctx.bezierCurveTo(-s * .8, -s * .8, s * .8, -s * .8, s * .8, s * .28); ctx.closePath(); ctx.fill();
+  rr(-s * 1.05, s * .2, s * 2.1, s * .28, s * .14); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(-s * .1, -s * .56, s * .2, s * .72, s * .08); ctx.fill();
+  ctx.restore();
+}
+function icoPeople(x, y, s, c) { person(x - s * .42, y + s * .75, s * 1.25, { fill: c }); person(x + s * .42, y + s * .75, s * 1.5, { fill: c }); }
+function icoClock(x, y, s, c) {
+  ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = s * .16; ctx.lineCap = 'round';
+  circle(x, y, s * .8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - s * .5); ctx.moveTo(x, y); ctx.lineTo(x + s * .38, y + s * .1); ctx.stroke();
+  ctx.restore();
+}
+
+
+const LINE = '#C8D1DD';
+function typed(s, x, y, font, col, k, alpha) { const n = Math.floor(s.length * clamp(k) + .0001); if (n > 0) txt(s.slice(0, n), x, y, font, col, 'left', alpha ?? 1); }
+function card(x, y, w, h, fill, stroke, r, lw) {
+  rr(x, y, w, h, r ?? 18); ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw ?? 2; ctx.stroke(); }
+}
+function docPage(x, y, w, h) {
+  ctx.save(); ctx.shadowColor = 'rgba(14,34,64,.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = C.sheet; rr(x, y, w, h, 14); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2; rr(x, y, w, h, 14); ctx.stroke();
+}
+function cursorArrow(x, y, k) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 36); ctx.lineTo(9, 28); ctx.lineTo(16, 43); ctx.lineTo(24, 39); ctx.lineTo(17, 25); ctx.lineTo(29, 25); ctx.closePath();
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+}
+function warnTri(x, y, s, k, col) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.beginPath(); ctx.moveTo(0, -s * .62); ctx.lineTo(s * .58, s * .42); ctx.lineTo(-s * .58, s * .42); ctx.closePath();
+  ctx.fillStyle = col; ctx.lineJoin = 'round'; ctx.lineWidth = s * .14; ctx.strokeStyle = col; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; setFont(800, s * .55, F.d); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, s * .12);
+  ctx.restore();
+}
+function bpGrid(a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.beginPath();
+  for (let x = 40; x < W; x += 40) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for (let y = 40; y < H; y += 40) { ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.beginPath();
+  for (let x = 200; x < W; x += 200) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for (let y = 200; y < H; y += 200) { ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke(); ctx.restore();
+}
+/* ============ Outils communs aux deux synthèses de cours ============ */
+const mkK = u => (s, x, y, o) => kWords(s, x, y, { t: u, ...o });
+const oh = (u, a, b) => 1 - E.in3(P(u, a, b));            // sortie en fondu entre a et b
+const inb = (u, a, d = .45) => E.back(P(u, a, a + d));     // entrée avec léger rebond
+const ino = (u, a, d = .5) => E.out3(P(u, a, a + d));      // entrée douce
+const nfr = (n, d = 1) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+function pop(x, y, w, h, k, fn) { if (k <= .001) return; ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(k, k); ctx.translate(-w / 2, -h / 2); fn(); ctx.restore(); }
+function wrapText(s, x, y, maxW, lh, font, col, alpha, align) {
+  if (alpha <= .001) return 0;
+  ctx.save(); ctx.font = font;
+  const ws = s.split(' '), lines = []; let cur = '';
+  ws.forEach(w => { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+  if (cur) lines.push(cur);
+  ctx.globalAlpha *= alpha; ctx.fillStyle = col; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh));
+  ctx.restore(); return lines.length;
+}
+function arrowLine(x0, y0, x1, y1, col, k, lw) {
+  k = clamp(k); if (k <= 0) return; lw = lw || 5;
+  const x = lerp(x0, x1, k), y = lerp(y0, y1, k);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+  if (k > .98) { const a = Math.atan2(y1 - y0, x1 - x0), h = lw * 3.4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - h * Math.cos(a - .5), y1 - h * Math.sin(a - .5)); ctx.lineTo(x1 - h * Math.cos(a + .5), y1 - h * Math.sin(a + .5)); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function disc(x, y, r, fill, k, s, col, size) {
+  if (k <= .001) return;
+  ctx.fillStyle = fill; circle(x, y, r * k); ctx.fill();
+  if (s != null) { setFont(800, (size || r * 1.0) * k, F.d); ctx.fillStyle = col || C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(s), x, y + r * .05); }
+}
+function tagLine(s, x, y, col, k, size, align) { label(s, x, y, { k, color: col, size: size || 18, ls: 3, align: align || 'left' }); }
+function bar3(x, y, w, h, fill, stroke, r) { rr(x, y, w, h, r ?? 12); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); } }
+function dashed(a, fn) { ctx.save(); ctx.setLineDash(a); fn(); ctx.restore(); }
+
+
+/* ============ Plans ============ */
+
+/* ============ Les six plans : « Le CCTP en 90 secondes » ============ */
+const TS = [0, 13, 28, 43, 58, 74];
+const SCDUR = [13, 15, 15, 15, 16, 16];
+
+/* ---- Plan 1 · Un plan ne suffit pas ---- */
+const PLAN_DESS = pathPrep([[0, 0, 340, 0, 340, 440, 0, 440, 0, 0], [0, 170, 210, 170], [210, 0, 210, 300], [210, 300, 340, 300], [100, 170, 100, 440], [0, 300, 100, 300], [250, 0, 250, 40]]);
+function a1(u) {
+  const K = mkK(u);
+  bpGrid(ino(u, 0, 1.4));
+  eyebrow('CCTP · SYNTHÈSE DE COURS', 140, 150, C.amber, u, .3);
+  label('sur une idée de Jean-Philippe Amat', 1780, 1046, { k: ino(u, .8, 1.2), color: '#fff', alpha: .28, size: 17, font: F.b, weight: 400, align: 'right', ls: .5 });
+  K('Comment l’entreprise', 140, 330, { size: 88, weight: 800, color: '#fff', t0: 1.0, tOut: 5.2, maxW: 900 });
+  K('sait-elle ce qu’elle', 140, 430, { size: 68, weight: 700, color: '#fff', t0: 1.4, tOut: 5.25, maxW: 860 });
+  K('doit construire ?', 140, 520, { size: 68, weight: 700, color: '#fff', t0: 1.8, tOut: 5.3, marks: { 1: { t0: 2.6, color: C.amber, text: C.ink } } });
+  [[1180, 640], [1420, 560], [1640, 700]].forEach(([x, y], i) => { const k = inb(u, 2.4 + i * .4) * oh(u, 5.2, 5.5); disc(x, y, 44, C.amber, k, '?', C.ink, 60); });
+  // le plan
+  pop(980, 280, 400, 520, inb(u, 5.4, .5), () => {
+    card(0, 0, 400, 520, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.45)', 14, 3);
+    ctx.save(); ctx.translate(30, 40); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawPath(PLAN_DESS, E.io3(P(u, 5.7, 7.8))); ctx.restore();
+  });
+  tagLine('LES PLANS', 980, 850, '#fff', ino(u, 6.4), 20);
+  label('ce qu’on voit', 980, 886, { k: ino(u, 6.6), color: '#fff', alpha: .7, size: 26, weight: 600, font: F.b, ls: .5 });
+  K('Le plan montre', 140, 330, { size: 92, weight: 800, color: '#fff', t0: 5.6, tOut: 8.6, marks: { 1: { t0: 6.2, color: C.amber, text: C.ink } } });
+  K('la forme, les cotes,', 140, 430, { size: 58, weight: 700, color: '#fff', t0: 6.0, tOut: 8.65 });
+  K('la position.', 140, 505, { size: 58, weight: 700, color: '#fff', t0: 6.2, tOut: 8.7 });
+  // le CCTP
+  pop(1440, 280, 340, 520, inb(u, 8.8, .5), () => {
+    docPage(0, 0, 340, 520);
+    pill(80, 52, 'CCTP', 22, C.amber, C.ink, 1);
+    for (let i = 0; i < 9; i++) { const k = P(u, 9.3 + i * .22, 9.7 + i * .22); ctx.fillStyle = i % 4 === 3 ? '#E6EBF2' : '#C9D2DE'; ctx.fillRect(30, 108 + i * 44, (i % 3 === 2 ? 190 : 280) * k, 12); }
+  });
+  tagLine('LE CCTP', 1440, 850, C.amber, ino(u, 9.2), 20);
+  label('ce qu’on décrit', 1440, 886, { k: ino(u, 9.4), color: '#fff', alpha: .7, size: 26, weight: 600, font: F.b, ls: .5 });
+  K('Le CCTP décrit ce', 140, 330, { size: 70, weight: 800, color: '#fff', t0: 8.9, maxW: 800 });
+  K('qu’on ne voit pas :', 140, 410, { size: 70, weight: 800, color: '#fff', t0: 9.1, marks: { 2: { t0: 9.8, color: C.amber, text: C.ink } } });
+  K('la nature, la qualité,', 140, 500, { size: 50, weight: 700, color: '#fff', t0: 9.6 });
+  K('la mise en œuvre.', 140, 565, { size: 50, weight: 700, color: '#fff', t0: 9.9 });
+}
+
+/* ---- Plan 2 · Qui l'écrit, qui le lit, quand ---- */
+const MOMENTS = [
+  { fam: FAM.moe, titre: 'Le maître d’œuvre', txt: 'rédige le CCTP, lot par lot', tag: 'PRO · DCE', ico: icoSquare },
+  { fam: FAM.ent, titre: 'Les entreprises', txt: 'le lisent et chiffrent leur offre', tag: 'CONSULTATION', ico: icoHelmet },
+  { fam: FAM.moa, titre: 'Le marché signé', txt: 'rend le CCTP contractuel', tag: 'CONTRAT', ico: icoEuro },
+  { fam: FAM.usa, titre: 'Le chantier', txt: 'on construit comme c’est écrit ; la réception le vérifie', tag: 'EXÉCUTION · RÉCEPTION', ico: icoPeople }
+];
+function a2(u) {
+  const K = mkK(u);
+  eyebrow('LE CCTP · QUI, QUAND', 140, 150, C.ink, u, .3);
+  K('Un texte,', 140, 270, { size: 96, weight: 800, color: C.ink, t0: .5, marks: { 0: { t0: 1.0, color: C.amber, text: C.ink } } });
+  K('quatre moments.', 520, 270, { size: 96, weight: 800, color: C.ink, t0: .8 });
+  MOMENTS.forEach((m, i) => {
+    const x = 140 + i * 450, y = 360, k = inb(u, 2.0 + i * 1.5, .55);
+    pop(x, y, 380, 470, k, () => {
+      ctx.save(); ctx.shadowColor = 'rgba(14,34,64,.18)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; card(0, 0, 380, 470, '#fff', LINE, 18, 2); ctx.restore();
+      ctx.save(); rr(0, 0, 380, 470, 18); ctx.clip(); ctx.fillStyle = m.fam.c; ctx.fillRect(0, 0, 380, 18); ctx.restore();
+      ctx.fillStyle = m.fam.c + '33'; circle(190, 128, 62); ctx.fill();
+      m.ico(190, 128, 38, m.fam.d);
+      txt(m.titre, 190, 262, `800 38px ${F.d}`, C.ink, 'center', 1);
+      wrapText(m.txt, 190, 316, 320, 38, `500 28px ${F.b}`, '#2B3A52', 1, 'center');
+      txt(m.tag, 190, 438, `500 17px ${F.m}`, m.fam.d, 'center', 1, 3);
+    });
+    if (i < 3) arrowLine(x + 392, 595, x + 438, 595, C.ink, P(u, 2.9 + i * 1.5, 3.3 + i * 1.5), 5);
+  });
+  stamp(1230, 780, 320, 92, [['CONTRACTUEL', `800 36px ${F.d}`, 12, 3]], C.coralD, P(u, 6.9, 7.5), 1, -.1);
+  K('Ce qui est écrit au CCTP', 140, 940, { size: 56, weight: 800, color: C.ink, t0: 9.2, maxW: 1100 });
+  K('est ce qui sera construit.', 140, 1005, { size: 56, weight: 800, color: C.ink, t0: 9.6, marks: { 1: { t0: 10.4, color: C.amber, text: C.ink } } });
+}
+
+/* ---- Plan 3 · Comment il est organisé ---- */
+const NIV = [['LOT 02 · GROS ŒUVRE', 'un CCTP par lot', C.amber], ['2.3  MURS DE FAÇADE', 'un chapitre par ouvrage', C.blue], ['ARTICLE 2.3.1', 'une prescription précise', C.green]];
+const QA = [['Quoi ?', 'la nature et les dimensions', 'Blocs béton creux B40, ép. 20 cm'], ['Quelle qualité ?', 'les matériaux et les normes', 'conformes à la NF EN 771-3'], ['Comment ?', 'la mise en œuvre', 'joints décalés, selon le DTU 20.1'], ['Comment vérifier ?', 'contrôles et tolérances', 'verticalité vérifiée avant l’enduit']];
+function a3(u) {
+  const K = mkK(u);
+  eyebrow('LE CCTP · SA STRUCTURE', 140, 150, C.amber, u, .3);
+  K('Organisé', 140, 270, { size: 88, weight: 800, color: '#fff', t0: .5, tOut: 5.6, marks: { 0: { t0: 1.0, color: C.amber, text: C.ink } } });
+  K('comme un arbre.', 140, 355, { size: 66, weight: 700, color: '#fff', t0: .8, tOut: 5.65 });
+  K('Quatre questions', 140, 270, { size: 80, weight: 800, color: '#fff', t0: 6.0, maxW: 820 });
+  K('par ouvrage.', 140, 355, { size: 66, weight: 700, color: '#fff', t0: 6.3, marks: { 1: { t0: 7.0, color: C.amber, text: C.ink } } });
+  NIV.forEach(([a, b, col], i) => {
+    const x = 140 + i * 60, y = 470 + i * 170, k = inb(u, 1.6 + i * 1.1, .5);
+    if (i > 0) { ctx.save(); ctx.globalAlpha = clamp(k); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.setLineDash([2, 9]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 30, y - 50); ctx.lineTo(x - 30, y + 55); ctx.lineTo(x - 6, y + 55); ctx.stroke(); ctx.restore(); }
+    pop(x, y, 560, 120, k, () => {
+      card(0, 0, 560, 120, 'rgba(255,255,255,.08)', col, 16, 3);
+      ctx.fillStyle = col; rr(0, 0, 14, 120, 7); ctx.fill();
+      txt(a, 40, 54, `500 24px ${F.m}`, col, 'left', 1, 2);
+      txt(b, 40, 96, `700 36px ${F.d}`, '#fff', 'left', 1);
+    });
+  });
+  QA.forEach(([q, sub, ex], i) => {
+    const t0 = 6.2 + i * 1.5, k = inb(u, t0, .5), hl = i === 3 ? 1 : oh(u, t0 + 1.5, t0 + 1.9) * ino(u, t0 + .3, .3);
+    const x = 1000, y = 220 + i * 190;
+    pop(x, y, 780, 160, k, () => {
+      card(0, 0, 780, 160, `rgba(255,182,39,${.08 + .16 * hl})`, hl > .5 ? C.amber : 'rgba(255,255,255,.3)', 16, hl > .5 ? 4 : 2);
+      disc(70, 80, 34, C.amber, 1, i + 1, C.ink, 38);
+      txt(q, 130, 64, `800 40px ${F.d}`, '#fff', 'left', 1);
+      txt(sub, 130, 102, `500 24px ${F.b}`, 'rgba(255,255,255,.7)', 'left', 1);
+      txt(ex, 130, 140, `500 23px ${F.m}`, C.amber, 'left', 1);
+    });
+  });
+}
+
+/* ---- Plan 4 · Sur quoi il s'appuie ---- */
+const COUCHES = [
+  { nom: 'La réglementation', sub: 'elle s’impose à tous', ch: ['code de la construction', 'sécurité · accessibilité'], c: C.coral, d: C.coralD, w: 1040 },
+  { nom: 'Les normes et les DTU', sub: 'les règles de l’art', ch: ['NF EN 771-3', 'DTU 20.1'], c: C.blue, d: C.blueD, w: 800 },
+  { nom: 'Le CCTP', sub: 'précise et complète pour ce projet', ch: ['prescriptions du projet'], c: C.amber, d: C.amberD, w: 560 }
+];
+function a4(u) {
+  const K = mkK(u);
+  eyebrow('LE CCTP · SES RÉFÉRENCES', 140, 150, C.ink, u, .3);
+  K('Sur quoi', 140, 330, { size: 112, weight: 800, color: C.ink, t0: .5, tOut: 6.4 });
+  K('repose-t-il ?', 140, 450, { size: 112, weight: 800, color: C.ink, t0: .8, tOut: 6.45, marks: { 0: { t0: 1.6, color: C.amber, text: C.ink } } });
+  K('Il renvoie aux normes', 140, 330, { size: 62, weight: 800, color: C.ink, t0: 6.8, maxW: 800 });
+  K('et aux DTU,', 140, 405, { size: 62, weight: 800, color: C.ink, t0: 7.1, marks: { 0: { t0: 7.7, color: C.amber, text: C.ink } } });
+  K('puis précise', 140, 500, { size: 62, weight: 800, color: C.ink, t0: 9.4 });
+  K('le projet.', 140, 575, { size: 62, weight: 800, color: C.ink, t0: 9.7 });
+  COUCHES.forEach((cc, i) => {
+    const y = 790 - i * 210, x = 1370 - cc.w / 2, k = inb(u, 2.2 + i * 2.4, .55);
+    pop(x, y, cc.w, 180, k, () => {
+      card(0, 0, cc.w, 180, cc.c + '55', cc.d, 18, 4);
+      txt(cc.nom, 36, 70, `800 46px ${F.d}`, C.ink, 'left', 1);
+      txt(cc.sub, 36, 118, `500 28px ${F.b}`, '#2B3A52', 'left', 1);
+      let cx = 36; cc.ch.forEach(s => { setFont(700, 22, F.b); const w = ctx.measureText(s).width + 26.4; pill(cx + w / 2, 152, s, 22, '#fff', C.ink, 1, cc.d); cx += w + 12; });
+    });
+    if (i > 0) arrowLine(1370, y + 200, 1370, y + 186, C.ink, P(u, 4.2 + i * 2.2, 4.6 + i * 2.2), 4);
+  });
+  label('on lit de bas en haut : de la règle générale au projet', 1370, 1010, { k: ino(u, 9.6), color: C.sub, size: 20, align: 'center', ls: 1, weight: 500 });
+}
+
+/* ---- Plan 5 · Un bon article se vérifie ---- */
+function a5(u) {
+  const K = mkK(u);
+  eyebrow('LE CCTP · BIEN L’ÉCRIRE', 140, 150, C.amber, u, .3);
+  K('Un bon article', 140, 270, { size: 88, weight: 800, color: '#fff', t0: .5 });
+  K('se vérifie.', 700, 270, { size: 88, weight: 800, color: '#fff', t0: .8, marks: { 0: { t0: 1.5, color: C.amber, text: C.ink } } });
+  pop(140, 330, 780, 520, inb(u, 1.6, .55), () => {
+    docPage(0, 0, 780, 520);
+    pill(150, 52, '✗ À ÉVITER', 22, C.coral, C.ink, 1);
+    wrapText('Mur en bon matériau, correctement posé, solide et durable.', 40, 150, 700, 54, `500 40px ${F.b}`, '#2B3A52', P(u, 2.4, 3.2), 'left');
+    [['Quel matériau ?', 330], ['Quelle épaisseur ?', 400], ['Quelle norme ?', 470]].forEach(([s, y], i) => { const k = inb(u, 4.2 + i * .5); pill(190, y, s, 24, C.coral, C.ink, k); });
+  });
+  warnTri(860, 370, 80, inb(u, 4.0), C.coral);
+  pop(1000, 330, 780, 520, inb(u, 6.2, .55), () => {
+    docPage(0, 0, 780, 520);
+    pill(150, 52, '✓ À ÉCRIRE', 22, C.green, C.ink, 1);
+    const s = 'Blocs de béton creux B40, épaisseur 20 cm, conformes à la norme NF EN 771-3, posés à joints décalés selon le DTU 20.1. Verticalité vérifiée avant l’enduit.';
+    const n = Math.floor(s.length * E.io3(P(u, 6.9, 10.6)));
+    wrapText(s.slice(0, n), 40, 150, 700, 54, `500 36px ${F.b}`, '#2B3A52', 1, 'left');
+  });
+  checkMark(1700, 430, 70, P(u, 10.8, 11.4), C.greenD, 12);
+  ['précis', 'mesurable', 'vérifiable'].forEach((s, i) => { setFont(700, 30, F.b); const w = ctx.measureText(s).width + 36; pill(430 + i * 480, 940, s, 30, C.amber, C.ink, inb(u, 11.0 + i * .3)); });
+}
+
+/* ---- Plan 6 · À retenir ---- */
+const RETIENT = [['la pièce écrite du marché', C.amber], ['un CCTP par lot, des articles par ouvrage', C.blue], ['des normes et des DTU comme références', C.coral], ['des prescriptions précises et vérifiables', C.green]];
+function a6(u) {
+  const K = mkK(u);
+  bpGrid(1);
+  eyebrow('À RETENIR', 140, 150, C.amber, u, .3);
+  K('Un CCTP, c’est :', 140, 300, { size: 92, weight: 800, color: '#fff', t0: .5, tOut: 8.6, marks: { 1: { t0: 1.4, color: C.amber, text: C.ink } } });
+  RETIENT.forEach(([s, col], i) => {
+    const y = 420 + i * 100, k = inb(u, 1.8 + i * 1.1) * oh(u, 8.4, 8.8);
+    disc(166, y - 14, 24, col, k, i + 1, C.ink, 28);
+    K(s, 220, y, { size: 50, weight: 700, color: '#fff', t0: 1.8 + i * 1.1, tOut: 8.6, maxW: 1400 });
+  });
+  K('Et toi, saurais-tu', 140, 440, { size: 96, weight: 800, color: '#fff', t0: 9.0 });
+  K('écrire l’article d’un mur ?', 140, 550, { size: 96, weight: 800, color: '#fff', t0: 9.3, maxW: 1640, marks: { 1: { t0: 10.2, color: C.amber, text: C.ink } } });
+  const ENDS = ['lire un CCTP', 'analyser un lot', 'rédiger un article'];
+  let px = 140; ENDS.forEach((s, i) => { setFont(700, 26, F.b); const w = ctx.measureText(s).width + 31.2; pill(px + w / 2, 940, s, 26, '#fff', C.ink, inb(u, 11.4 + i * .3)); px += w + 16; });
+}
+
+const SC = [
+  { t0: TS[0], bg: C.bp, draw: t => a1(t - TS[0]) },
+  { t0: TS[1], bg: C.paper, draw: t => a2(t - TS[1]), wipe: { type: 'circle', x: 1400, y: 540, layers: [C.amber] } },
+  { t0: TS[2], bg: C.ink, draw: t => a3(t - TS[2]), wipe: { type: 'bars', layers: [C.blue, C.bp] } },
+  { t0: TS[3], bg: C.paper, draw: t => a4(t - TS[3]), wipe: { type: 'circle', x: 960, y: 540, layers: [C.coral] } },
+  { t0: TS[4], bg: C.ink, draw: t => a5(t - TS[4]), wipe: { type: 'bars', layers: [C.green, '#14513A'] } },
+  { t0: TS[5], bg: C.bp, draw: t => a6(t - TS[5]), wipe: { type: 'circle', x: 960, y: 540, layers: [C.amber, C.coral] } }
+];
+
+const wipeDur = w => w.type === 'circle' ? w.layers.length * .1 + .75 : w.layers.length * .12 + .8;
+function wipeCircle(t, T, x, y, layers, next) {
+  const maxR = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 4;
+  const k = i => E.io3(P(t, T + i * .1, T + i * .1 + .75));
+  layers.forEach((col, i) => { const r = maxR * k(i); if (r > 0) { ctx.fillStyle = col; circle(x, y, r); ctx.fill(); } });
+  const r = maxR * k(layers.length);
+  if (r > 0) { ctx.save(); circle(x, y, r); ctx.clip(); next(); ctx.restore(); }
+}
+function wipeBars(t, T, layers, next) {
+  const n = 8, bw = W / n;
+  const k = (li, j) => E.io3(P(t, T + li * .12 + j * .035, T + li * .12 + j * .035 + .55));
+  layers.forEach((col, li) => { ctx.fillStyle = col; for (let j = 0; j < n; j++) { const h = H * k(li, j); if (h > 0) ctx.fillRect(j * bw, H - h, bw + 1, h); } });
+  ctx.save(); ctx.beginPath(); let any = false;
+  for (let j = 0; j < n; j++) { const h = H * k(layers.length, j); if (h > 0) { ctx.rect(j * bw, H - h, bw + 1, h); any = true; } }
+  if (any) { ctx.clip(); next(); }
+  ctx.restore();
+}
+const grainC = document.createElement('canvas'); grainC.width = grainC.height = 256;
+(() => { const g = grainC.getContext('2d'), id = g.createImageData(256, 256); for (let i = 0; i < 65536; i++) { const v = (rnd() * 255) | 0; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; } g.putImageData(id, 0, 0); })();
+const grainP = ctx.createPattern(grainC, 'repeat');
+function grain(t) {
+  const f = Math.floor(t * 24), ox = (f * 97) % 256, oy = (f * 57) % 256;
+  ctx.save(); ctx.globalAlpha = .06; ctx.globalCompositeOperation = 'overlay'; ctx.translate(-ox, -oy);
+  ctx.fillStyle = grainP; ctx.fillRect(ox, oy, W, H); ctx.restore();
+}
+const sceneAt = t => { let i = SC.length - 1; while (i > 0 && t < SC[i].t0) i--; return i; };
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]);
+  const i = sceneAt(t), s = SC[i];
+  const full = () => { ctx.fillStyle = s.bg; ctx.fillRect(0, 0, W, H); s.draw(t); };
+  if (i > 0 && s.wipe && t < s.t0 + wipeDur(s.wipe)) {
+    const p = SC[i - 1]; ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H); p.draw(t);
+    if (s.wipe.type === 'circle') wipeCircle(t, s.t0, s.wipe.x, s.wipe.y, s.wipe.layers, full);
+    else wipeBars(t, s.t0, s.wipe.layers, full);
+  } else full();
+  grain(t);
+}
+
+/* ============ Son (synthétisé, hors ligne) ============ */
+const AU = { ctx: null, pad: null, chord: -1, beat: -1 };
+const snd = document.getElementById('snd');
+function impulse(c, sec, decay) {
+  const len = (c.sampleRate * sec) | 0, b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+  return b;
+}
+function audioInit() {
+  if (AU.ctx) return AU.ctx;
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+  const c = new A(); AU.ctx = c;
+  AU.out = c.createGain(); AU.out.gain.value = snd.checked ? 1 : 0;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 3;
+  comp.connect(AU.out); AU.out.connect(c.destination);
+  if (c.createMediaStreamDestination) { AU.dest = c.createMediaStreamDestination(); AU.out.connect(AU.dest); }
+  AU.bus = c.createGain(); AU.bus.gain.value = .9; AU.bus.connect(comp);
+  const conv = c.createConvolver(); conv.buffer = impulse(c, 2.6, 2.4);
+  AU.rev = c.createGain(); AU.rev.gain.value = .3; AU.rev.connect(conv); conv.connect(comp);
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  AU.noise = nb;
+  return c;
+}
+function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
+function voice(type, hz, vol, dec, o = {}) {
+  const c = AU.ctx, t = c.currentTime, osc = c.createOscillator(); osc.type = type;
+  if (o.glide) { osc.frequency.setValueAtTime(hz * o.glide, t); osc.frequency.exponentialRampToValueAtTime(hz, t + .06); } else osc.frequency.value = hz;
+  const g = c.createGain(); env(g, t, .006, vol, dec); osc.connect(g); g.connect(AU.bus);
+  if (o.rev) { const s = c.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(AU.rev); }
+  osc.start(t); osc.stop(t + dec + .1);
+}
+const SFX = {
+  pop: (hz = 660, vol = .07) => voice('sine', hz, vol, .22, { glide: 1.6, rev: .25 }),
+  pluck: (hz, vol = .03) => voice('triangle', hz, vol, .38, { rev: .45 }),
+  tick: (hz = 1400, vol = .022) => voice('sine', hz, vol, .06, { rev: .15 }),
+  chime: (hz = 880, vol = .06) => [1, 2, 3.01, 4.2].forEach((m, i) => voice('sine', hz * m, vol / (i + 1), 1.6 - i * .25, { rev: .6 })),
+  boom: () => {
+    const c = AU.ctx, t = c.currentTime, o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(38, t + 1.4);
+    const g = c.createGain(); env(g, t, .02, .3, 1.5); o.connect(g); g.connect(AU.bus); o.start(t); o.stop(t + 1.7);
+  },
+  thud: () => { // coup de tampon
+    const c = AU.ctx, t = c.currentTime, o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(55, t + .22);
+    const g = c.createGain(); env(g, t, .004, .34, .32); o.connect(g); g.connect(AU.bus); o.start(t); o.stop(t + .4);
+    SFX.whoosh(.14, .07);
+  },
+  whoosh: (dur = .75, vol = .16) => {
+    const c = AU.ctx, t = c.currentTime, s = c.createBufferSource(); s.buffer = AU.noise;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3200, t + dur * .55); f.frequency.exponentialRampToValueAtTime(900, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .5); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(AU.bus); const r = c.createGain(); r.gain.value = .3; g.connect(r); r.connect(AU.rev);
+    s.start(t); s.stop(t + dur + .05);
+  },
+  scratch: (dur, vol) => { // crayon sur le papier
+    const c = AU.ctx, t = c.currentTime, s = c.createBufferSource(); s.buffer = AU.noise; s.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3600; f.Q.value = .8;
+    const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .06);
+    g.gain.setValueAtTime(vol, t + Math.max(.07, dur - .12)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    const l = c.createOscillator(); l.frequency.value = 6.5; const lg = c.createGain(); lg.gain.value = vol * .7; l.connect(lg); lg.connect(g.gain);
+    s.connect(f); f.connect(g); g.connect(AU.bus); s.start(t); s.stop(t + dur + .05); l.start(t); l.stop(t + dur + .05);
+  }
+};
+
+
+const CD = { D: [146.83, 220, 293.66, 369.99], Bm: [123.47, 185, 293.66, 369.99], G: [98, 146.83, 246.94, 392], A: [110, 164.81, 277.18, 329.63], Em: [82.41, 123.47, 246.94, 329.63], Fm: [92.5, 138.59, 277.18, 369.99] };
+const CHORD_TL = [
+  [0, CD.D], [5.6, CD.Bm], [8.6, CD.G], [11.4, CD.A],
+  [13, CD.D], [19, CD.G], [24.5, CD.Bm],
+  [28, CD.G], [34, CD.D], [39, CD.Em],
+  [43, CD.Bm], [49, CD.G], [54.5, CD.A],
+  [58, CD.G], [64, CD.D], [70, CD.A],
+  [74, CD.D], [78, CD.Bm], [83, CD.G], [87.4, CD.A]
+].sort((a, b) => a[0] - b[0]);
+const chordAt = t => { let i = 0; while (i + 1 < CHORD_TL.length && t >= CHORD_TL[i + 1][0]) i++; return i; };
+const CUES = [];
+const cue = (i, u, fn) => CUES.push([TS[i] + u, fn]);
+// Plan 1
+cue(0, .05, () => SFX.boom()); cue(0, .5, () => SFX.scratch(4.1, .011));
+[1.0, 1.4, 1.8].forEach((c, i) => cue(0, c, () => SFX.pop(523 + i * 60, .05)));
+[2.4, 2.8, 3.2].forEach((c, i) => cue(0, c, () => SFX.pop(300 + i * 40, .06)));
+cue(0, 5.4, () => SFX.pop(587, .06)); cue(0, 5.7, () => SFX.scratch(2.0, .01));
+cue(0, 8.8, () => SFX.pop(440, .06)); cue(0, 9.3, () => SFX.scratch(2.0, .009)); cue(0, 11.2, () => SFX.chime(988, .05)); cue(0, 12.7, () => SFX.whoosh());
+// Plan 2
+cue(1, .4, () => SFX.pop(294, .08)); cue(1, 1.0, () => SFX.whoosh(.6, .05));
+MOMENTS.forEach((m, i) => cue(1, 2.0 + i * 1.5, () => SFX.pop(440 + i * 90, .07)));
+[2.9, 4.4, 5.9].forEach(c => cue(1, c, () => SFX.tick(1400, .03)));
+cue(1, 7.0, () => SFX.thud()); cue(1, 9.4, () => SFX.pop(588, .05)); cue(1, 10.4, () => SFX.chime(1175, .05)); cue(1, 14.5, () => SFX.whoosh());
+// Plan 3
+cue(2, .4, () => SFX.pop(294, .07)); cue(2, 1.0, () => SFX.whoosh(.5, .04));
+NIV.forEach((n, i) => cue(2, 1.6 + i * 1.1, () => SFX.pop(392 + i * 80, .07)));
+QA.forEach((q, i) => { cue(2, 6.2 + i * 1.5, () => SFX.pop(500 + i * 70, .06)); cue(2, 6.4 + i * 1.5, () => SFX.tick(1500, .02)); });
+cue(2, 12.6, () => SFX.chime(988, .05)); cue(2, 14.5, () => SFX.whoosh());
+// Plan 4
+cue(3, .4, () => SFX.pop(294, .08)); cue(3, 1.0, () => SFX.whoosh(.5, .04));
+COUCHES.forEach((c, i) => { cue(3, 2.2 + i * 2.4, () => SFX.thud()); cue(3, 2.4 + i * 2.4, () => SFX.pop(330 + i * 110, .06)); });
+cue(3, 9.6, () => SFX.chime(988, .05)); cue(3, 14.5, () => SFX.whoosh());
+// Plan 5
+cue(4, .4, () => SFX.pop(294, .08)); cue(4, 1.6, () => SFX.whoosh(.5, .04)); cue(4, 2.4, () => SFX.scratch(.9, .01));
+[4.2, 4.7, 5.2].forEach((c, i) => cue(4, c, () => SFX.pop(300 - i * 30, .07)));
+cue(4, 4.0, () => SFX.thud()); cue(4, 6.2, () => SFX.whoosh(.5, .05)); cue(4, 6.9, () => SFX.scratch(3.7, .01));
+cue(4, 10.8, () => SFX.chime(1175, .06));
+[11.0, 11.3, 11.6].forEach((c, i) => cue(4, c, () => SFX.pop(660 + i * 110, .05)));
+cue(4, 15.5, () => SFX.whoosh());
+// Plan 6
+cue(5, .4, () => SFX.pop(294, .07));
+RETIENT.forEach((r, i) => cue(5, 1.8 + i * 1.1, () => SFX.pop(440 + i * 90, .07)));
+cue(5, 9.0, () => SFX.chime(880, .05)); cue(5, 10.2, () => SFX.pop(587, .05));
+[11.4, 11.7, 12.0].forEach((c, i) => cue(5, c, () => SFX.pop(880 + i * 110, .04)));
+cue(5, 12.4, () => SFX.chime(1175, .07)); cue(5, 12.8, () => { if (AU.pad) AU.pad.g.gain.setTargetAtTime(.0001, AU.ctx.currentTime, .6); });
+CUES.sort((a, b) => a[0] - b[0]);
+
+function padStart(ch) {
+  if (AU.pad || !AU.ctx) return;
+  const c = AU.ctx, t = c.currentTime, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 650; f.Q.value = .7;
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .8);
+  f.connect(g); g.connect(AU.bus); const rs = c.createGain(); rs.gain.value = .5; g.connect(rs); rs.connect(AU.rev);
+  const oscs = [];
+  ch.forEach((hz, i) => [-6, 6].forEach(dt => {
+    const o = c.createOscillator(); o.type = i === 0 ? 'triangle' : 'sawtooth'; o.frequency.value = hz; o.detune.value = dt;
+    const og = c.createGain(); og.gain.value = i === 0 ? .35 : .09; o.connect(og); og.connect(f); o.start(t); oscs.push({ o, i });
+  }));
+  const lfo = c.createOscillator(); lfo.frequency.value = .12; const lg = c.createGain(); lg.gain.value = 180; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t);
+  AU.pad = { oscs, g, lfo };
+}
+function padChord(ch) { if (!AU.pad) return; const t = AU.ctx.currentTime; AU.pad.oscs.forEach(({ o, i }) => o.frequency.setTargetAtTime(ch[i], t, .18)); }
+function padStop() {
+  const p = AU.pad; if (!p) return; AU.pad = null;
+  const t = AU.ctx.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(.0001, t, .12);
+  setTimeout(() => { try { p.oscs.forEach(({ o }) => o.stop()); p.lfo.stop(); } catch (e) {} }, 900);
+}
+function audioTick(a, b) {
+  if (!AU.ctx || !snd.checked) return;
+  for (const [ct, fn] of CUES) if (ct > a && ct <= b) { try { fn(); } catch (e) {} }
+  const ci = chordAt(b);
+  if (ci !== AU.chord) { AU.chord = ci; padChord(CHORD_TL[ci][1]); }
+  if (b >= 5.4 && b < DUR - 3.2) {
+    const beat = Math.floor((b - 5.4) / .3);
+    if (beat !== AU.beat) {
+      AU.beat = beat;
+      const every = sceneAt(b) % 2 === 0 ? 2 : 1, pat = [1, 2, 3, 2, 1, 3, 2, 3];
+      if (beat % every === 0) SFX.pluck(CHORD_TL[ci][1][pat[beat % 8]] * 2, .026);
+    }
+  }
+}
+
+/* ============ Lecteur ============ */
+const $ = id => document.getElementById(id);
+const scrub = $('scrub'), tc = $('tc'), playB = $('play'), bigplay = $('bigplay'), pz = $('pz'), qcard = $('qcard'), expB = $('exp'), recB = $('rec');
+const ICON = {
+  play: '<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M3 2v16l13-8z" fill="currentColor"/></svg>',
+  pause: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4" height="14" rx="1" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1" fill="currentColor"/></svg>'
+};
+const CH = [
+  { t: TS[0], key: 11.0, title: 'Dire ce qu’on construit', idea: 'Un plan montre la forme et les cotes ; la nature, la qualité et la mise en œuvre se disent avec des mots : c’est le rôle du CCTP.', q: 'Sur le plan d’un mur, qu’est-ce qu’on voit ? Et qu’est-ce qu’on ne voit pas ?' },
+  { t: TS[1], key: TS[1] + 8.6, title: 'Qui l’écrit, qui le lit', idea: 'Le maître d’œuvre rédige, les entreprises chiffrent, le marché signé le rend contractuel, le chantier et la réception le vérifient.', q: 'À quel moment le CCTP devient-il contractuel ? Qu’est-ce que cela change pour l’entreprise ?' },
+  { t: TS[2], key: TS[2] + 11.2, title: 'Un arbre, quatre questions', idea: 'Un CCTP par lot, des chapitres par ouvrage, des articles : chaque article dit quoi, quelle qualité, comment, comment vérifier.', q: 'Pour un mur de façade, que répond l’article à « Comment vérifier ? »' },
+  { t: TS[3], key: TS[3] + 10.4, title: 'Ses références', idea: 'La réglementation s’impose à tous ; le CCTP renvoie aux normes et aux DTU, puis précise ce qui est propre au projet.', q: 'Pourquoi le CCTP cite-t-il le DTU 20.1 plutôt que de recopier toutes ses règles ?' },
+  { t: TS[4], key: TS[4] + 12.2, title: 'Un bon article', idea: 'Précis, mesurable, vérifiable : un article vague laisse chacun comprendre ce qu’il veut.', q: 'Réécrivez « mur solide et bien posé » en un article précis et vérifiable.' },
+  { t: TS[5], key: TS[5] + 12.6, title: 'À retenir', idea: 'Une pièce écrite du marché, organisée par lot et par ouvrage, appuyée sur des références, précise et vérifiable.', q: 'Et toi, saurais-tu écrire l’article d’un mur ?' }
+];
+const PAUSES = [TS[1] - .5, TS[2] - .5, TS[3] - .5, TS[4] - .5, TS[5] - .5];
+const POSTER = TS[2] + 11.2;
+
+let T = 0, poster = true, playing = false, from = 0, wall0 = 0, lastT = 0, nextPause = null;
+let recording = false, recorder = null;
+
+const fmt = s => { s = clamp(s, 0, DUR); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const note = msg => { $('expnote').textContent = msg; };
+
+const board = $('board'), cards = [];
+CH.forEach((c, i) => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.className = 'card';
+  const cvs = document.createElement('canvas'); cvs.width = 480; cvs.height = 270; cvs.setAttribute('aria-hidden', 'true');
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = `<span class="tm">${fmt(c.t)}</span><h3></h3>`; meta.querySelector('h3').textContent = `${i + 1}. ${c.title}`;
+  const p = document.createElement('p'); p.textContent = c.idea;
+  b.append(cvs, meta, p); b.addEventListener('click', () => goChapter(i));
+  li.append(b); board.append(li); cards.push(b);
+});
+CH.slice(1).forEach(c => { const i = document.createElement('i'); i.style.left = (c.t / DUR * 100) + '%'; $('ticks').append(i); });
+
+function ui() {
+  const shown = poster ? 0 : T;
+  scrub.value = shown; scrub.style.setProperty('--p', (shown / DUR * 100) + '%');
+  tc.textContent = fmt(shown) + ' / ' + fmt(DUR);
+  playB.innerHTML = playing ? ICON.pause : ICON.play;
+  playB.setAttribute('aria-label', playing ? 'Pause' : 'Lecture');
+  const ci = poster ? -1 : sceneAt(T);
+  cards.forEach((c, i) => c.setAttribute('aria-current', i === ci ? 'true' : 'false'));
+}
+function hideQ() { qcard.hidden = true; }
+function showQ(i) {
+  $('qk').textContent = `Pause question · plan ${i + 1} sur 6 · ${CH[i].title}`;
+  $('qt').textContent = CH[i].q;
+  qcard.hidden = false; $('qgo').focus({ preventScroll: true });
+}
+const computeNext = () => (!pz.checked || recording) ? null : (PAUSES.find(p => p > T + .05) ?? null);
+function seek(t) {
+  poster = false; bigplay.hidden = true; hideQ();
+  T = clamp(t, 0, DUR); lastT = T; AU.beat = -1;
+  if (playing) { from = T; wall0 = performance.now(); nextPause = computeNext(); }
+  render(T); ui();
+}
+function play() {
+  if (poster) { poster = false; T = 0; }
+  if (T >= DUR - .02) T = 0;
+  hideQ(); bigplay.hidden = true;
+  playing = true; from = T; lastT = T; wall0 = performance.now(); nextPause = computeNext(); AU.beat = -1;
+  if (snd.checked) { const c = audioInit(); if (c) { c.resume(); AU.chord = chordAt(T); padStart(CHORD_TL[AU.chord][1]); } }
+  ui(); requestAnimationFrame(loop);
+}
+function pause() { playing = false; padStop(); ui(); }
+const toggle = () => playing ? pause() : play();
+function step(t) {
+  audioTick(lastT, t); T = t; lastT = t; render(T); ui();
+  if (recording) recB.textContent = `Enregistrement · ${fmt(T)} sur ${fmt(DUR)} · Échap pour annuler`;
+}
+function loop(now) {
+  if (!playing) return;
+  const t = from + (now - wall0) / 1000;
+  if (nextPause != null && t >= nextPause) { const np = nextPause; step(np); pause(); showQ(PAUSES.indexOf(np)); return; }
+  if (t >= DUR) { step(DUR); pause(); ended(); return; }
+  step(t); requestAnimationFrame(loop);
+}
+function ended() {
+  if (recording) { setTimeout(() => { try { recorder.stop(); } catch (e) {} }, 300); return; }
+  $('bigtxt').textContent = 'Revoir · 1 min 30'; bigplay.hidden = false;
+}
+function goChapter(i) { if (recording) return; seek(CH[i].t + .001); if (!playing) play(); }
+function fullscreen() {
+  const el = $('screen');
+  if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen().catch(() => {}); return; }
+  const r = el.requestFullscreen ? el.requestFullscreen() : null;
+  if (r && r.catch) r.catch(() => note('Le plein écran n’est pas disponible ici.')); else if (!r) note('Le plein écran n’est pas disponible ici.');
+}
+
+/* ============ Export vidéo ============ */
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const canRec = !!(window.MediaRecorder && cv.captureStream);
+const EXPORT_HELP = '« Exporter en vidéo » enregistre l’animation en temps réel (1 min 30), avec le son si « Son » est coché. Gardez l’onglet visible pendant l’enregistrement.';
+if (framed) { expB.disabled = true; note('L’export vidéo fonctionne quand la page est ouverte depuis son fichier HTML, sur l’ordinateur : ici, le navigateur bloque le téléchargement.'); }
+else if (!canRec) { expB.disabled = true; note('Ce navigateur ne sait pas enregistrer une vidéo depuis la page. Essayez un Chrome, Edge ou Firefox récent.'); }
+else note(EXPORT_HELP);
+function pickMime() {
+  const L = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  for (const m of L) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+  return '';
+}
+function setRec(on) {
+  recording = on; recB.hidden = !on;
+  expB.textContent = on ? 'Annuler l’enregistrement' : 'Exporter en vidéo';
+  [playB, $('restart'), scrub, $('fs'), pz].forEach(el => { el.disabled = on; });
+  cards.forEach(c => { c.disabled = on; });
+}
+function startExport() {
+  const mime = pickMime();
+  if (!mime) { note('Aucun format vidéo disponible dans ce navigateur.'); return; }
+  if (playing) pause(); hideQ(); bigplay.hidden = true;
+  const tracks = [...cv.captureStream(60).getVideoTracks()];
+  if (snd.checked) { const c = audioInit(); if (c && AU.dest) { c.resume(); tracks.push(...AU.dest.stream.getAudioTracks()); } }
+  const chunks = [];
+  try { recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 14000000 }); }
+  catch (e) { note('L’enregistrement n’a pas pu démarrer dans ce navigateur.'); return; }
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const type = mime.split(';')[0], blob = new Blob(chunks, { type }), url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'Le CCTP en 90 secondes.' + (type === 'video/mp4' ? 'mp4' : 'webm');
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+    setRec(false); bigplay.hidden = false;
+    note(`Vidéo enregistrée : ${(blob.size / 1048576).toFixed(1)} Mo, format ${type === 'video/mp4' ? 'MP4' : 'WebM'}. Elle est dans le dossier Téléchargements.`);
+  };
+  setRec(true); poster = false; T = 0; lastT = 0; render(0); ui();
+  recorder.start(500);
+  setTimeout(play, 150);
+}
+function cancelExport() {
+  if (!recording) return;
+  pause();
+  recorder.onstop = () => { setRec(false); note('Enregistrement annulé. ' + EXPORT_HELP); };
+  try { recorder.stop(); } catch (e) { setRec(false); }
+}
+
+/* ============ Événements ============ */
+playB.addEventListener('click', toggle);
+bigplay.addEventListener('click', () => { if (T >= DUR - .02) T = 0; play(); });
+$('restart').addEventListener('click', () => { seek(0); });
+$('qgo').addEventListener('click', () => { hideQ(); play(); });
+$('fs').addEventListener('click', fullscreen);
+expB.addEventListener('click', () => recording ? cancelExport() : startExport());
+cv.addEventListener('click', () => { if (!recording) toggle(); });
+scrub.addEventListener('input', () => { if (recording) return; if (playing) pause(); seek(+scrub.value); });
+snd.addEventListener('change', () => {
+  if (AU.ctx) AU.out.gain.setTargetAtTime(snd.checked ? 1 : 0, AU.ctx.currentTime, .05);
+  if (snd.checked && playing) { const c = audioInit(); if (c) { c.resume(); AU.chord = chordAt(T); padStart(CHORD_TL[AU.chord][1]); } }
+});
+pz.addEventListener('change', () => { if (playing) nextPause = computeNext(); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tg = e.target, tag = tg.tagName;
+  if (e.key === 'Escape' && recording) { cancelExport(); return; }
+  if (recording) return;
+  if (e.key === ' ') { if (tag === 'BUTTON' || (tag === 'INPUT' && tg.type === 'checkbox')) return; e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const wasPlaying = playing; seek((poster ? 0 : T) + (e.key === 'ArrowRight' ? 1 : -1)); if (wasPlaying && !playing) play(); }
+  else if (/^[1-6]$/.test(e.key)) goChapter(+e.key - 1);
+  else if (e.key === 'f' || e.key === 'F') fullscreen();
+  else if (e.key === 'm' || e.key === 'M') { snd.checked = !snd.checked; snd.dispatchEvent(new Event('change')); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !recording) pause(); });
+
+/* ============ Démarrage ============ */
+function thumbs() {
+  CH.forEach((c, i) => { render(c.key); cards[i].querySelector('canvas').getContext('2d').drawImage(cv, 0, 0, 480, 270); });
+  render(poster ? POSTER : T);
+}
+render(POSTER); ui(); thumbs();
+if (document.fonts && document.fonts.load) {
+  const faces = ['800 100px "Bricolage Grotesque"', '700 100px "Bricolage Grotesque"', '600 20px "Instrument Sans"', '500 20px "Instrument Sans"', '700 20px "Instrument Sans"', 'italic 500 20px "Instrument Sans"', '500 20px "IBM Plex Mono"', '700 20px "IBM Plex Mono"'];
+  Promise.race([Promise.all(faces.map(f => document.fonts.load(f).catch(() => null))), new Promise(r => setTimeout(r, 3000))])
+    .then(() => { if (!playing) thumbs(); });
+}
+})();
+</script>
