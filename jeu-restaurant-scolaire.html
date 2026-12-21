@@ -224,7 +224,6 @@ h3{margin:0;font:400 22px/1.2 var(--main)}
 .vp__scene img{display:block;max-width:none;pointer-events:none;-webkit-user-drag:none}
 .vp__calque{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .vp__calque .z-bon{fill:rgba(61,154,95,.22);stroke:var(--vert);stroke-width:3;vector-effect:non-scaling-stroke}
-.vp__calque .z-debug{fill:rgba(47,111,214,.12);stroke:var(--bleu);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
 .vp__calque .croix{stroke:var(--rouge);stroke-width:3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:fondu 1.4s forwards}
 .vp__calque .regle{stroke:var(--bleu);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .vp__calque .regle-pt{fill:#fff;stroke:var(--bleu);stroke-width:2.5;vector-effect:non-scaling-stroke}
@@ -426,7 +425,6 @@ const MAQ = window.MAQUETTE;            // maquette IFC compacte (extraire_ifc.j
 const DIMS = window.IMAGES || {};       // dimensions des images (construire.js)
 const REP = 'jeu-restaurant/';          // images du jeu
 const DOCS = 'restaurant-scolaire/';    // documents du projet déjà publiés sur le carnet
-const DEBUG = /[?&]zones\b/.test(location.search);
 
 /* ---------- outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1133,7 +1131,6 @@ TYPES.pointer = (e, q) => {
   const vp = VP;
   q.append(h('p', { class: 'q__aide' }, 'Clique dans le document. Glisse pour te déplacer, molette ou deux doigts pour zoomer.'));
   vp.regle(false);
-  if (DEBUG) { D.def.etapes.filter(x => x.type === 'pointer' && x.support === e.support).forEach(x => { x.zones.forEach(z => vp.zone(z, 'z-debug')); (x.pieges || []).forEach(p => vp.zone(p[0], 'z-debug')); }); if (e.pieces) PIECES.forEach(p => vp.zone(p[1], 'z-debug')); }
   vp.surClic((x, y) => {
     if (e.zones.some(z => dans(z, x, y))) { vp.surClic(null); vp.zone(e.zones[0], 'z-bon'); vp.flash('Bien vu !', true); reussi(e.expl); return; }
     vp.croix(x, y); vp.flash('Pas là…', false);
@@ -1363,7 +1360,7 @@ function VuePlan() {
     ev.preventDefault(); ajuste = false; appliquer();
   });
   return {
-    racine, charger, effacer, regle, _clic: (x, y) => clic(x, y),
+    racine, charger, effacer, regle,
     surClic(f) { rappel = f; racine.classList.toggle('vp--clic', !!f); },
     zone(z, cls) { calque.append(sv('rect', { class: cls, x: z[0], y: z[1], width: z[2], height: z[3], rx: 8 })); },
     croix(x, y) { const s = 14 / k, g = sv('g', { class: 'croix' }); g.append(sv('line', { x1: x - s, y1: y - s, x2: x + s, y2: y + s }), sv('line', { x1: x - s, y1: y + s, x2: x + s, y2: y - s })); calque.append(g); setTimeout(() => g.remove(), 1500); },
@@ -1668,7 +1665,7 @@ function Vue3D() {
   new ResizeObserver(redessiner).observe(zone);
   redessiner();
   function reinit() { sel = -1; isole = null; majBandeau(); majFiche(); redessiner(); }
-  return { racine, ok: true, on, redessiner, reinit, selection: () => sel, selectionner: (ei, c) => selectionner(ei, c), _emit: emit, _cam: cam };
+  return { racine, ok: true, on, redessiner, reinit, selection: () => sel, selectionner: (ei, c) => selectionner(ei, c) };
 }
 
 /* ---------- fenêtre « Le dossier » ---------- */
@@ -1757,7 +1754,6 @@ function rendreBilan() {
 setInterval(() => { if (ecran === 'defi' && D && !document.hidden) { S.temps = (S.temps || 0) + 5; sauver(); } }, 5000);
 
 /* accès de contrôle (adresse avec ?zones seulement) */
-if (DEBUG) window.__JEU = { CHAPITRES, DEF, ORDRE, PIECES, MAQ, vp: () => VP, v3: () => V3, etat: () => S, code: codeFin, cle: cleControle };
 
 /* démarrage */
 try { history.replaceState({ e: S.noms[0] ? 'carte' : 'accueil' }, ''); } catch (e) { /* rien */ }
