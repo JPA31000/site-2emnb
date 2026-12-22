@@ -122,6 +122,25 @@ mark{color:inherit;background:linear-gradient(100deg,transparent 2%,var(--jaune)
 .btn::before{content:"";position:absolute;left:3px;right:3px;top:18%;bottom:14%;z-index:-2;background:var(--jaune);transform:scaleX(0) skewX(-10deg);transform-origin:0 50%;transition:transform .45s var(--e-out)}
 .btn:hover::before,.btn:focus-visible::before{transform:scaleX(1) skewX(-10deg)}
 .btn--plein{color:var(--rouge)}
+/* « Objectifs de l'année » : le bouton ouvre le choix conception / chantier */
+.objectifs{position:relative;z-index:6}
+.objectifs__chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--e-out)}
+.objectifs.ouvert .objectifs__chev{transform:rotate(180deg)}
+.objectifs.ouvert .btn::before{transform:scaleX(1) skewX(-10deg)}
+.objectifs-pop{position:absolute;left:var(--dx,0px);top:100%;z-index:60;width:min(500px,calc(100vw - 2*var(--gut)));margin-top:12px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .35s var(--e-out),visibility 0s linear .25s}
+.objectifs.haut .objectifs-pop{top:auto;bottom:100%;margin:0 0 12px;transform:translateY(6px)}
+.objectifs.ouvert .objectifs-pop{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.objectifs-pop__carte{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:13px 14px 15px;background:var(--fiche);border:1.6px dashed var(--gr3);border-radius:10px 14px 9px 12px;box-shadow:var(--ombre)}
+.objectifs-pop__titre{grid-column:1/-1;margin:0 2px;font:400 15px/1.25 var(--texte);color:var(--gr2)}
+.objectifs-pop a{display:grid;align-content:start;gap:3px;padding:10px 13px 11px;border:1.6px dashed var(--gr3);border-radius:8px 11px 7px 10px;transition:border-color .2s,background .2s}
+.objectifs-pop a:hover,.objectifs-pop a:focus-visible{border-color:var(--gr2);background:rgba(255,222,40,.3)}
+.objectifs-pop svg{width:100%;height:auto;max-height:104px;fill:none;stroke:var(--gr);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:url(#crayon)}
+.objectifs-pop svg .fin{stroke:var(--gr2);stroke-width:.9}.objectifs-pop svg .r{stroke:var(--rouge2)}.objectifs-pop svg .b{stroke:var(--bleu)}.objectifs-pop svg .j{stroke:#c98a12}
+.objectifs-pop b{font:400 24px/1.1 var(--main);color:var(--rouge)}
+.objectifs-pop span{font-size:15.5px;line-height:1.3}
+.objectifs-pop small{font-size:14px;color:var(--gr2)}
+@media (max-width:560px){.objectifs-pop__carte{grid-template-columns:1fr}.objectifs-pop a{grid-template-columns:92px 1fr;column-gap:12px;align-items:center}.objectifs-pop a svg{grid-row:1/4}}
+@media print{.objectifs-pop{display:none}}
 .btn--plein .cadre path{stroke:var(--rouge2);stroke-width:2}
 .btn svg.fl{width:18px;height:18px;transition:transform .4s var(--e-ressort)}
 .btn:hover svg.fl{transform:translate(3px,-3px) rotate(-8deg)}
@@ -687,7 +706,14 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
       <div class="cta">
         <a class="btn btn--plein" id="cta-progression">La progression</a>
         <a class="btn" id="cta-cahier" href="cahier-de-texte.html?n=2emnb">Cahier de texte</a>
-        <a class="btn" id="cta-objectifs" href="animation-chantier-pavillon.html">Objectifs de l’année</a>
+        <div class="objectifs">
+          <button class="btn" type="button" id="cta-objectifs" aria-expanded="false" aria-controls="objectifs-pop">Objectifs de l’année<svg class="objectifs__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5l6.5 6 6.5-6"/></svg></button>
+          <nav class="objectifs-pop" id="objectifs-pop" aria-label="Objectifs de l’année : choisir le film"><div class="objectifs-pop__carte">
+            <p class="objectifs-pop__titre">Un même pavillon, deux films à explorer</p>
+            <a href="animation-conception-pavillon.html"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="fin" d="M14 60V12h74v48zM14 24h74M26 12v48"/><path d="M34 52V36l12-7h26v23zM52 29v23M52 41h20"/><path class="r" d="M34 57h38M34 55v4M72 55v4"/><path class="b" d="M108 10l5 4-19 27-7 4 2-8zM105 14l5 4"/></svg><b>La conception</b><span>Du programme au dossier de consultation (DCE)</span><small>14 étapes · 9 min</small></a>
+            <a href="animation-chantier-pavillon.html"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="fin" d="M6 62h108M92 62V10M97 62V10M92 20l5 6-5 6 5 6-5 6 5 6-5 6"/><path class="j" d="M36 12h76M92 12l3-7 3 7M95 5L52 12"/><path class="b" d="M52 12v11M47 23h10v5H47z"/><path d="M18 62V42h52v20M28 62V50h9v12M48 49h12v7H48z"/><path class="r" d="M12 43l15-11h34l15 11z"/></svg><b>Le chantier</b><span>Du bornage du terrain à la réception</span><small>21 étapes · 10 min</small></a>
+          </div></nav>
+        </div>
       </div>
     </div>
     <figure class="croquis" aria-label="Croquis en perspective à deux points de fuite des quatre projets de l’année">
@@ -2266,6 +2292,24 @@ function initNiveaux() {   // en survolant le logo, une fenêtre propose 2EMNB o
   zone.addEventListener('pointerleave', rouvrir);
   zone.addEventListener('focusout', e => { if (!zone.contains(e.relatedTarget)) rouvrir(); });
 }
+function initObjectifs() {   // « Objectifs de l'année » : un clic, un appui ou Entrée ouvrent le choix conception / chantier (pas au survol : la fenêtre couvrirait les boutons voisins)
+  const zone = $('.objectifs'); if (!zone) return;
+  const btn = $('.btn', zone), pop = $('.objectifs-pop', zone);
+  const placer = () => {   // la fenêtre reste dans l'écran : au-dessus du bouton s'il manque de place dessous, décalée si elle dépasse à droite
+    const r = zone.getBoundingClientRect(), h = pop.offsetHeight + 12, bas = innerHeight - r.bottom, large = document.documentElement.clientWidth;
+    const barre = $('.nav')?.offsetHeight || 0;
+    zone.classList.toggle('haut', bas < h + 8 && r.top - barre > h);
+    const marge = 16, depasse = r.left + pop.offsetWidth - (large - marge);
+    zone.style.setProperty('--dx', (depasse > 0 ? -Math.min(depasse, r.left - marge) : 0) + 'px');
+  };
+  const ouvrir = () => { placer(); zone.classList.add('ouvert'); btn.setAttribute('aria-expanded', 'true'); };
+  const fermer = () => { zone.classList.remove('ouvert'); btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', () => zone.classList.contains('ouvert') ? fermer() : ouvrir());
+  zone.addEventListener('focusout', e => { if (e.relatedTarget && !zone.contains(e.relatedTarget)) fermer(); });
+  zone.addEventListener('keydown', e => { if (e.key === 'Escape' && zone.classList.contains('ouvert')) { fermer(); btn.focus({ preventScroll: true }); } });
+  document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) fermer(); });
+  addEventListener('pageshow', fermer);   // retour depuis un film : la fenêtre est refermée
+}
 function initRecherche() {
   indexer();
   const pal = $('#palette'), champ = $('#pal-champ'), liste = $('#pal-liste'), compte = $('#pal-compte');
@@ -2545,7 +2589,7 @@ function initRaccourcis() {
    ===================================================================== */
 construirePage();
 initPlis();
-initNiveaux();
+initNiveaux(); initObjectifs();
 initRaccourcis();
 ecrire();
 preparerCitation();
