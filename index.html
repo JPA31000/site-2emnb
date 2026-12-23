@@ -141,6 +141,14 @@ mark{color:inherit;background:linear-gradient(100deg,transparent 2%,var(--jaune)
 .objectifs-pop small{font-size:14px;color:var(--gr2)}
 @media (max-width:560px){.objectifs-pop__carte{grid-template-columns:1fr}.objectifs-pop a{grid-template-columns:92px 1fr;column-gap:12px;align-items:center}.objectifs-pop a svg{grid-row:1/4}}
 @media print{.objectifs-pop{display:none}}
+/* « Derniers ajouts » : la même fenêtre, avec une liste ; la fenêtre ouverte passe devant le bouton voisin */
+.objectifs.ouvert{z-index:7}
+.derniers .objectifs-pop__carte{grid-template-columns:1fr;gap:8px}
+.derniers__liste{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.derniers__liste a{grid-template-columns:56px 1fr;column-gap:12px;align-items:center;padding:7px 12px 8px}
+.derniers__liste time{grid-row:1/3;font:400 17px/1 var(--main);color:var(--rouge)}
+.derniers__liste span{font-size:16px;line-height:1.3}
+.derniers__liste small{line-height:1.2}
 .btn--plein .cadre path{stroke:var(--rouge2);stroke-width:2}
 .btn svg.fl{width:18px;height:18px;transition:transform .4s var(--e-ressort)}
 .btn:hover svg.fl{transform:translate(3px,-3px) rotate(-8deg)}
@@ -714,6 +722,13 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
             <a href="animation-chantier-pavillon.html"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="fin" d="M6 62h108M92 62V10M97 62V10M92 20l5 6-5 6 5 6-5 6 5 6-5 6"/><path class="j" d="M36 12h76M92 12l3-7 3 7M95 5L52 12"/><path class="b" d="M52 12v11M47 23h10v5H47z"/><path d="M18 62V42h52v20M28 62V50h9v12M48 49h12v7H48z"/><path class="r" d="M12 43l15-11h34l15 11z"/></svg><b>Le chantier</b><span>Du bornage du terrain à la réception</span><small>21 étapes · 10 min</small></a>
           </div></nav>
         </div>
+        <div class="objectifs derniers">
+          <button class="btn" type="button" id="cta-derniers" aria-expanded="false" aria-controls="derniers-pop">Derniers ajouts<svg class="objectifs__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5l6.5 6 6.5-6"/></svg></button>
+          <nav class="objectifs-pop" id="derniers-pop" aria-label="Les 5 derniers ajouts du site"><div class="objectifs-pop__carte">
+            <p class="objectifs-pop__titre">Les 5 derniers ajouts du site, le plus récent en tête</p>
+            <ol class="derniers__liste" id="derniers-liste"></ol>
+          </div></nav>
+        </div>
       </div>
     </div>
     <figure class="croquis" aria-label="Croquis en perspective à deux points de fuite des quatre projets de l’année">
@@ -915,6 +930,14 @@ const DONNEES = {
   // Une étiquette marquée saut: true commence une nouvelle ligne (pour regrouper des étiquettes de même genre).
   // Une séquence porte sa problématique (pb) et parfois un titre ; une activité, un titre court (titre) et une problématique courte (pb).
   // Ni l'une ni l'autre n'est un lien vers une page d'activité : les liens sont dans les étiquettes.
+  // « Derniers ajouts » (bouton de l’accueil, les 5 plus récents). À chaque nouvelle page publiée, ajouter une ligne EN TÊTE : seules les cinq premières s’affichent.
+  nouveautes: [
+    { date: '2026-12-23', genre: 'Système constructif', nom: 'De la semelle au plancher hourdis', url: 'https://claude.ai/artifact/9tTS3afETSErY39TzgCBB9' },
+    { date: '2026-12-23', genre: 'Système constructif', nom: 'De la semelle au plancher bois', url: 'https://claude.ai/artifact/AN6xH35GueEz8ry3uoEN44' },
+    { date: '2026-12-23', genre: 'Système constructif', nom: 'Murs banchés, du coffrage au plancher', url: 'https://claude.ai/artifact/AEiS5qwfPmSnT4RFycFfJh' },
+    { date: '2026-12-22', genre: 'Film interactif', nom: 'La conception du pavillon', url: 'animation-conception-pavillon.html' },
+    { date: '2026-12-22', genre: 'Film interactif', nom: 'Le chantier du pavillon', url: 'animation-chantier-pavillon.html' },
+  ],
   projets: [
     { num: '01', nom: 'Restaurant scolaire', couleur: 'cyan', modele: 'restaurant', url: 'projet-restaurant-scolaire.html',   // page du carnet : les plans et les CCTP fournis
       application: [   // sous « Ouvrir le projet » : l'application du projet (le document, la consigne, puis le jeu d'enquête)
@@ -944,7 +967,10 @@ const DONNEES = {
           ] },
           { nom: 'Activité 4', titre: 'Rédiger des documents techniques', pb: 'Comment déterminer les ouvrages qui composent les murs de façade ?', ateliers: [
             { nom: 'Description des ouvrages', type: 'wc' },
-            { nom: 'Murs', type: 'sup', url: 'murs.html', saut: true },   // page du carnet (ex-Gamma « Les Murs ») ; saut : nouvelle ligne, sous « Description des ouvrages »
+            { nom: 'Blocs et hourdis', type: 'sup', sur: 'système constructif', url: 'https://claude.ai/artifact/9tTS3afETSErY39TzgCBB9', saut: true },   // artefact claude.ai « De la semelle au plancher hourdis » (3D, nouvel onglet)
+            { nom: 'Ossature bois', type: 'sup', sur: 'système constructif', url: 'https://claude.ai/artifact/AN6xH35GueEz8ry3uoEN44' },   // artefact claude.ai « De la semelle au plancher bois »
+            { nom: 'Murs banchés', type: 'sup', sur: 'système constructif', url: 'https://claude.ai/artifact/AEiS5qwfPmSnT4RFycFfJh' },   // artefact claude.ai « Murs banchés, du coffrage au plancher »
+            { nom: 'Murs', type: 'sup', url: 'murs.html', saut: true },   // page du carnet (ex-Gamma « Les Murs ») ; saut : nouvelle ligne, sous les systèmes constructifs
             { nom: 'Cloisons', type: 'sup', url: 'cloisons.html' },   // page du carnet (ex-Gamma « Les Cloisons »)
             { nom: 'Planchers', type: 'sup', url: 'planchers.html' },   // page du carnet (ex-Gamma « Les différents types de planchers »)
             { nom: 'Toitures', type: 'sup', url: 'toitures.html' },   // page du carnet (ex-Gamma « Toitures »)
@@ -1606,6 +1632,7 @@ const elevation = cle => { const e = ELEV[cle]; return `<svg class="sk" viewBox=
 function construirePage() {
   const A = DONNEES.accueil;
   $('#cta-progression').href = A.progression;
+  $('#derniers-liste').innerHTML = DONNEES.nouveautes.slice(0, 5).map(a => `<li><a ${interne(a.url) ? `href="${esc(a.url)}"` : ext(a.url)}><time datetime="${a.date}">${a.date.slice(8, 10)}/${a.date.slice(5, 7)}</time><span>${esc(a.nom)}</span><small>${esc(a.genre)}${interne(a.url) ? '' : ' · nouvel onglet'}</small></a></li>`).join('');
   $('#nav-synth').href = DONNEES.syntheses.url;
   $('#pied-wix').href = A.ancienSite;
   $('#annee').textContent = new Date().getFullYear();
@@ -1669,6 +1696,9 @@ function construirePage() {
     lecture: '<circle class="f" cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="17"/><path class="a" d="M20 16l13 8-13 8z"/>',
     couches: '<path class="f" d="M24 6l18 9-18 9-18-9z"/><path d="M24 6l18 9-18 9-18-9zM6 33l18 9 18-9"/><path class="a" d="M6 24l18 9 18-9"/>',
     porte: '<path class="f" d="M13 7h22v35H13z"/><path d="M7 42h34M13 42V7h22v35"/><path class="a" d="M13 7l13 6v35l-13-6"/><circle class="n" cx="22" cy="28" r="2"/>',
+    bloc: '<path class="f" d="M6 14h36v23H6z"/><path d="M6 14h36v23H6zM3 42h42"/><path class="a" d="M12 20h9v11h-9zM27 20h9v11h-9z"/>',
+    ossature: '<path class="f" d="M7 8h34v34H7z"/><path d="M7 8h34v34H7zM7 13h34M7 37h34M18 13v24M29 13v24"/><path class="a" d="M29 37l12-24M29 37L18 13"/>',
+    banche: '<path class="f" d="M19 9h10v33H19z"/><path d="M13 7v35M19 7v35M29 7v35M35 7v35M13 7h6M29 7h6M5 42h38"/><path class="a" d="M8 16h32M8 31h32M8 13v6M40 13v6M8 28v6M40 28v6"/>',
     curseurs: '<path d="M6 12h36M6 24h36M6 36h36"/><circle class="f" cx="16" cy="12" r="5"/><circle class="f" cx="32" cy="24" r="5"/><circle class="f" cx="21" cy="36" r="5"/><circle cx="16" cy="12" r="5"/><circle class="a" cx="32" cy="24" r="5"/><circle cx="21" cy="36" r="5"/>',
     semelle: '<path class="f" d="M8 31h32v10H8z"/><path d="M8 31h32v10H8zM19 31V7h10v24"/><path class="a" d="M3 22h13M32 22h13M4 28l5-6M10 28l5-6M33 28l5-6M39 28l5-6"/>',
     grue: '<path class="f" d="M29 30h13v10H29z"/><path d="M12 43V7M6 43h13M12 11h32M12 7l-7 4M36 11v19M29 30h13v10H29z"/><path class="a" d="M12 11l10 9M12 20l10-9"/>',
@@ -1677,7 +1707,7 @@ function construirePage() {
     livre: '<path class="f" d="M10 8h28v28H10z"/><path d="M10 40V11a3 3 0 0 1 3-3h25v28H14a4 4 0 0 0 0 8h24v-8"/><path class="a" d="M17 16h14M17 23h14"/>',
   };
   const MOTIFS = [[/^TD/, 'crayon'], [/acteurs/i, 'groupes'], [/missions|phases/i, 'drapeau'], [/^ARC/, 'compas'], [/lecture de plans/i, 'plan'], [/pièces graphiques/i, 'facade'],
-    [/clos et couvert/i, 'maison'], [/pfmp/i, 'valise'], [/cctp/i, 'doc'], [/maquette/i, 'cube'], [/description des ouvrages/i, 'liste'], [/ouvertures/i, 'porte'], [/famille|type de mur/i, 'couches'], [/murs?\b/i, 'mur'],
+    [/clos et couvert/i, 'maison'], [/pfmp/i, 'valise'], [/cctp/i, 'doc'], [/maquette/i, 'cube'], [/description des ouvrages/i, 'liste'], [/ouvertures/i, 'porte'], [/famille|type de mur/i, 'couches'], [/banch/i, 'banche'], [/hourdis/i, 'bloc'], [/ossature/i, 'ossature'], [/murs?\b/i, 'mur'],
     [/cloisons/i, 'cloison'], [/planchers/i, 'plancher'], [/toitures/i, 'toit'], [/urbanisme/i, 'ville'], [/^PLU/, 'carte'], [/permis/i, 'permis'], [/accessibilité/i, 'fauteuil'],
     [/incendie/i, 'flamme'], [/escaliers/i, 'escalier'], [/nomenclature/i, 'liste'], [/export|excel/i, 'tableau'], [/métré/i, 'regle'], [/perspective/i, 'perspective'],
     [/scanner|nuage/i, 'scanner'], [/relevé/i, 'regle'], [/interface/i, 'fenetre'], [/démarrer/i, 'lecture'],
@@ -1686,8 +1716,8 @@ function construirePage() {
   const SURTITRE = { wc: 'World café', sup: 'cours', td: 'TD' };
   const etiquette = (c, i) => {
     const [genre, couleur] = GENRE[c.type], st = `style="--r:${rp[i % rp.length]}deg"`;
-    if (!c.url) return `<li><span class="postit${couleur} postit--bientot" ${st}>${pictoEt(c)}<span class="postit__genre" aria-hidden="true">${SURTITRE[c.type]} · bientôt</span><span class="postit__nom">${esc(c.nom)}</span><span class="sr"> (${genre}, bientôt disponible)</span></span></li>`;   // pas encore de page : posée, sans lien
-    return `<li><a class="postit${couleur}" ${interne(c.url) ? `href="${esc(c.url)}"` : ext(c.url)} ${st}>${pictoEt(c)}<span class="postit__genre" aria-hidden="true">${SURTITRE[c.type]}</span><span class="postit__nom">${esc(c.nom)}</span><span class="sr"> (${genre}${interne(c.url) ? '' : ', nouvel onglet'})</span></a></li>`;
+    if (!c.url) return `<li><span class="postit${couleur} postit--bientot" ${st}>${pictoEt(c)}<span class="postit__genre" aria-hidden="true">${c.sur || SURTITRE[c.type]} · bientôt</span><span class="postit__nom">${esc(c.nom)}</span><span class="sr"> (${genre}, bientôt disponible)</span></span></li>`;   // pas encore de page : posée, sans lien
+    return `<li><a class="postit${couleur}" ${interne(c.url) ? `href="${esc(c.url)}"` : ext(c.url)} ${st}>${pictoEt(c)}<span class="postit__genre" aria-hidden="true">${c.sur || SURTITRE[c.type]}</span><span class="postit__nom">${esc(c.nom)}</span><span class="sr"> (${genre}${interne(c.url) ? '' : ', nouvel onglet'})</span></a></li>`;
   };
   // une étiquette marquée « saut: true » commence une nouvelle ligne : une nouvelle liste, posée sous la précédente
   const postits = L => { const g = []; L.forEach((c, i) => { if (!g.length || c.saut) g.push([]); g[g.length - 1].push(etiquette(c, i)); }); return g.map(x => `<ul class="postits">${x.join('')}</ul>`).join(''); };
@@ -2255,7 +2285,7 @@ function indexer() {
     if (o.liens) o.liens.forEach(l => aj('Outil', l.nom, l.url, 'Accès rapide › Ressources', false, true));
     else aj('Outil', o.titre && o.titre !== o.nom ? `${o.nom} · ${o.titre}` : o.nom, o.url, 'Accès rapide', !!o.protege, true);
   }
-  const etiq = (t, chemin) => { if (t.url) aj(t.type === 'wc' ? 'World café' : t.type === 'td' ? 'TD' : 'Support', t.type === 'wc' ? `World café · ${t.nom}` : t.nom, t.url, chemin); };   // une étiquette « bientôt » n'a rien à ouvrir : on ne la cherche pas
+  const etiq = (t, chemin) => { if (t.url) aj(t.type === 'wc' ? 'World café' : t.type === 'td' ? 'TD' : 'Support', t.type === 'wc' ? `World café · ${t.nom}` : t.sur ? `${t.sur[0].toUpperCase()}${t.sur.slice(1)} · ${t.nom}` : t.nom, t.url, chemin); };   // une étiquette « bientôt » n'a rien à ouvrir : on ne la cherche pas
   for (const p of D.projets) {
     aj('Projet', p.nom, p.url, `Projet ${p.num}`, false, true);
     (p.ateliers || []).forEach(a => etiq(a, p.nom));
@@ -2292,23 +2322,24 @@ function initNiveaux() {   // en survolant le logo, une fenêtre propose 2EMNB o
   zone.addEventListener('pointerleave', rouvrir);
   zone.addEventListener('focusout', e => { if (!zone.contains(e.relatedTarget)) rouvrir(); });
 }
-function initObjectifs() {   // « Objectifs de l'année » : un clic, un appui ou Entrée ouvrent le choix conception / chantier (pas au survol : la fenêtre couvrirait les boutons voisins)
-  const zone = $('.objectifs'); if (!zone) return;
-  const btn = $('.btn', zone), pop = $('.objectifs-pop', zone);
-  const placer = () => {   // la fenêtre reste dans l'écran : au-dessus du bouton s'il manque de place dessous, décalée si elle dépasse à droite
-    const r = zone.getBoundingClientRect(), h = pop.offsetHeight + 12, bas = innerHeight - r.bottom, large = document.documentElement.clientWidth;
-    const barre = $('.nav')?.offsetHeight || 0;
-    zone.classList.toggle('haut', bas < h + 8 && r.top - barre > h);
-    const marge = 16, depasse = r.left + pop.offsetWidth - (large - marge);
-    zone.style.setProperty('--dx', (depasse > 0 ? -Math.min(depasse, r.left - marge) : 0) + 'px');
-  };
-  const ouvrir = () => { placer(); zone.classList.add('ouvert'); btn.setAttribute('aria-expanded', 'true'); };
-  const fermer = () => { zone.classList.remove('ouvert'); btn.setAttribute('aria-expanded', 'false'); };
-  btn.addEventListener('click', () => zone.classList.contains('ouvert') ? fermer() : ouvrir());
-  zone.addEventListener('focusout', e => { if (e.relatedTarget && !zone.contains(e.relatedTarget)) fermer(); });
-  zone.addEventListener('keydown', e => { if (e.key === 'Escape' && zone.classList.contains('ouvert')) { fermer(); btn.focus({ preventScroll: true }); } });
-  document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) fermer(); });
-  addEventListener('pageshow', fermer);   // retour depuis un film : la fenêtre est refermée
+function initObjectifs() {   // « Objectifs de l'année » et « Derniers ajouts » : un clic, un appui ou Entrée ouvrent la fenêtre (pas au survol : elle couvrirait les boutons voisins)
+  document.querySelectorAll('.objectifs').forEach(zone => {
+    const btn = $('.btn', zone), pop = $('.objectifs-pop', zone);
+    const placer = () => {   // la fenêtre reste dans l'écran : au-dessus du bouton s'il manque de place dessous, décalée si elle dépasse à droite
+      const r = zone.getBoundingClientRect(), h = pop.offsetHeight + 12, bas = innerHeight - r.bottom, large = document.documentElement.clientWidth;
+      const barre = $('.nav')?.offsetHeight || 0;
+      zone.classList.toggle('haut', bas < h + 8 && r.top - barre > h);
+      const marge = 16, depasse = r.left + pop.offsetWidth - (large - marge);
+      zone.style.setProperty('--dx', (depasse > 0 ? -Math.min(depasse, r.left - marge) : 0) + 'px');
+    };
+    const ouvrir = () => { placer(); zone.classList.add('ouvert'); btn.setAttribute('aria-expanded', 'true'); };
+    const fermer = () => { zone.classList.remove('ouvert'); btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', () => zone.classList.contains('ouvert') ? fermer() : ouvrir());
+    zone.addEventListener('focusout', e => { if (e.relatedTarget && !zone.contains(e.relatedTarget)) fermer(); });
+    zone.addEventListener('keydown', e => { if (e.key === 'Escape' && zone.classList.contains('ouvert')) { fermer(); btn.focus({ preventScroll: true }); } });
+    document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) fermer(); });
+    addEventListener('pageshow', fermer);   // retour depuis un film : la fenêtre est refermée
+  });
 }
 function initRecherche() {
   indexer();
