@@ -604,6 +604,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
   .citation__txt .mot{color:var(--gr)!important}
 }
 /* ---------- les raccourcis des chapitres, fixés à droite : ils suivent le défilement ---------- */
+.index__grp{scroll-margin-top:calc(var(--nav) + 10px)}
 .dock{position:fixed;right:8px;top:50%;z-index:90;transform:translateY(-46%)}
 .dock__liste{display:flex;flex-direction:column;gap:2px;margin:0;padding:7px 5px;list-style:none;max-height:calc(100vh - var(--nav) - 16px);overflow-y:auto;background:rgba(255,253,247,.95);border:1.5px solid var(--gr3);border-radius:13px 17px 12px 16px;box-shadow:var(--ombre)}
 .dock__liste .dock__sep{height:0;margin:3px 9px;border-top:1.5px dashed var(--gr3)}
@@ -1084,7 +1085,7 @@ const DONNEES = {
       { nom: 'Du CCTP au jumeau numérique en 90 secondes', url: 'animation-cctp-jumeau.html', resume: 'Le CCTP, la maquette numérique et le jumeau numérique' },
     ] },
 
-  // court : le nom raccourci, sur les boutons carrés des listes déployées à droite de l'écran
+  // court : le nom raccourci, sur les boutons carrés des listes déployées à droite de l'écran (serre : true = écriture un peu plus petite)
   // Mon espace — taille : 'xl' (grande), 'large' (deux colonnes) ou rien ; groupe : 'applis' = premier rang (« workflow numérique »), sinon « Tout pour travailler »
   espace: [
     { nom: 'BIM Éducation', court: 'BIM Éduc', etiq: 'Maquette numérique', groupe: 'applis', visuel: 'bim', couleur: 'cyan', url: 'bim-education.html',   // page du carnet
@@ -1126,7 +1127,8 @@ const DONNEES = {
   ],
 
   // Raccourcis des chapitres, à droite de l'écran. seq : la séquence à ouvrir sur cette page ; sep : un trait de séparation ;
-  // volet : la liste qui se déploie vers la gauche ('applis', 'travail' = « Tout pour travailler », 'ateliers' = co-interventions et projets à part)
+  // volet : la liste qui se déploie vers la gauche ('applis', 'travail' = « Tout pour travailler », 'ateliers' = co-interventions et projets à part,
+  // 'loin' = les sous-chapitres de « Pour aller plus loin ») ; deplie : la zone repliable à rouvrir avant d'y aller
   raccourcis: [
     { court: 'Cahier de texte', nom: 'Cahier de texte', icone: 'cahier', ton: 'bleu', url: 'cahier-de-texte.html?n=2emnb' },
     { sep: true },
@@ -1140,6 +1142,7 @@ const DONNEES = {
     { court: 'TD logiciels', nom: 'TD des logiciels métiers', icone: 'portable', ton: 'violet', url: '#t-metiers', volet: 'metiers' },
     { sep: true },
     { court: 'Co-inter', nom: 'Co-interventions et projets à part', icone: 'groupes', ton: 'orange', url: '#ateliers', volet: 'ateliers' },
+    { court: 'Pour aller plus loin', nom: 'Pour aller plus loin', icone: 'boussole', ton: 'vert', url: '#decouvrir', volet: 'loin', deplie: 'chap4' },
   ],
 
   // Ateliers, co-interventions et projets à part
@@ -1162,14 +1165,14 @@ const DONNEES = {
 
   // Découvrir — l'icône sert à l'aperçu qui suit la souris
   decouvrir: [
-    { groupe: 'Découvrir', items: [
+    { groupe: 'Découvrir', visuel: 'decouvrir', couleur: 'cyan', items: [
       { nom: 'La formation', icone: 'formation', url: WIX + 'about-3', resume: 'Ce que vous allez apprendre en EMNB.' },
       { nom: 'Les métiers', icone: 'metiers', url: WIX + 'about-3', resume: 'Architectes, économistes, géomètres : qui fait quoi ?' },
       { nom: 'La progression', icone: 'progression', url: 'progression.html', resume: 'Le chemin de l’année, étape par étape.' },   // page du carnet
       { nom: 'Les savoirs', icone: 'savoirs', url: WIX + 'about', resume: 'Réglementation, acte de construire, permis, urbanisme, acoustique…' },
       { nom: 'Orientation', icone: 'orientation', url: 'https://claude.ai/public/artifacts/321c7a15-38ec-45ce-95a9-d6b2223517d0', resume: 'Et après la seconde ? Explorer les spécialités.' },
     ] },
-    { groupe: 'Apprendre autrement', items: [
+    { groupe: 'Apprendre autrement', visuel: 'autrement', couleur: 'violet', serre: true, items: [
       { nom: 'Autour de Revit', icone: 'portable', url: 'autour-de-revit.html', sommaire: VIDEOS_REVIT, resume: 'Les vidéos « Autour de Revit », pas à pas, dans un portable dessiné : un sommaire mène droit à chaque vidéo.' },   // page du carnet
       { nom: 'Les podcasts', icone: 'podcast', url: WIX + 'tuto-et-podcast', resume: 'Bâtir l’invisible, décoder les plans, le chantier en coulisses…' },
       { nom: 'Atelier Structure', icone: 'poutre', url: 'atelier-structure.html', resume: 'Banc d’essai : poser des charges, lire les efforts sur des cadrans, faire rompre une poutre… puis la réparer.' },   // page du carnet
@@ -1179,7 +1182,7 @@ const DONNEES = {
       { nom: 'Les styles architecturaux', icone: 'styles', url: 'styles-architecturaux.html', resume: 'Douze styles, du temple grec à l’architecture bas carbone : une frise et un quiz.' },   // page du carnet
       { nom: 'Auto-évaluation', icone: 'autoeval', url: WIX + 'general-5', resume: 'Des quiz et des jeux pour faire le point.' },
     ] },
-    { groupe: 'S’enrichir de nouvelles connaissances', items: [
+    { groupe: 'S’enrichir de nouvelles connaissances', court: 'S’enrichir', visuel: 'enrichir', couleur: 'vert', items: [
       { partie: 'Relever et mesurer', nom: 'La capture de la réalité', icone: 'capture', url: 'https://jpa31000.github.io/capture-de-la-realite/', resume: 'Cours : pourquoi capturer la réalité, drone et photogrammétrie, scanner 3D, nuage de points dans Revit, avec huit vidéos.' },   // cours hébergé dans son propre dépôt (nouvel onglet)
       { nom: 'Station totale de chantier', icone: 'station', url: 'station-totale-simulateur.html', resume: 'Topographie en 3D : se mettre en station, mesurer angles et distances, implanter les fondations, relever le terrain. Avec un simulateur, un atelier et un quiz.' },   // page du carnet (animation autonome)
       { nom: 'Atelier Photo', icone: 'photo', url: 'atelier-photo.html', resume: 'Un simulateur de Sony Alpha 6000 : ouverture, vitesse, ISO, mise au point… et 9 défis.' },   // page du carnet
@@ -1199,7 +1202,7 @@ const DONNEES = {
       { partie: 'Réviser et se faire aider', nom: 'Jeux pédagogiques', icone: 'jeux', url: 'https://claude.ai/artifact/HPanpCqJuHiasg3sfhZ7md', resume: 'Le Sentier des Bâtisseurs : cinq jeux de trois minutes pour réviser le lexique du chantier, les métiers et les outils.' },
       { nom: 'Les bots', icone: 'bot', url: WIX + 'les-bots', resume: 'Un prof à la maison : posez vos questions à Knowledge’BOT.' },
     ] },
-    { groupe: 'Citoyen numérique', items: [
+    { groupe: 'Citoyen numérique', visuel: 'citoyen', couleur: 'orange', items: [
       { nom: 'Le coin du numérique', icone: 'numerique', url: WIX + 'un-pc', resume: 'Installer Revit et Twinmotion, comprendre son ordinateur.' },
       { nom: 'Si on parlait IA ?', icone: 'ia', url: WIX + 'culture-ia', resume: 'Démystifier l’IA, ses outils et ses limites.' },
       { nom: 'Cours : l’IA', icone: 'ia', url: 'ia.html', resume: 'Son histoire depuis 1950, comment fonctionne une IA générative, ce qu’elle coûte à la planète.' },   // page du carnet
@@ -1207,7 +1210,7 @@ const DONNEES = {
       { nom: 'Alerte réseaux sociaux', icone: 'reseaux', url: 'opinions-sans-savoir.html', resume: 'Cours : bulles de filtre, radicalisation, rôle de l’IA, danger pour la démocratie, et les bons réflexes pour sortir de sa bulle.' },   // page du carnet (ex-Gamma « L’ère des opinions sans savoir »)
       { nom: 'Manifs, blocages… et moi ?', icone: 'groupes', url: 'cps-manifestations.html', resume: 'Activité CPS : météo des émotions, photolangage, biais cognitifs, jeu des points de vue, débat mouvant, puis une analyse à remettre au professeur.' },   // page du carnet (activité CPS, résultats en fichier .json)
     ] },
-    { groupe: 'Évaluations', items: [
+    { groupe: 'Évaluations', visuel: 'evals', couleur: 'cyan', items: [
       { nom: 'Les évaluations', icone: 'evaluation', url: 'evaluations.html', resume: 'Chaque évaluation s’ouvre à l’heure choisie par le professeur : le sujet, le dossier de plans, puis vos réponses à enregistrer dans un fichier.' },   // page du carnet
     ] },
   ],
@@ -1237,6 +1240,7 @@ const COUL = { cyan: 'var(--cyan)', violet: 'var(--violet)', vert: 'var(--vert)'
 
 /* Icônes 24 × 24, trait de 1,6 */
 const ICONES = {
+  boussole: '<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z"/>',
   station: '<circle cx="12" cy="6.5" r="3"/><path d="M12 9.500V21M12 12.500L6 21M12 12.500l6 8.500M15 6.500h5"/>',
   infini: '<path d="M12 12c-1.8-2.300-3.200-3.500-5.200-3.500a3.500 3.500 0 0 0 0 7c2 0 3.400-1.200 5.200-3.500s3.200-3.500 5.200-3.500a3.500 3.500 0 0 1 0 7c-2 0-3.400-1.200-5.200-3.500z"/>',
   visite: '<path d="M2.5 12s3.6-6.5 9.5-6.5S21.5 12 21.5 12s-3.6 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -2515,7 +2519,7 @@ function initRaccourcis() {
     }
     const dedans = interne(r.url), dessin = r.icone === 'crayon' ? `<svg viewBox="0 0 24 24" aria-hidden="true">${crayon}</svg>` : icone(r.icone);
     const deploie = r.volet ? `data-volet="${r.volet}" aria-haspopup="true" aria-expanded="false" aria-controls="dock-vol"` : `title="${esc(r.nom)}"`;   // pas d'infobulle là où la liste se déploie
-    return `<li><a class="dock__lien" ${dedans ? `href="${esc(r.url)}"` : ext(r.url)} ${ton} ${deploie} aria-label="${esc(r.nom)}${dedans ? '' : ' (nouvel onglet)'}">${dessin}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
+    return `<li><a class="dock__lien" ${dedans ? `href="${esc(r.url)}"` : ext(r.url)} ${ton} ${deploie}${r.deplie ? ` data-deplie="${r.deplie}"` : ''} aria-label="${esc(r.nom)}${dedans ? '' : ' (nouvel onglet)'}">${dessin}<span aria-hidden="true">${esc(r.court)}</span></a></li>`;
   }).join('');
   // le volet : titre et lien de chaque étiquette d'un chapitre, en ligne, vers la gauche
   const VOLETS = {
@@ -2524,6 +2528,7 @@ function initRaccourcis() {
     metiers: { titre: 'TD des logiciels métiers', ancre: '#t-metiers', cartes: () => [...DONNEES.espace.filter(c => c.groupe === 'metiers'),   // les parcours, puis les TD qui existent ailleurs
       { nom: 'TD Revit · la maison Bose', court: 'Maison Bose', visuel: 'maison', couleur: 'violet', url: 'revit-bose.html' }, { nom: 'Exercices tableur', court: 'Excel', visuel: 'tableur', couleur: 'vert', url: 'excel.html' }] },
     ateliers: { titre: 'Co-interventions et projets à part', ancre: '#ateliers', cartes: () => DONNEES.ateliers },
+    loin: { titre: 'Pour aller plus loin', ancre: '#decouvrir', cartes: () => DONNEES.decouvrir.map((g, gi) => ({ nom: g.groupe, court: g.court, visuel: g.visuel, couleur: g.couleur, serre: g.serre, url: '#gc-' + gi, zone: 'gc-' + gi })) },
   };
   const vol = $('#dock-vol'), etroit = matchMedia('(max-width:900px)'), sansSurvol = matchMedia('(hover: none)');
   let ouvert = null, minuterie = 0, muet = false;   // le raccourci dont le volet est ouvert ; muet : rendre le focus sans rouvrir
@@ -2536,7 +2541,8 @@ function initRaccourcis() {
     carte: '<circle cx="5.5" cy="12" r="2.8"/><circle cx="18.5" cy="4.8" r="2.2"/><circle cx="18.5" cy="12" r="2.2"/><circle cx="18.5" cy="19.2" r="2.2"/><path d="M8.3 12h8M7.8 10.2l8.6-4.6M7.8 13.8l8.6 4.6"/>',
     plume: crayon,
     pont: '<path d="M2 8.5h20M4 8.5V20M20 8.5V20M4 20c0-10 16-10 16 0M12 8.5v4"/>',
-    maison: '<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/>' };
+    maison: '<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/>',
+    decouvrir: 'formation', autrement: 'explications', enrichir: 'progression', citoyen: 'numerique', evals: 'evaluation' };
   const picto = c => {
     if (!c.visuel) return icone('savoirs');   // « Synthèses de cours »
     const p = PICTOS[c.visuel] || 'fleche';
@@ -2545,7 +2551,7 @@ function initRaccourcis() {
   const puce = c => {
     const dedans = interne(c.url);
     const court = c.court || c.nom, complet = c.nom + (dedans ? '' : ' (nouvel onglet)') + (c.protege ? ', espace réservé' : '');
-    return `<li><a class="dock__puce" ${dedans ? `href="${esc(c.url)}"` : ext(c.url)} style="--ca:${COUL[c.couleur] || 'var(--bleu)'}" title="${esc(c.nom)}" aria-label="${esc(complet)}">${c.protege ? `<i class="verrou">${icone('verrou')}</i>` : ''}${dedans ? '' : '<i class="ext" aria-hidden="true">↗</i>'}${picto(c)}<span aria-hidden="true"${court.length > 9 && !court.includes(' ') ? ' class="long"' : ''}>${esc(court)}</span></a></li>`;
+    return `<li><a class="dock__puce" ${dedans ? `href="${esc(c.url)}"` : ext(c.url)}${c.zone ? ` data-zone="${c.zone}"` : ''} style="--ca:${COUL[c.couleur] || 'var(--bleu)'}" title="${esc(c.nom)}" aria-label="${esc(complet)}">${c.protege ? `<i class="verrou">${icone('verrou')}</i>` : ''}${dedans ? '' : '<i class="ext" aria-hidden="true">↗</i>'}${picto(c)}<span aria-hidden="true"${c.serre || (court.length > 9 && !court.includes(' ')) ? ' class="long"' : ''}>${esc(court)}</span></a></li>`;
   };
   const placer = () => {   // à hauteur du raccourci, sans sortir de l'écran
     if (!ouvert || etroit.matches) { vol.style.top = vol.style.maxWidth = ''; return; }
@@ -2601,7 +2607,16 @@ function initRaccourcis() {
   });
   vol.addEventListener('click', e => {
     if (e.target.closest('.dock__vol-retour')) { e.stopPropagation(); const a = ouvert; fermerVol(); a.focus(); return; }
-    if (e.target.closest('a')) { fermerVol(); fermer(); }
+    const a = e.target.closest('a'); if (!a) return;
+    if (ouvert && ouvert.dataset.deplie) poserPli(ouvert.dataset.deplie, true, false);   // le chapitre replié se rouvre avant qu'on y aille
+    const zone = a.dataset.zone;
+    fermerVol(); fermer();
+    if (!zone) return;
+    e.preventDefault();   // un sous-chapitre : on le déplie, puis on y va
+    poserPli(zone, true, false);
+    const titre = $(`[data-pli="${zone}"]`); if (!titre) return;
+    titre.closest('.index__grp').scrollIntoView({ behavior: REDUIT ? 'auto' : 'smooth', block: 'start' });
+    titre.focus({ preventScroll: true });
   });
   addEventListener('resize', fermerVol);
   const fermer = () => { dock.classList.remove('ouvert'); bouton.setAttribute('aria-expanded', 'false'); };
@@ -2613,6 +2628,7 @@ function initRaccourcis() {
     // au doigt (pas de survol) : un premier appui déploie la liste, un second ouvre la page du raccourci
     if (a.dataset.volet && (sansSurvol.matches || etroit.matches) && ouvert !== a) { e.preventDefault(); e.stopPropagation(); ouvrirVol(a); return; }
     fermer(); fermerVol();
+    if (a.dataset.deplie) poserPli(a.dataset.deplie, true, false);   // le chapitre replié se rouvre avant qu'on y aille
     if (a.dataset.seq === undefined) return;
     e.preventDefault();   // une séquence : on déplie sa page, puis on y va
     const i = +a.dataset.seq, titre = document.getElementById('pj-' + i), page = titre && titre.closest('.page'); if (!page) return;
