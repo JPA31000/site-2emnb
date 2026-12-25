@@ -590,6 +590,12 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 .vitrine text.t-j{fill:#8a6c00}
 .vitrine text.t-r{fill:var(--rouge)}
 .vitrine text.halo{paint-order:stroke;stroke:var(--fiche);stroke-width:4.5px;stroke-linejoin:round}
+/* les têtes de niveau, comme à l'écran de Revit (gabarit français) */
+.vitrine .niv-l,.scene .vue .niv-l{fill:none;stroke:#a9a9a9;stroke-width:1.3}
+.vitrine .niv-t,.scene .vue .niv-t{fill:none;stroke:#0038bd;stroke-width:1.5}
+.vitrine .niv-f,.scene .vue .niv-f{fill:#0038bd}
+.vitrine text.niv-alt,.scene .vue text.niv-alt{font:400 13px "Trebuchet MS",var(--texte);fill:#6b6b6b}
+.vitrine text.niv-nom,.scene .vue text.niv-nom{font:400 13px "Trebuchet MS",var(--texte);fill:#000080}
 .vitrine__onglets{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 6px 0}
 .vitrine__onglet{padding:5px 13px 6px;font:400 16.5px/1.1 var(--main);color:var(--gr2);border:1.6px dashed var(--gr3);border-radius:12px 14px 11px 13px;transition:color .3s,border-color .3s,background .3s,transform .4s var(--e-ressort)}
 .vitrine__onglet:hover{color:var(--gr);border-color:var(--c)}
@@ -611,6 +617,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
   .vitrine__onglet{font-size:15.5px;padding:5px 11px 6px}
   .vitrine__legende{min-height:0}
   .vitrine text.petit{font-size:16px}   /* le dessin est réduit à l'écran d'un téléphone : on grossit les légendes */
+  .vitrine text.niv-alt,.vitrine text.niv-nom{font-size:16px}
   .vitrine text.moyen{font-size:21px}
   .vitrine text.valeur{font-size:18px}
   .vitrine text.sigle{font-size:19px}
@@ -1371,7 +1378,7 @@ const DONNEES = {
   vues: [
     { id: 'plan', nom: 'Plan', couleur: 'var(--rouge)', phrase: '**La vue en plan** du niveau RDC : Revit coupe la maquette à 1,20 m du sol et dessine ce qu’il voit. Murs, porte, fenêtre et pièce y sont des objets, pas des traits.' },
     { id: '3d', nom: '3D', couleur: 'var(--bleu)', phrase: '**La vue 3D** : la même maquette, vue de l’extérieur. On n’a rien dessiné de plus : la 3D est déjà là.' },
-    { id: 'coupe', nom: 'Coupe', couleur: 'var(--vert)', phrase: '**La coupe** : elle montre les **niveaux** (RDC ±0,00, Toiture +2,70). Montez le niveau Toiture, et les murs le suivent.' },
+    { id: 'coupe', nom: 'Coupe', couleur: 'var(--vert)', phrase: '**La coupe** : elle montre les **niveaux** (RDC à 0, Toiture à 2,70 m). Montez le niveau Toiture, et les murs le suivent.' },
     { id: 'tableau', nom: 'Nomenclature', couleur: '#c77a1e', phrase: '**La nomenclature** : un tableau de quantités calculé par la maquette. Ajoutez une fenêtre en plan, une ligne apparaît ici.' },
   ],
 
@@ -1381,7 +1388,7 @@ const DONNEES = {
     { id: 2, court: 'Interface et niveaux', type: 'Découvrir', titre: 'L’écran de Revit et les niveaux', sousTitre: 'Nouveau projet, unités, écran, Arborescence du projet, niveaux', couleur: 'var(--et-wc)', papier: '#e7ebd3', duree: 90,
       problematique: 'Où sont les outils de Revit, et à quoi sert un niveau ?' },
     { id: 3, court: 'Murs', type: 'Modéliser', titre: 'Modéliser les murs', sousTitre: 'Type de mur, ligne de justification, contraintes de hauteur', couleur: 'var(--bleu)', papier: 'var(--pb)', duree: 135,
-      problematique: 'Comment obtenir un local de 5,00 × 3,50 m à l’intérieur, avec des murs de 20 cm, sans calcul ?' },
+      problematique: 'Comment obtenir un local de 5,00 × 3,50 m à l’intérieur, avec des murs de 0,20 m, sans calcul ?' },
     { id: 4, court: 'Portes et fenêtres', type: 'Équiper', titre: 'Portes, fenêtres et composants', sousTitre: 'Familles, types, occurrences ; cotes temporaires ; réseau', couleur: 'var(--et-td)', papier: '#f6dde6', duree: 135,
       problematique: 'Une porte de Revit sait-elle qu’elle est une porte ?' },
     { id: 5, court: 'Sol et toit', type: 'Fermer', titre: 'Le sol et le toit', sousTitre: 'Sol par les murs, toit par tracé, débord et pente', couleur: 'var(--vert)', papier: 'var(--pv)', duree: 90,
@@ -1401,9 +1408,9 @@ const DONNEES = {
     1: [
       { type: 'situation', titre: 'La situation', objet: 'la maquette du local vélos', textes: [
         'Le projet du **local vélos** avance. L’architecte travaille maintenant en **BIM** : il vous demande la **maquette Revit** du local, d’où il tirera lui-même le plan, la coupe, la 3D et les quantités pour l’entreprise.',
-        'Rappel : **5,00 × 3,50 m** à l’intérieur, murs en blocs béton de **20 cm**, hauteur **2,70 m**, une **porte de 90 cm**, une **fenêtre de 1,20 m**, un **toit plat** qui déborde de **30 cm**, et **6 arceaux** tous les 70 cm. Voici ses quatre questions.'],
+        'Rappel : **5,00 × 3,50 m** à l’intérieur, murs en blocs béton de **0,20 m**, hauteur **2,70 m**, une **porte de 0,90 m**, une **fenêtre de 1,20 m**, un **toit plat** qui déborde de **0,30 m**, et **6 arceaux** tous les 0,70 m. Voici ses quatre questions.'],
         questions: [
-          '« Je veux des murs de 20 cm et un local de **5,00 × 3,50 m à l’intérieur**. **Comment le garantirez-vous** dans la maquette ? »',
+          '« Je veux des murs de 0,20 m et un local de **5,00 × 3,50 m à l’intérieur**. **Comment le garantirez-vous** dans la maquette ? »',
           '« Si je change la **hauteur sous toiture** ou la **largeur de la porte**, **que faudra-t-il redessiner** ? »',
           '« J’ai besoin de la **surface du local** et du **nombre de portes et de fenêtres**. **D’où viendront ces chiffres** ? »',
           '« Il me faut un **PDF** avec le plan coté au 1/50, une coupe et une 3D. **Comment le produirez-vous** ? »'] },
@@ -1432,8 +1439,8 @@ const DONNEES = {
         { titre: 'Arborescence du projet', picto: 'grille', texte: 'La liste de **toutes les vues** : plans d’étage, élévations, coupes, 3D, nomenclatures, **feuilles**, et les **familles** chargées. Double-clic pour ouvrir une vue.' },
         { titre: 'Barre des options', picto: 'regle', texte: 'Sous le ruban : les réglages de l’**outil en cours** (hauteur, ligne de justification, décalage, chaîne). On la lit avant de cliquer.' },
       ] },
-      { type: 'tuto', cle: 't2a', titre: 'Créer le projet et régler les unités', duree: 20,
-        but: 'Un projet **neuf**, tiré du **gabarit architectural**, enregistré à votre nom, avec les longueurs en **millimètres**.',
+      { type: 'tuto', cle: 't2a', titre: 'Créer le projet et vérifier les unités', duree: 20,
+        but: 'Un projet **neuf**, tiré du **gabarit architectural**, enregistré à votre nom, avec les longueurs en **mètres à 2 décimales**.',
         pas: [
           { t: 'Ouvrir Revit', ecran: 'accueil',
             faire: ['Lancez **Revit** : l’écran d’accueil s’affiche.', 'Dans la colonne de gauche, sous **Modèles**, cliquez **Créer…**.'],
@@ -1447,28 +1454,28 @@ const DONNEES = {
             faire: ['Appuyez sur [[Ctrl]]+[[S]] : la première fois, la boîte **Enregistrer sous** s’ouvre.', 'Nom : **NOM-Prenom-local-velos**, type **Fichiers de projet (.rvt)**, dans votre dossier de classe.'],
             voir: 'La barre de titre affiche **NOM-Prenom-local-velos.rvt**.',
             souci: ['Il enregistre sans demander le nom ? Le projet en avait déjà un : {{Fichier › Enregistrer sous › Projet}}.'] },
-          { t: 'Passer les unités en millimètres', ecran: 'unites',
-            faire: ['Tapez **UN** (les deux lettres, sans [[Entrée]]).', 'En face de **Longueur**, cliquez le bouton **1234.57 [m]**.', 'Dans **Unités**, choisissez **Millimètres**, arrondi **0 décimale**. **OK**, puis **OK**.'],
-            voir: 'En face de **Longueur** : une valeur en **[mm]**.',
-            souci: ['**UN** ne fait rien ? Cliquez d’abord dans la zone de dessin, sans outil actif.', 'La surface et le volume sont déjà en **m²** et **m³** : ne les changez pas.'] },
+          { t: 'Vérifier les unités : mètres, 2 décimales', ecran: 'unites',
+            faire: ['Tapez **UN** (les deux lettres, sans [[Entrée]]).', 'En face de **Longueur**, cliquez le bouton **1234.57 [m]**.', 'Vérifiez **Unités : Mètres** et **Arrondi : 2 décimales** ; sinon, choisissez-les. **OK**, puis **OK**.'],
+            voir: 'En face de **Longueur** : **1234.57 [m]**. Toutes les longueurs s’affichent en mètres, avec deux décimales et un **point** : **5.40**.',
+            souci: ['**UN** ne fait rien ? Cliquez d’abord dans la zone de dessin, sans outil actif.', 'Dans Revit, le séparateur décimal est le **point** : on tape **5.40**, pas 5,40. Dans les phrases de ce carnet, les longueurs gardent la virgule.', 'La surface et le volume sont déjà en **m²** et **m³** : ne les changez pas.'] },
         ] },
       { type: 'tuto', cle: 't2b', titre: 'Créer les niveaux RDC et Toiture', duree: 20,
-        but: 'Deux niveaux, **RDC** à **0** et **Toiture** à **2 700**, créés **dans une élévation**. Tout le reste s’y accrochera.',
+        but: 'Deux niveaux, **RDC** à **0** et **Toiture** à **2,70 m**, créés **dans une élévation**. Tout le reste s’y accrochera.',
         pas: [
           { t: 'Ouvrir l’élévation Sud', ecran: 'arboElev',
             faire: ['Dans l’**Arborescence du projet**, dépliez **Elévations** (le petit **+**).', 'Double-cliquez **Elévation Sud**.'],
-            voir: 'Les **niveaux** du gabarit : des lignes horizontales avec un nom et une altitude.',
+            voir: 'Les **niveaux** du gabarit : des traits horizontaux terminés par un **triangle bleu**, avec l’altitude au-dessus et le nom au-dessous.',
             souci: ['Pas d’Arborescence ? {{Vue › Interface utilisateur}}, cochez **Arborescence du projet**.', 'Vous avez double-cliqué le repère sur le plan : c’est la même vue, c’est bon.'] },
           { t: 'Renommer le niveau du bas', ecran: 'renommer',
             faire: ['Cliquez la ligne du niveau du bas, puis cliquez son **nom** (**Niveau 0**).', 'Tapez **RDC**, [[Entrée]].', 'À la question **Voulez-vous renommer les vues correspondantes ?**, répondez **Oui**.'],
             voir: 'Dans l’Arborescence, le plan s’appelle maintenant **RDC**.',
-            souci: ['Une autre vue s’ouvre ? Vous avez double-cliqué le **rond** du niveau : revenez à l’élévation et cliquez le **texte**.'] },
+            souci: ['Une autre vue s’ouvre ? Vous avez double-cliqué le **triangle** du niveau : revenez à l’élévation et cliquez le **texte**.'] },
           { t: 'Régler le niveau du haut', ecran: 'toiture',
-            faire: ['Cliquez le niveau juste **au-dessus** (**Niveau 1**).', 'Une **cote temporaire** bleue apparaît entre les deux niveaux : cliquez sa valeur, tapez **2700**, [[Entrée]].', 'Cliquez son nom : **Toiture**, [[Entrée]], puis **Oui**.'],
-            voir: '**RDC** et **Toiture**, séparés de **2700**.',
-            souci: ['La cote est en mètres (2.70…) ? Les unités ne sont pas réglées : refaites l’étape **UN** du tutoriel précédent.', 'Pas de vue en plan **Toiture** dans l’Arborescence ? {{Vue › Vues en plan › Plan d’étage}}, choisissez **Toiture**, **OK**.'] },
+            faire: ['Cliquez le niveau juste **au-dessus** (**Niveau 1**, à 3.00).', 'Une **cote temporaire** bleue apparaît entre les deux niveaux : cliquez sa valeur, tapez **2.70**, [[Entrée]].', 'Cliquez son nom : **Toiture**, [[Entrée]], puis **Oui**.'],
+            voir: '**RDC** (0) et **Toiture** (**2.70**).',
+            souci: ['La cote affiche **3000** et non **3.00** ? Les unités sont en millimètres : refaites l’étape **UN** du tutoriel précédent.', 'Une valeur bizarre ? Vous avez peut-être tapé une **virgule** : [[Ctrl]]+[[Z]], puis **2.70** avec un **point**.', 'Pas de vue en plan **Toiture** dans l’Arborescence ? {{Vue › Vues en plan › Plan d’étage}}, choisissez **Toiture**, **OK**.'] },
           { t: 'Supprimer le niveau en trop',
-            faire: ['S’il reste un troisième niveau (**Niveau 2**), cliquez-le, puis [[Suppr]].', 'Revit prévient que des vues seront supprimées : **OK**.'],
+            faire: ['S’il reste un troisième niveau (**Niveau 2**, à 6.00), cliquez-le, puis [[Suppr]].', 'Revit prévient que des vues seront supprimées : **OK**.'],
             voir: 'Deux niveaux seulement : **RDC** et **Toiture**.',
             souci: ['Le gabarit n’a que deux niveaux ? Passez à l’étape suivante.'] },
           { t: 'Revenir au plan', ecran: 'planRdc',
@@ -1476,14 +1483,14 @@ const DONNEES = {
             voir: 'Le plan **RDC**, avec les quatre repères des façades.' },
         ] },
       { type: 'scene', id: 'niveaux', titre: 'Les niveaux pilotent la maquette', hint: 'Faites glisser la hauteur du niveau Toiture : les murs, contraints « jusqu’au niveau Toiture », suivent sans qu’on les touche.' },
-      { type: 'alerte', titre: 'Un niveau, ce n’est pas une vue', textes: ['Un **niveau** est un **plan horizontal** de la maquette, à une altitude (RDC ±0,000, Toiture +2,700). Une **vue en plan** est une **façon de regarder** ce niveau. Créez les niveaux **dans une élévation** (Sud, Est…) avec [[LL]] : Revit crée alors les vues en plan qui vont avec.'] },
+      { type: 'alerte', titre: 'Un niveau, ce n’est pas une vue', textes: ['Un **niveau** est un **plan horizontal** de la maquette, à une altitude (RDC à 0, Toiture à 2,70 m). Une **vue en plan** est une **façon de regarder** ce niveau. Créez les niveaux **dans une élévation** (Sud, Est…) avec [[LL]] : Revit crée alors les vues en plan qui vont avec.'] },
       { type: 'exos', cle: 'ex2', items: [
         { id: 'r1', q: 'Où trouvez-vous la liste de toutes les vues du projet (plans, coupes, feuilles) ?', choix: ['Dans le ruban', 'Dans la palette Propriétés', 'Dans l’Arborescence du projet', 'Dans la barre d’état'], rep: 2,
           corr: 'L’**Arborescence du projet** : toutes les vues, nomenclatures, feuilles et familles du projet.' },
         { id: 'r2', q: 'Rien n’est sélectionné. Que montre la palette Propriétés ?', choix: ['Rien', 'Les propriétés de la vue courante', 'Les propriétés du dernier mur', 'Les unités du projet'], rep: 1,
           corr: 'Les propriétés de la **vue** : échelle, niveau de détail, plage de vue… Dès qu’on sélectionne un objet, elle montre l’objet.' },
-        { id: 'r3', q: 'Le niveau Toiture est à +2,700 m. Quelle altitude tapez-vous dans Revit (unités en mm) ?', unite: 'mm', rep: 2700, tol: .5,
-          corr: '**2700** : les unités du projet sont en millimètres.' },
+        { id: 'r3', q: 'La toiture est à 270 cm au-dessus du RDC. Les unités du projet sont en **mètres** : quelle altitude tapez-vous pour le niveau Toiture ?', unite: 'm', rep: 2.7, tol: .005,
+          corr: '**2.70** : 270 cm = 2,70 m. Dans Revit, on tape les décimales avec un **point**.' },
         { id: 'r4', q: 'Dans quelle vue crée-t-on un niveau ?', choix: ['Une vue en plan', 'Une élévation ou une coupe', 'Une nomenclature', 'Une feuille'], rep: 1,
           corr: 'Dans une **élévation** (ou une coupe) : on y voit les niveaux comme des lignes horizontales. En plan, on regarde *depuis* un niveau.' },
         { id: 'r5', q: 'Quelle est l’extension d’un projet Revit ?', choix: ['.dwg', '.rvt', '.rfa', '.ifc'], rep: 1,
@@ -1491,23 +1498,23 @@ const DONNEES = {
       ] },
       { type: 'controle', cle: 'c2', titre: 'Je vérifie mon projet', items: [
         'Mon projet vient du **gabarit architectural** et il est enregistré en **.rvt** avec mon nom.',
-        'Unités : longueur en **mm**, surface en **m²**.',
-        'J’ai **deux niveaux** : RDC ±0 et Toiture +2700, et leurs vues en plan existent dans l’Arborescence.',
+        'Unités : longueur en **mètres à 2 décimales**, surface en **m²**.',
+        'J’ai **deux niveaux** : RDC à 0 et Toiture à 2.70, et leurs vues en plan existent dans l’Arborescence.',
         'Je retrouve la palette **Propriétés** et l’**Arborescence du projet**.'] },
     ],
 
     // ---------- séance 3 : les murs ----------
     3: [
       { type: 'phrase', titre: 'En une phrase', texte: 'Un **mur** de Revit a un **type** (sa composition et son épaisseur), une **ligne de justification** (le trait que l’on trace : axe, nu extérieur, nu intérieur…) et des **contraintes** de hauteur (de quel niveau à quel niveau).' },
-      { type: 'scene', id: 'justif', titre: 'La ligne de justification', hint: 'Choisissez une ligne de justification : le trait cliqué (en rouge) reste au même endroit, et le mur de 200 mm se place autour. Regardez ce que devient la dimension intérieure.' },
+      { type: 'scene', id: 'justif', titre: 'La ligne de justification', hint: 'Choisissez une ligne de justification : le trait cliqué (en rouge) reste au même endroit, et le mur de 0,20 m se place autour. Regardez ce que devient la dimension intérieure.' },
       { type: 'tableau', titre: 'Les réglages d’un mur', entetes: ['Réglage', 'Où', 'Pour le local vélos'], lignes: [
-        ['Type', 'Sélecteur de type (haut de Propriétés)', 'Mur de base, dupliqué en « Bloc béton 200 »'],
+        ['Type', 'Sélecteur de type (haut de Propriétés)', 'Mur de base, dupliqué en « Bloc béton 20 »'],
         ['Ligne de justification', 'Barre des options et Propriétés', 'Nu fini : extérieur'],
         ['Contrainte inférieure', 'Propriétés', 'RDC, décalage 0'],
         ['Contrainte supérieure', 'Propriétés (et « Hauteur » dans la barre des options)', 'Jusqu’au niveau : Toiture'],
         ['Chaîne', 'Barre des options', 'Cochée : les murs se suivent'],
       ] },
-      { type: 'tuto', cle: 't3a', titre: 'Le type de mur « Bloc béton 200 »', duree: 15,
+      { type: 'tuto', cle: 't3a', titre: 'Le type de mur « Bloc béton 20 »', duree: 15,
         but: 'Un mur de la bonne épaisseur, **à votre nom**, sans toucher aux murs fournis par le gabarit.',
         pas: [
           { t: 'Prendre l’outil Mur', ecran: 'outilMur',
@@ -1515,37 +1522,37 @@ const DONNEES = {
             voir: 'Un onglet vert **Modifier | Placer Mur** apparaît.',
             souci: ['Le ruban ne change pas ? Vous n’êtes pas dans une vue en plan : ouvrez **RDC**.'] },
           { t: 'Dupliquer le type', ecran: 'murType',
-            faire: ['Dans Propriétés, cliquez **Modifier le type**.', 'Cliquez **Dupliquer…**, tapez **Bloc béton 200**, **OK**.'],
-            voir: 'Le champ **Type** affiche **Bloc béton 200**.',
+            faire: ['Dans Propriétés, cliquez **Modifier le type**.', 'Cliquez **Dupliquer…**, tapez **Bloc béton 20** (un bloc de 20 cm), **OK**.'],
+            voir: 'Le champ **Type** affiche **Bloc béton 20**.',
             souci: ['Vous avez modifié sans dupliquer ? **Annuler** : sinon vous changez le type du gabarit.'] },
           { t: 'Régler la composition', ecran: 'assemblage',
-            faire: ['En face de **Structure**, cliquez **Modifier…**.', 'Une seule couche, **Structure [1]**, épaisseur **200**.', 'Cliquez dans la colonne **Matériau**, puis le petit bouton **…** : cherchez **béton**, choisissez **Maçonnerie - Béton**. **OK**, **OK**, **OK**.'],
-            voir: '**Épaisseur totale : 200**.',
+            faire: ['En face de **Structure**, cliquez **Modifier…**.', 'Une seule couche, **Structure [1]**, épaisseur **0.20**.', 'Cliquez dans la colonne **Matériau**, puis le petit bouton **…** : cherchez **béton**, choisissez **Maçonnerie - Béton**. **OK**, **OK**, **OK**.'],
+            voir: '**Épaisseur totale : 0.20**.',
             souci: ['Les lignes « Limite de la couche principale » ne se suppriment pas : c’est normal.', 'Pas de « Maçonnerie - Béton » ? Prenez un autre matériau béton de la liste.'] },
         ] },
       { type: 'tuto', cle: 't3b', titre: 'Les quatre murs du local', duree: 35,
-        but: 'Un rectangle de **5 400 × 3 900** tracé par l’**extérieur**, dans le sens des aiguilles d’une montre : l’intérieur fera **5 000 × 3 500**, sans aucun calcul.',
+        but: 'Un rectangle de **5,40 × 3,90 m** tracé par l’**extérieur**, dans le sens des aiguilles d’une montre : l’intérieur fera **5,00 × 3,50 m**, sans aucun calcul.',
         pas: [
           { t: 'Régler la barre des options', ecran: 'optionsMur',
-            faire: ['Outil Mur actif ([[WA]]), type **Bloc béton 200**.', 'Barre des options : **Hauteur**, puis dans la deuxième liste **Toiture**.', '**Ligne de justification : Nu fini: Extérieur**.', 'Cochez **Chaîne**.'],
+            faire: ['Outil Mur actif ([[WA]]), type **Bloc béton 20**.', 'Barre des options : **Hauteur**, puis dans la deuxième liste **Toiture**.', '**Ligne de justification : Nu fini: Extérieur**.', 'Cochez **Chaîne**.'],
             voir: 'Dans Propriétés, **Contrainte supérieure : Jusqu’au niveau: Toiture**.',
             souci: ['Pas de **Toiture** dans la liste ? Le niveau n’a pas été renommé : revoyez la séance 2.'] },
           { t: 'Le premier mur, vers le haut', ecran: 'trace1',
-            faire: ['Cliquez un **premier point**, en bas à gauche de la zone de dessin.', 'Montez, bien à la verticale, tapez **3900**, [[Entrée]].'],
-            voir: 'Un mur vertical de **3900**, et le tracé continue depuis son sommet.',
-            souci: ['Le mur part de travers ? Attendez la ligne en pointillés qui marque la verticale avant de taper.', 'Vous avez tapé 3,9 ? Les unités sont en mm : [[Ctrl]]+[[Z]] puis **3900**.'] },
+            faire: ['Cliquez un **premier point**, en bas à gauche de la zone de dessin.', 'Montez, bien à la verticale, tapez **3.90**, [[Entrée]].'],
+            voir: 'Un mur vertical de **3.90**, et le tracé continue depuis son sommet.',
+            souci: ['Le mur part de travers ? Attendez la ligne en pointillés qui marque la verticale avant de taper.', 'Un mur minuscule ou immense ? Vérifiez les unités (mètres) et tapez avec un **point** : [[Ctrl]]+[[Z]], puis **3.90**.'] },
           { t: 'Les trois autres', ecran: 'trace2',
-            faire: ['Vers la **droite**, **5400**, [[Entrée]].', 'Vers le **bas**, **3900**, [[Entrée]].', 'Vers la **gauche**, **5400**, [[Entrée]] : vous revenez au point de départ.', '[[Échap]] deux fois.'],
+            faire: ['Vers la **droite**, **5.40**, [[Entrée]].', 'Vers le **bas**, **3.90**, [[Entrée]].', 'Vers la **gauche**, **5.40**, [[Entrée]] : vous revenez au point de départ.', '[[Échap]] deux fois.'],
             voir: 'Un rectangle fermé, sans trou aux quatre coins.',
             souci: ['Le dernier mur ne rejoint pas le premier ? Ajustez le coin avec [[TR]] (Ajuster/prolonger).', 'Vous avez tourné dans l’autre sens ? Les murs sont **à l’envers** : sélectionnez un mur, les **flèches bleues** marquent son côté extérieur, cliquez-les pour le retourner.'] },
           { t: 'Coter l’intérieur', ecran: 'coteInt',
             faire: ['Onglet **Annoter**, **Alignée** (ou [[DI]]).', 'Cliquez la **face intérieure** du mur de gauche, puis celle du mur de droite. Si c’est l’axe qui s’allume, appuyez sur [[Tab]].', 'Cliquez dans le vide pour poser la cote. Recommencez entre le mur du haut et celui du bas.'],
-            voir: '**5000** et **3500**.',
-            souci: ['**5200** et **3700** ? Les murs ont été tracés à l’**axe** (changer la justification après coup ne les déplace pas) : annulez et retracez.', '**5400** et **3900** ? Les murs sont à l’envers : revoyez l’étape précédente.'] },
+            voir: '**5.00** et **3.50**.',
+            souci: ['**5.20** et **3.70** ? Les murs ont été tracés à l’**axe** (changer la justification après coup ne les déplace pas) : annulez et retracez.', '**5.40** et **3.90** ? Les murs sont à l’envers : revoyez l’étape précédente.'] },
           { t: 'Voir en 3D', ecran: 'vue3dMurs',
             faire: ['Cliquez la **maison** de la barre d’accès rapide (**Vue 3D par défaut**).', 'Pour tourner : [[Maj]] + molette enfoncée.', 'Revenez au plan : double-clic sur **RDC** dans l’Arborescence.'],
             voir: 'Quatre murs de **2,70 m**, qui s’arrêtent au niveau Toiture.',
-            souci: ['Des murs d’une autre hauteur ? Sélectionnez-les, Propriétés : **Contrainte supérieure : Jusqu’au niveau: Toiture**.'] },
+            souci: ['Des murs d’une autre hauteur ? Sélectionnez-les, Propriétés : **Contrainte supérieure : Jusqu’au niveau: Toiture**.', 'Les niveaux n’apparaissent pas en 3D, comme sur l’écran ? Tapez [[VV]], onglet des **catégories d’annotation**, et cochez **Niveaux**.'] },
         ] },
       { type: 'grille', titre: 'Les outils de modification (onglet Modifier)', items: [
         { titre: 'Aligner · AL', picto: 'regle', texte: 'Cliquez la **référence**, puis la face à aligner : elle vient s’y coller. Le cadenas bloque l’alignement.' },
@@ -1556,27 +1563,27 @@ const DONNEES = {
         { titre: 'Réseau · AR', picto: 'grille', texte: 'Répète un objet : **nombre** et **espacement**.' },
       ] },
       { type: 'exos', cle: 'ex3', items: [
-        { id: 'w1', q: 'Vous tracez, dans le sens des aiguilles d’une montre, un rectangle de 5 400 × 3 900 en **Nu fini : extérieur**, murs de 200. Quelle est la **largeur intérieure** ?', unite: 'mm', rep: 5000, tol: .5,
-          corr: '5400 − 2 × 200 = **5000 mm**. Les murs se placent à l’intérieur du trait cliqué.' },
-        { id: 'w2', q: 'Même rectangle de 5 400 × 3 900, mais tracé en **Axe du mur**. Quelle largeur intérieure obtenez-vous ?', unite: 'mm', rep: 5200, tol: .5,
-          corr: 'Le mur déborde de 100 mm de chaque côté de l’axe : 5400 − 2 × 100 = **5200 mm**. Ce n’est plus le local demandé : la ligne de justification compte.' },
-        { id: 'w3', q: 'Les murs sont contraints « jusqu’au niveau Toiture » (+2 700). Quelle est leur **hauteur** ?', unite: 'mm', rep: 2700, tol: .5,
-          corr: '**2700 mm** : Revit calcule la hauteur entre la contrainte inférieure (RDC ±0) et la contrainte supérieure (Toiture).' },
-        { id: 'w4', q: 'On monte le niveau Toiture à +3 000. Que deviennent les murs ?', choix: ['Rien : ils restent à 2 700', 'Ils montent à 3 000 tout seuls', 'Il faut les effacer et les redessiner', 'Ils sont supprimés'], rep: 1,
-          corr: 'Ils **suivent le niveau** : c’est l’intérêt des contraintes. Un mur à « hauteur non contrainte » de 2700, lui, ne bougerait pas.' },
-        { id: 'w5', q: 'Vous modifiez l’épaisseur du **type** « Bloc béton 200 ». Combien de murs du local changent ?', unite: 'murs', rep: 4, tol: .1,
+        { id: 'w1', q: 'Vous tracez, dans le sens des aiguilles d’une montre, un rectangle de 5,40 × 3,90 m en **Nu fini : extérieur**, murs de 0,20 m. Quelle est la **largeur intérieure** ?', unite: 'm', rep: 5, tol: .005,
+          corr: '5,40 − 2 × 0,20 = **5,00 m**. Les murs se placent à l’intérieur du trait cliqué.' },
+        { id: 'w2', q: 'Même rectangle de 5,40 × 3,90 m, mais tracé en **Axe du mur**. Quelle largeur intérieure obtenez-vous ?', unite: 'm', rep: 5.2, tol: .005,
+          corr: 'Le mur déborde de 0,10 m de chaque côté de l’axe : 5,40 − 2 × 0,10 = **5,20 m**. Ce n’est plus le local demandé : la ligne de justification compte.' },
+        { id: 'w3', q: 'Les murs sont contraints « jusqu’au niveau Toiture » (à 2,70 m). Quelle est leur **hauteur** ?', unite: 'm', rep: 2.7, tol: .005,
+          corr: '**2,70 m** : Revit calcule la hauteur entre la contrainte inférieure (RDC à 0) et la contrainte supérieure (Toiture).' },
+        { id: 'w4', q: 'On monte le niveau Toiture à 3,00 m. Que deviennent les murs ?', choix: ['Rien : ils restent à 2,70 m', 'Ils montent à 3,00 m tout seuls', 'Il faut les effacer et les redessiner', 'Ils sont supprimés'], rep: 1,
+          corr: 'Ils **suivent le niveau** : c’est l’intérêt des contraintes. Un mur à « hauteur non contrainte » de 2,70 m, lui, ne bougerait pas.' },
+        { id: 'w5', q: 'Vous modifiez l’épaisseur du **type** « Bloc béton 20 ». Combien de murs du local changent ?', unite: 'murs', rep: 4, tol: .1,
           corr: '**Les 4** : un paramètre de **type** s’applique à tous les objets de ce type.' },
       ] },
       { type: 'controle', cle: 'c3', titre: 'Je vérifie ma maquette', items: [
-        'Mes 4 murs sont du type **Bloc béton 200**.',
-        'Cote alignée intérieure : **5000** et **3500**.',
+        'Mes 4 murs sont du type **Bloc béton 20**.',
+        'Cote alignée intérieure : **5.00** et **3.50**.',
         'Les murs vont de **RDC** à **Toiture** (Propriétés : contrainte supérieure « Jusqu’au niveau : Toiture »).',
         'Les angles sont fermés (vue 3D et vue en plan sans trou ni chevauchement).'] },
     ],
 
     // ---------- séance 4 : portes, fenêtres, composants ----------
     4: [
-      { type: 'phrase', titre: 'En une phrase', texte: 'Une porte ou une fenêtre de Revit est un **objet hébergé** : elle se pose **dans un mur**, le perce toute seule et le suit s’il bouge. Elle appartient à une **famille** (Porte simple), a un **type** (900 × 2150) et chaque porte posée est une **occurrence**.' },
+      { type: 'phrase', titre: 'En une phrase', texte: 'Une porte ou une fenêtre de Revit est un **objet hébergé** : elle se pose **dans un mur**, le perce toute seule et le suit s’il bouge. Elle appartient à une **famille** (Porte simple), a un **type** (90 x 215, soit 0,90 × 2,15 m) et chaque porte posée est une **occurrence**.' },
       { type: 'scene', id: 'famille', titre: 'Catégorie, famille, type, occurrence', hint: 'Choisissez un étage de la hiérarchie : il s’allume sur l’arbre, avec ce qu’on y règle.' },
       { type: 'tableau', titre: 'Paramètre de type ou d’occurrence ?', entetes: ['Paramètre', 'Sorte', 'Où le régler', 'Effet'], lignes: [
         ['Largeur, hauteur d’une porte', 'Type', 'Modifier le type', 'Toutes les portes de ce type changent'],
@@ -1584,35 +1591,35 @@ const DONNEES = {
         ['Hauteur de l’appui d’une fenêtre', 'Occurrence', 'Propriétés', 'Seulement la fenêtre sélectionnée'],
         ['Niveau, commentaires, marque', 'Occurrence', 'Propriétés', 'Seulement l’objet sélectionné'],
       ] },
-      { type: 'tuto', cle: 't4a', titre: 'La porte de 90 cm', duree: 25,
-        but: 'Une porte **900 × 2150** dans le mur du bas, la baie à **400 mm** de la face intérieure du mur de gauche.',
+      { type: 'tuto', cle: 't4a', titre: 'La porte de 0,90 m', duree: 25,
+        but: 'Une porte **0,90 × 2,15 m** dans le mur du bas, la baie à **0,40 m** de la face intérieure du mur de gauche.',
         pas: [
           { t: 'Régler les cotes temporaires', ecran: 'cotesTemp',
             faire: ['{{Gérer › Paramètres supplémentaires › Cotes temporaires}}.', '**Murs** : **Faces** ; **Portes et fenêtres** : **Ouvertures**. **OK**.'],
             voir: 'Les cotes bleues partiront désormais des **faces** des murs et des **bords des baies**, pas des axes.',
             souci: ['Le bouton **Paramètres supplémentaires** porte une icône de clé, dans le panneau **Paramètres**.'] },
           { t: 'Créer le type 90 x 215', ecran: 'porteType',
-            faire: ['Plan **RDC**, {{Architecture › Porte}} (ou [[DR]]).', 'Sélecteur de type : **Int. Simple**, **PP (0.73m x 2.04m)**.', '**Modifier le type**, **Dupliquer…** : **90 x 215**.', '**Hauteur 2150**, **Largeur 900**, **OK**.'],
+            faire: ['Plan **RDC**, {{Architecture › Porte}} (ou [[DR]]).', 'Sélecteur de type : **Int. Simple**, **PP (0.73m x 2.04m)**.', '**Modifier le type**, **Dupliquer…** : **90 x 215**.', '**Hauteur 2.15**, **Largeur 0.90**, **OK**.'],
             voir: 'Le sélecteur de type affiche **90 x 215**.',
             souci: ['Aucune porte dans la liste ? {{Insérer › Charger la famille Autodesk}} et cherchez « porte ».'] },
           { t: 'Poser la porte', ecran: 'porteSurvol',
             faire: ['Survolez le **mur du bas** : la porte apparaît en aperçu.', 'Curseur **côté intérieur** du mur : la porte s’ouvrira dedans.', '[[Espace]] change le côté des paumelles, puis **cliquez** à peu près au bon endroit, [[Échap]].'],
             voir: 'La porte perce le mur, avec son arc d’ouverture.',
             souci: ['Le curseur est barré ? Une porte se pose **sur un mur** : survolez le mur.', 'Elle s’ouvre dehors ? Sélectionnez-la et cliquez la **flèche bleue** du sens d’ouverture.'] },
-          { t: 'La placer à 400', ecran: 'porteCote',
-            faire: ['Cliquez la porte : des **cotes temporaires** bleues apparaissent.', 'La cote de gauche doit aller de la **face intérieure** du mur de gauche au **bord de la baie** (sinon, glissez ses **points bleus**).', 'Cliquez sa valeur, tapez **400**, [[Entrée]], puis [[Échap]].'],
-            voir: 'La baie commence à **400 mm** de la face intérieure, soit **600 mm** du nu extérieur.',
+          { t: 'La placer à 0,40 m', ecran: 'porteCote',
+            faire: ['Cliquez la porte : des **cotes temporaires** bleues apparaissent.', 'La cote de gauche doit aller de la **face intérieure** du mur de gauche au **bord de la baie** (sinon, glissez ses **points bleus**).', 'Cliquez sa valeur, tapez **0.40**, [[Entrée]], puis [[Échap]].'],
+            voir: 'La baie commence à **0,40 m** de la face intérieure, soit **0,60 m** du nu extérieur.',
             souci: ['La cote part du milieu du mur ou de l’axe de la porte ? Refaites la première étape.'] },
         ] },
       { type: 'tuto', cle: 't4b', titre: 'La fenêtre de 1,20 m', duree: 20,
-        but: 'Une fenêtre **1200 × 1000**, appui à **1100**, **centrée** dans le mur de droite.',
+        but: 'Une fenêtre **1,20 × 1,00 m**, appui à **1,10 m**, **centrée** dans le mur de droite.',
         pas: [
           { t: 'Créer le type 120 x 100', ecran: 'fenType',
-            faire: ['{{Architecture › Fenêtre}} (ou [[WN]]).', 'Type **1 Vantail - Droit** ; **Modifier le type**, **Dupliquer…** : **120 x 100**.', '**Largeur 1200**, **Hauteur 1000**, **OK**.'],
+            faire: ['{{Architecture › Fenêtre}} (ou [[WN]]).', 'Type **1 Vantail - Droit** ; **Modifier le type**, **Dupliquer…** : **120 x 100**.', '**Largeur 1.20**, **Hauteur 1.00**, **OK**.'],
             voir: 'Le sélecteur de type affiche **120 x 100**.',
             souci: ['Pas de « 1 Vantail - Droit » ? Prenez une fenêtre à un vantail de la liste et dupliquez-la de même.'] },
           { t: 'L’appui, avant de cliquer', ecran: 'fenAppui',
-            faire: ['Dans **Propriétés**, **Hauteur de l’appui** : **1100**.'],
+            faire: ['Dans **Propriétés**, **Hauteur de l’appui** : **1.10**.'],
             voir: 'La valeur sera reprise par les fenêtres que vous poserez.',
             souci: ['Oublié ? Sélectionnez la fenêtre posée et changez sa **Hauteur de l’appui**.'] },
           { t: 'La poser dans le mur de droite', ecran: 'fenPose',
@@ -1620,49 +1627,49 @@ const DONNEES = {
             voir: 'La fenêtre perce le mur de droite.',
             souci: ['Posée à l’envers ? Sélectionnez-la et cliquez la **flèche bleue** pour la retourner.'] },
           { t: 'La centrer', ecran: 'fenEQ',
-            faire: ['Cliquez la fenêtre : dans la cote temporaire qui part de la face intérieure du mur du bas, tapez **1150**, [[Entrée]].', 'Autre méthode : [[DI]], cliquez face du mur, **axe** de la fenêtre, face du mur opposé, posez la cote, puis cliquez **EQ**.'],
-            voir: '**1150** de chaque côté de la baie (soit 1 350 mm des angles extérieurs).',
+            faire: ['Cliquez la fenêtre : dans la cote temporaire qui part de la face intérieure du mur du bas, tapez **1.15**, [[Entrée]].', 'Autre méthode : [[DI]], cliquez face du mur, **axe** de la fenêtre, face du mur opposé, posez la cote, puis cliquez **EQ**.'],
+            voir: '**1.15** de chaque côté de la baie (soit 1,35 m des angles extérieurs).',
             souci: ['Avec la deuxième méthode, le symbole **EQ** barré est simplement inactif : cliquez-le.'] },
         ] },
       { type: 'tuto', cle: 't4c', titre: 'Les six arceaux à vélos', duree: 25,
-        but: 'Six arceaux de **50 × 800**, tous les **700 mm** contre le mur du fond, **sans fausser la surface** de la pièce.',
+        but: 'Six arceaux de **0,05 × 0,80 m**, tous les **0,70 m** contre le mur du fond, **sans fausser la surface** de la pièce.',
         pas: [
           { t: 'Prendre le poteau architectural', ecran: 'poteau',
             faire: ['Onglet **Architecture**, la flèche **sous** le bouton **Poteau**, puis **Poteau architectural**.', 'Sélecteur de type : **Poteau rectangulaire**.', 'Une famille de range-vélos chargée par **Insérer** convient aussi (outil **Composant**).'],
             voir: 'L’onglet **Modifier | Placer Poteau**.',
             souci: ['Le poteau porteur s’est lancé ? [[Échap]], puis la **flèche** du bouton Poteau.'] },
           { t: 'Créer le type ARCEAU', ecran: 'arceauType',
-            faire: ['**Modifier le type**, **Dupliquer…** : **ARCEAU 50 x 800**.', '**Largeur 50**, **Profondeur 800**, **OK**.'],
-            voir: 'Le sélecteur de type affiche **ARCEAU 50 x 800**.',
-            souci: ['La famille nomme ses cotes autrement ? Mettez 50 et 800 dans les deux cotes de la section.'] },
+            faire: ['**Modifier le type**, **Dupliquer…** : **ARCEAU 5 x 80** (en cm, comme les portes).', '**Largeur 0.05**, **Profondeur 0.80**, **OK**.'],
+            voir: 'Le sélecteur de type affiche **ARCEAU 5 x 80**.',
+            souci: ['La famille nomme ses cotes autrement ? Mettez 0.05 et 0.80 dans les deux cotes de la section.'] },
           { t: 'Poser le premier arceau', ecran: 'arceau1',
-            faire: ['Barre des options : **Hauteur**, **Sans contrainte**, **800**.', '**Décochez « Limite de pièce »** : sinon les arceaux seraient retirés de la surface de la pièce.', 'Cliquez près du mur du fond, à gauche, puis [[Échap]].', 'Sélectionnez l’arceau : dans la cote temporaire, **800** depuis la face intérieure du mur de gauche.', 'Calez-le au mur du fond avec [[AL]] (Aligner) : la face intérieure du mur, puis le bord de l’arceau.'],
-            voir: 'Un arceau contre le mur du fond, son axe à **800** de la face intérieure de gauche.',
-            souci: ['Il est couché le long du mur ? Sélectionnez-le et appuyez sur [[Espace]] pour le tourner.'] },
+            faire: ['Barre des options : **Hauteur**, **Sans contrainte**, **0.80**.', '**Décochez « Limite de pièce »** : sinon les arceaux seraient retirés de la surface de la pièce.', 'Cliquez près du mur du fond, à gauche, puis [[Échap]].', 'Sélectionnez l’arceau : dans la cote temporaire, **0.80** depuis la face intérieure du mur de gauche.', 'Calez-le au mur du fond avec [[AL]] (Aligner) : la face intérieure du mur, puis le bord de l’arceau.'],
+            voir: 'Un arceau contre le mur du fond, son axe à **0.80** de la face intérieure de gauche.',
+            souci: ['Il est couché le long du mur ? Sélectionnez-le et appuyez sur [[Espace]] pour le tourner.', 'La barre des options peut afficher quatre décimales (**0.8000**) : c’est la même valeur.'] },
           { t: 'Le répéter en réseau', ecran: 'reseau',
-            faire: ['Arceau sélectionné, onglet **Modifier | Poteaux**, outil **Réseau** (ou [[AR]]).', 'Barre des options : **Regrouper et associer**, **Nombre : 6**, **Déplacer vers : 2ème**.', 'Cliquez le **centre** de l’arceau, partez vers la droite, tapez **700**, [[Entrée]].', '[[Échap]].'],
-            voir: '**Six** arceaux espacés de 700 ; le dernier à 4 300 de la face intérieure de gauche.',
-            souci: ['Les arceaux s’entassent ? « **Dernier** » était choisi : avec lui, on tape **3500**, la distance du premier au dernier.', 'Un clic sur un arceau prend tout le groupe : pour changer le nombre, cliquez le chiffre du réseau.'] },
+            faire: ['Arceau sélectionné, onglet **Modifier | Poteaux**, outil **Réseau** (ou [[AR]]).', 'Barre des options : **Regrouper et associer**, **Nombre : 6**, **Déplacer vers : 2ème**.', 'Cliquez le **centre** de l’arceau, partez vers la droite, tapez **0.70**, [[Entrée]].', '[[Échap]].'],
+            voir: '**Six** arceaux espacés de 0,70 m ; le dernier à 4,30 m de la face intérieure de gauche.',
+            souci: ['Les arceaux s’entassent ? « **Dernier** » était choisi : avec lui, on tape **3.50**, la distance du premier au dernier.', 'Un clic sur un arceau prend tout le groupe : pour changer le nombre, cliquez le chiffre du réseau.'] },
         ] },
       { type: 'exos', cle: 'ex4', items: [
-        { id: 'p1', q: 'La baie de porte commence à **600 mm** du nu extérieur du mur de gauche. Quelle cote temporaire tapez-vous depuis le **nu intérieur** de ce mur (épaisseur 200) ?', unite: 'mm', rep: 400, tol: .5,
-          corr: '600 − 200 = **400 mm**. Lisez toujours **depuis quelle face** part une cote temporaire : on peut déplacer ses points d’attache.' },
-        { id: 'p2', q: 'La fenêtre de 1 200 mm est centrée dans le mur de droite, long de 3 900 mm hors tout. À quelle distance du coin extérieur bas commence-t-elle ?', unite: 'mm', rep: 1350, tol: .5,
-          corr: '(3900 − 1200) ÷ 2 = **1350 mm**.' },
-        { id: 'p3', q: 'Hauteur de l’appui 1 100, fenêtre de 1 000 de haut. À quelle hauteur est le **haut** de la fenêtre ?', unite: 'mm', rep: 2100, tol: .5,
-          corr: '1100 + 1000 = **2100 mm** : il reste 600 mm de mur au-dessus, sous le niveau Toiture.' },
+        { id: 'p1', q: 'La baie de porte commence à **0,60 m** du nu extérieur du mur de gauche. Quelle cote temporaire tapez-vous depuis le **nu intérieur** de ce mur (épaisseur 0,20 m) ?', unite: 'm', rep: .4, tol: .005,
+          corr: '0,60 − 0,20 = **0,40 m**. Lisez toujours **depuis quelle face** part une cote temporaire : on peut déplacer ses points d’attache.' },
+        { id: 'p2', q: 'La fenêtre de 1,20 m est centrée dans le mur de droite, long de 3,90 m hors tout. À quelle distance du coin extérieur bas commence-t-elle ?', unite: 'm', rep: 1.35, tol: .005,
+          corr: '(3,90 − 1,20) ÷ 2 = **1,35 m**.' },
+        { id: 'p3', q: 'Hauteur de l’appui 1,10 m, fenêtre de 1,00 m de haut. À quelle hauteur est le **haut** de la fenêtre ?', unite: 'm', rep: 2.1, tol: .005,
+          corr: '1,10 + 1,00 = **2,10 m** : il reste 0,60 m de mur au-dessus, sous le niveau Toiture.' },
         { id: 'p4', q: 'La largeur d’une porte est un paramètre…', choix: ['d’occurrence', 'de type', 'de vue', 'de projet'], rep: 1,
           corr: 'De **type** : pour changer une seule porte, on **duplique** un nouveau type plutôt que de modifier celui que partagent les autres.' },
-        { id: 'p5', q: 'Vous déplacez le mur du bas de 500 mm. Que devient la porte ?', choix: ['Elle reste en place, hors du mur', 'Elle suit le mur : elle y est hébergée', 'Elle est supprimée', 'Elle se transforme en ouverture vide'], rep: 1,
+        { id: 'p5', q: 'Vous déplacez le mur du bas de 0,50 m. Que devient la porte ?', choix: ['Elle reste en place, hors du mur', 'Elle suit le mur : elle y est hébergée', 'Elle est supprimée', 'Elle se transforme en ouverture vide'], rep: 1,
           corr: 'Elle **suit son hôte**. Si on supprime le mur, ses portes et fenêtres sont supprimées avec lui.' },
-        { id: 'p6', q: 'Réseau de 6 arceaux, espacement 700, option « 2ème ». Distance entre le premier et le dernier ?', unite: 'mm', rep: 3500, tol: .5,
-          corr: '5 intervalles × 700 = **3500 mm**. Avec l’option « Dernier », on aurait tapé 3500 directement.' },
+        { id: 'p6', q: 'Réseau de 6 arceaux, espacement 0,70 m, option « 2ème ». Distance entre le premier et le dernier ?', unite: 'm', rep: 3.5, tol: .005,
+          corr: '5 intervalles × 0,70 = **3,50 m**. Avec l’option « Dernier », on aurait tapé 3.50 directement.' },
       ] },
       { type: 'controle', cle: 'c4', titre: 'Je vérifie ma maquette', items: [
-        'La porte (type **90 x 215**, soit 900 × 2150) est dans le mur du bas, baie à **600 mm** du nu extérieur gauche.',
-        'La fenêtre (type **120 x 100**, soit 1200 × 1000) est **centrée** dans le mur de droite, appui à **1100**.',
+        'La porte (type **90 x 215**, soit 0,90 × 2,15 m) est dans le mur du bas, baie à **0,60 m** du nu extérieur gauche.',
+        'La fenêtre (type **120 x 100**, soit 1,20 × 1,00 m) est **centrée** dans le mur de droite, appui à **1.10**.',
         'En 3D, la porte et la fenêtre **percent** bien les murs.',
-        'Les **6 arceaux** sont posés tous les **700 mm**, **sans** « Limite de pièce ».'] },
+        'Les **6 arceaux** sont posés tous les **0,70 m**, **sans** « Limite de pièce ».'] },
     ],
 
     // ---------- séance 5 : sol et toit ----------
@@ -1686,7 +1693,7 @@ const DONNEES = {
             souci: ['« Les lignes doivent former une boucle fermée » ? Fermez les coins avec [[TR]], supprimez les traits en double.', '**21.06 m²** ? Le contour suit les faces extérieures : 5,40 × 3,90.'] },
         ] },
       { type: 'tuto', cle: 't5b', titre: 'Le toit plat', duree: 20,
-        but: 'Un toit plat au niveau **Toiture**, débordant de **300 mm** tout autour : **27,00 m²**.',
+        but: 'Un toit plat au niveau **Toiture**, débordant de **0,30 m** tout autour : **27,00 m²**.',
         pas: [
           { t: 'Ouvrir le plan Toiture', ecran: 'planToit',
             faire: ['Arborescence : double-cliquez {{Plans d’étage › Toiture}}.'],
@@ -1697,12 +1704,12 @@ const DONNEES = {
             voir: 'L’onglet turquoise **Modifier | Créer un tracé du toit**.',
             souci: ['« Le toit se trouve au niveau le plus bas » ? Vous êtes en vue RDC : choisissez **Toiture** dans la liste, puis **Oui**.'] },
           { t: 'Plat, avec un débord', ecran: 'toitOptions',
-            faire: ['Barre des options : **décochez « Inclinaison »**.', '**Débord du toit : 300**.'],
+            faire: ['Barre des options : **décochez « Inclinaison »**.', '**Débord du toit : 0.30**.'],
             voir: 'La case **Inclinaison** est vide.',
             souci: ['Des triangles de pente apparaissent ? Sélectionnez les quatre lignes et décochez **Inclinaison**.'] },
           { t: 'Choisir les murs par l’extérieur', ecran: 'toitEsq',
             faire: ['**Choisir des murs** : survolez un mur **par l’extérieur**, [[Tab]], puis **cliquez**.'],
-            voir: 'Un contour à **300 mm à l’extérieur** des murs, soit 6 000 × 4 500.',
+            voir: 'Un contour à **0,30 m à l’extérieur** des murs, soit 6,00 × 4,50 m.',
             souci: ['Le débord part vers l’intérieur ? Annulez et cliquez avec le curseur **dehors**.'] },
           { t: 'Valider et vérifier en 3D', ecran: 'vueToit',
             faire: ['Cliquez la **coche verte**.', 'Si Revit propose d’**attacher** les murs au toit, répondez **Oui**.', 'Ouvrez la **3D** (la maison) et sélectionnez le toit.'],
@@ -1713,8 +1720,8 @@ const DONNEES = {
       { type: 'exos', cle: 'ex5', items: [
         { id: 's1', q: 'Surface du **sol** du local, posé sur les faces intérieures des murs ?', unite: 'm²', rep: 17.5, tol: .01,
           corr: '5,00 × 3,50 = **17,50 m²**.' },
-        { id: 's2', q: 'Le toit déborde de **300 mm** tout autour des 5 400 × 3 900. Quelle est sa **longueur** ?', unite: 'mm', rep: 6000, tol: .5,
-          corr: '5400 + 2 × 300 = **6000 mm** ; largeur 3900 + 600 = 4500 mm.' },
+        { id: 's2', q: 'Le toit déborde de **0,30 m** tout autour des 5,40 × 3,90 m. Quelle est sa **longueur** ?', unite: 'm', rep: 6, tol: .005,
+          corr: '5,40 + 2 × 0,30 = **6,00 m** ; largeur 3,90 + 0,60 = 4,50 m.' },
         { id: 's3', q: 'Quelle est la **surface** du toit plat ?', unite: 'm²', rep: 27, tol: .01,
           corr: '6,00 × 4,50 = **27,00 m²**.' },
         { id: 's4', q: 'Une esquisse de sol ne se valide pas (« les lignes doivent former une boucle fermée »). Pourquoi ?', choix: ['Le niveau est faux', 'Le contour a un trou ou des traits qui se chevauchent', 'Le sol est trop épais', 'Il faut être en 3D'], rep: 1,
@@ -1722,7 +1729,7 @@ const DONNEES = {
       ] },
       { type: 'controle', cle: 'c5', titre: 'Je vérifie ma maquette', items: [
         'Le **sol** fait **17,50 m²** (Propriétés).',
-        'Le **toit** est au niveau Toiture, déborde de **300 mm** et fait **27,00 m²**.',
+        'Le **toit** est au niveau Toiture, déborde de **0,30 m** et fait **27,00 m²**.',
         'Les murs sont **attachés** au toit, sans vide entre eux en coupe.',
         'En 3D, le local est **fermé** : sol, murs, toit.'] },
     ],
@@ -1747,7 +1754,7 @@ const DONNEES = {
             souci: ['« **Non fermée** » ? Les murs ne se rejoignent pas : fermez les angles ([[TR]]).', '**17.26 m²** ? Les arceaux sont « Limite de pièce » : supprimez le réseau, décochez la case sur le premier arceau, refaites le réseau.'] },
           { t: 'La nommer et lire ses valeurs', ecran: 'pieceNom',
             faire: ['Double-cliquez le nom **Pièce** de l’étiquette, tapez **LOCAL VÉLOS**, [[Entrée]].', 'Sélectionnez la pièce (vers le centre, jusqu’à voir la croix) et lisez Propriétés.'],
-            voir: '**17.50 m²**, périmètre **17000**, volume **47.25 m³**.',
+            voir: '**17.50 m²**, périmètre **17.00**, volume **47.25 m³**.',
             souci: ['Impossible de la sélectionner ? Curseur vers le centre du local, puis [[Tab]] jusqu’à voir la croix.'] },
         ] },
       { type: 'tuto', cle: 't6b', titre: 'Les nomenclatures', duree: 20,
@@ -1763,7 +1770,7 @@ const DONNEES = {
             souci: ['Pas de **Largeur** dans la liste ? La catégorie choisie n’est pas **Portes** : recommencez.'] },
           { t: 'Fenêtres, puis pièces', ecran: 'nomenTab',
             faire: ['Refaites de même pour les **Fenêtres**.', 'Puis pour les **Pièces**, champs **Nom**, **Surface**, **Périmètre**.'],
-            voir: 'Trois tableaux ; celui des portes a une ligne **90 x 215**, 900, 2150, 1.',
+            voir: 'Trois tableaux ; celui des portes a une ligne **90 x 215**, 0.90, 2.15, 1.',
             souci: ['Deux lignes identiques ? Un objet a été posé deux fois au même endroit : supprimez-en un.'] },
           { t: 'Vérifier qu’ils suivent',
             faire: ['Plan **RDC** : posez une **seconde fenêtre** sur le mur du fond ([[WN]]).', 'Rouvrez la nomenclature des fenêtres : une ligne de plus.', 'Revenez et **annulez** la pose ([[Ctrl]]+[[Z]]).'],
@@ -1772,8 +1779,8 @@ const DONNEES = {
       { type: 'exos', cle: 'ex6', items: [
         { id: 'n1', q: 'Surface de la pièce LOCAL VÉLOS affichée par Revit ?', unite: 'm²', rep: 17.5, tol: .01,
           corr: '**17,50 m²** : Revit mesure par défaut aux **faces finies** des murs.' },
-        { id: 'n2', q: 'Son **périmètre** ?', unite: 'mm', rep: 17000, tol: .5,
-          corr: '2 × (5000 + 3500) = **17 000 mm** (17,00 m).' },
+        { id: 'n2', q: 'Son **périmètre** ?', unite: 'm', rep: 17, tol: .005,
+          corr: '2 × (5,00 + 3,50) = **17,00 m**.' },
         { id: 'n3', q: 'Son **volume** (hauteur 2,70 m), une fois le calcul des volumes activé ?', unite: 'm³', rep: 47.25, tol: .02,
           corr: '17,50 × 2,70 = **47,25 m³**. À condition que la pièce monte jusqu’au niveau Toiture (Limite supérieure : Toiture, décalage 0) : sinon Revit la coupe à sa hauteur par défaut.' },
         { id: 'n4', q: 'Vous ajoutez une deuxième fenêtre en plan. Que faut-il faire dans la nomenclature des fenêtres ?', choix: ['Ajouter une ligne à la main', 'Rien : elle se met à jour seule', 'La supprimer et la recréer', 'Exporter vers Excel'], rep: 1,
@@ -1805,18 +1812,18 @@ const DONNEES = {
             voir: 'Les textes et les traits sont plus fins par rapport au dessin.' },
           { t: 'La chaîne de la façade', ecran: 'coter',
             faire: ['[[DI]]. Cliquez dans l’ordre : face extérieure de gauche, **bord gauche** de la baie, **bord droit**, face extérieure de droite.', 'Cliquez dans le vide, sous le mur, pour poser la chaîne.'],
-            voir: '**600 · 900 · 3900**.',
+            voir: '**0.60 · 0.90 · 3.90**.',
             souci: ['Le repère s’accroche à l’axe ? [[Tab]] fait défiler les références sous le curseur.', 'Une seule cote au lieu de trois ? La chaîne a été posée trop tôt : annulez et recommencez.'] },
           { t: 'Totales et intérieures',
-            faire: ['Posez la totale **5400** (faces extérieures), puis **3900** sur le côté gauche.', 'Les intérieures **5000** et **3500**, si vous ne les avez pas déjà.'],
+            faire: ['Posez la totale **5.40** (faces extérieures), puis **3.90** sur le côté gauche.', 'Les intérieures **5.00** et **3.50**, si vous ne les avez pas déjà.'],
             voir: 'Chaque cote une seule fois.' },
           { t: 'Tracer la coupe', ecran: 'coupeTrace',
             faire: ['Onglet **Vue**, **Coupe**.', 'Cliquez **sous la porte**, puis **au-delà du mur du fond** : un trait vertical qui traverse la porte.', 'La flèche de la coupe doit regarder vers la **fenêtre** ; sinon, cliquez ses **doubles flèches**.', '[[Échap]], double-cliquez la **tête de coupe** : **Coupe 1** s’ouvre. Réglez-la au **1 : 50**.'],
             voir: 'La ligne de coupe avec sa tête et sa flèche, et la vue **Coupe 1** dans l’Arborescence.',
             souci: ['Dans la coupe, pas de fenêtre au fond ? Elle regarde vers le mur de gauche : revenez au plan, sélectionnez la ligne et retournez-la.'] },
           { t: 'Lire la coupe', ecran: 'coupeVue',
-            faire: ['Dans **Coupe 1**, vérifiez la porte, le sol, le toit et les niveaux.'],
-            voir: 'Les deux murs **coupés**, la porte, la fenêtre au fond, le toit posé sur les murs à **2700**.',
+            faire: ['Dans **Coupe 1**, vérifiez la porte, le sol, le toit et les niveaux (leurs **triangles bleus**).'],
+            voir: 'Les deux murs **coupés**, la porte, la fenêtre au fond, le toit posé sur les murs au niveau **2.70**.',
             souci: ['Le toit manque ? La zone cadrée de la coupe est trop basse : tirez son bord supérieur (points bleus).'] },
         ] },
       { type: 'tuto', cle: 't7b', titre: 'La feuille A3 et le PDF', duree: 30,
@@ -1839,26 +1846,26 @@ const DONNEES = {
             souci: ['Un champ reste vide ? Sélectionnez le cartouche : certains textes s’y remplissent directement.'] },
           { t: 'Exporter en PDF', ecran: 'exportPdf',
             faire: ['{{Fichier › Exporter › PDF}}.', 'Exportez la **fenêtre active** (la feuille), format **A3**, zoom **100 %** (taille réelle).', 'Nom : **NOM-Prenom-local-velos**, **Exporter**.'],
-            voir: 'Un PDF d’une page A3. Imprimé à 100 %, le mur du bas mesure **108 mm**.',
+            voir: 'Un PDF d’une page A3. Imprimé à 100 %, le mur du bas (5,40 m) mesure **108 mm** sur la feuille.',
             souci: ['Le mur mesure moins de 108 mm ? L’impression est « ajustée à la page » : imprimez en **taille réelle**.'] },
         ] },
       { type: 'exos', cle: 'ex7', items: [
         { id: 'f1', q: 'Où règle-t-on l’échelle d’une vue en plan ?', choix: ['Gérer › Unités du projet', 'Barre de contrôle d’affichage, en bas de la vue (ou Propriétés de la vue)', 'Dans le type de mur', 'Dans la feuille seulement'], rep: 1,
           corr: 'Chaque vue a **son** échelle : barre de contrôle d’affichage ou Propriétés de la vue. Sur la feuille, la vue garde cette échelle.' },
-        { id: 'f2', q: 'Au 1/50, combien mesure sur le papier le mur du bas, long de 5 400 mm ?', unite: 'mm', rep: 108, tol: .5,
-          corr: '5400 ÷ 50 = **108 mm**.' },
-        { id: 'f3', q: 'Vous déplacez le mur de droite de 200 mm vers l’extérieur. Que devient la cote totale de 5 400 ?', unite: 'mm', rep: 5600, tol: .5,
-          corr: 'Elle passe **seule** à **5600 mm** : les cotes de Revit sont attachées aux objets. (Annulez ensuite !)' },
+        { id: 'f2', q: 'Au 1/50, combien mesure sur le papier le mur du bas, long de 5,40 m ?', unite: 'mm', rep: 108, tol: .5,
+          corr: '5,40 m = 5 400 mm, et 5 400 ÷ 50 = **108 mm** sur la feuille (10,8 cm).' },
+        { id: 'f3', q: 'Vous déplacez le mur de droite de 0,20 m vers l’extérieur. Que devient la cote totale de 5,40 ?', unite: 'm', rep: 5.6, tol: .005,
+          corr: 'Elle passe **seule** à **5.60** : les cotes de Revit sont attachées aux objets. (Annulez ensuite !)' },
         { id: 'f4', q: 'Une cote ajoutée dans la vue RDC apparaît-elle dans la coupe ?', choix: ['Oui, partout', 'Non : une annotation n’existe que dans sa vue', 'Seulement en 3D', 'Seulement sur la feuille'], rep: 1,
           corr: 'Les **annotations** (cotes, textes, étiquettes) sont propres à **leur vue**. Les **objets** (murs, portes) sont dans toutes les vues.' },
         { id: 'f5', q: 'Peut-on poser la même vue en plan sur deux feuilles différentes ?', choix: ['Oui, autant de fois qu’on veut', 'Non : une vue ne va que sur une seule feuille ; on la duplique pour une seconde feuille', 'Oui, mais seulement en PDF', 'Non, jamais de plan sur une feuille'], rep: 1,
           corr: 'Une vue ne se pose qu’**une fois**. Pour une autre feuille, clic droit › **Dupliquer la vue** (avec ou sans les annotations).' },
       ] },
       { type: 'controle', cle: 'c7', titre: 'Je vérifie mon PDF', items: [
-        'Plan du RDC au **1:50**, coté : chaîne **600 · 900 · 3900**, totales **5400** et **3900**, intérieures **5000** et **3500**.',
+        'Plan du RDC au **1:50**, coté : chaîne **0.60 · 0.90 · 3.90**, totales **5.40** et **3.90**, intérieures **5.00** et **3.50**.',
         'Une **coupe** par la porte au 1:50, et une **3D**.',
         'Une **feuille A3** avec un cartouche rempli (nom, classe, titre, date).',
-        'Le **PDF** est exporté, et le mur du bas mesure **108 mm** au réglet.'] },
+        'Le **PDF** est exporté, et le mur du bas mesure **108 mm** (10,8 cm) au réglet.'] },
     ],
 
     // ---------- séance 8 : le projet ----------
@@ -1875,24 +1882,24 @@ const DONNEES = {
           corr: '17,50 × 2,70 = **47,25 m³**.' },
         { id: 'q3', titre: 'Contrôle 3 · Le toit', faire: ['Sélectionnez le toit, lisez **Surface** dans Propriétés.'],
           q: 'Surface du toit :', unite: 'm²', rep: 27, tol: .01,
-          corr: '6,00 × 4,50 = **27,00 m²** (débord de 300 mm).' },
+          corr: '6,00 × 4,50 = **27,00 m²** (débord de 0,30 m).' },
         { id: 'q4', titre: 'Contrôle 4 · La hauteur des murs', faire: ['Sélectionnez un mur, lisez **Hauteur non contrainte** (grisée : elle est calculée).'],
-          q: 'Hauteur des murs :', unite: 'mm', rep: 2700, tol: .5,
-          corr: '**2700 mm**, du RDC au niveau Toiture.' },
+          q: 'Hauteur des murs :', unite: 'm', rep: 2.7, tol: .005,
+          corr: '**2,70 m**, du RDC au niveau Toiture.' },
         { id: 'q5', titre: 'Contrôle 5 · La fenêtre', faire: ['Sélectionnez la fenêtre, lisez **Hauteur de l’appui** et la hauteur du type.'],
-          q: 'Hauteur du haut de la fenêtre par rapport au sol :', unite: 'mm', rep: 2100, tol: .5,
-          corr: '1100 + 1000 = **2100 mm** (Revit l’affiche aussi : « Hauteur sous linteau »).' },
+          q: 'Hauteur du haut de la fenêtre par rapport au sol :', unite: 'm', rep: 2.1, tol: .005,
+          corr: '1,10 + 1,00 = **2,10 m** (Revit l’affiche aussi : « Hauteur sous linteau »).' },
         { id: 'q6', titre: 'Contrôle 6 · Les quantités', faire: ['Ouvrez les nomenclatures des portes et des fenêtres.'],
           q: 'Nombre total de portes et de fenêtres :', unite: 'objets', rep: 2, tol: .1,
           corr: '**2** : une porte, une fenêtre. Si vous en comptez plus, un objet est en double (souvent posé deux fois au même endroit).' },
       ] },
       { type: 'controle', cle: 'c8', titre: 'La grille de rendu (auto-évaluation)', items: [
-        '**Projet** : gabarit architectural, unités en mm, fichier .rvt nommé correctement.',
-        '**Niveaux** : RDC ±0 et Toiture +2700.',
-        '**Murs** : type Bloc béton 200, Nu fini extérieur, de RDC à Toiture, intérieur 5000 × 3500.',
-        '**Ouvertures** : porte 900 × 2150 à 600 mm, fenêtre 1200 × 1000 centrée, appui 1100.',
-        '**Arceaux** : 6, tous les 700 mm, sans « Limite de pièce ».',
-        '**Sol et toit** : sol 17,50 m², toit plat, débord 300, murs attachés.',
+        '**Projet** : gabarit architectural, unités en mètres à 2 décimales, fichier .rvt nommé correctement.',
+        '**Niveaux** : RDC à 0 et Toiture à 2.70.',
+        '**Murs** : type Bloc béton 20, Nu fini extérieur, de RDC à Toiture, intérieur 5.00 × 3.50.',
+        '**Ouvertures** : porte 0,90 × 2,15 m à 0,60 m, fenêtre 1,20 × 1,00 m centrée, appui à 1,10 m.',
+        '**Arceaux** : 6, tous les 0,70 m, sans « Limite de pièce ».',
+        '**Sol et toit** : sol 17,50 m², toit plat, débord 0,30 m, murs attachés.',
         '**Pièce et nomenclatures** : LOCAL VÉLOS 17,50 m², tableaux portes, fenêtres, pièces.',
         '**Feuille** : A3, plan 1:50 coté, coupe, 3D, cartouche rempli, PDF rendu.'] },
       { type: 'titre', titre: 'Ranger les outils' },
@@ -1917,7 +1924,7 @@ const DONNEES = {
       ] },
       { type: 'missions-plus', titre: 'Pour aller plus loin', items: [
         'Changez le toit plat en **toit à une pente** de 10 % : cochez **Inclinaison** sur un seul bord.',
-        'Créez un type de mur **composé** : enduit 15 + bloc béton 200 + isolant 100 + plaque de plâtre 13. Que devient la surface de la pièce ?',
+        'Créez un type de mur **composé** : enduit 0.015 + bloc béton 0.20 + isolant 0.10 + plaque de plâtre 0.013 (Revit arrondit à l’affichage mais garde la valeur tapée). Que devient la surface de la pièce ?',
         'Exportez la maquette en **IFC** (Fichier › Exporter › IFC) et ouvrez-la dans un visualiseur IFC ou dans BIM Éducation.',
         'Ajoutez sur la feuille l’**élévation Sud** et une **vue 3D coupée** (case **Zone de coupe** dans ses Propriétés).'] },
     ],
@@ -1926,7 +1933,7 @@ const DONNEES = {
     9: [
       { type: 'phrase', titre: 'À retenir', texte: 'Dans Revit, on **construit une maquette** au lieu de dessiner des traits : des **niveaux** qui pilotent les hauteurs, des **objets** typés (murs, portes, sols, toits) posés en vraie grandeur, des **familles** et des **types** qu’on duplique plutôt que de les casser. Plan, coupe, 3D, **quantités** et **feuilles** sont des **vues** de cette maquette : on modifie une fois, tout suit.' },
       { type: 'tableau', titre: 'Les outils de base', entetes: ['Outil', 'Raccourci', 'Où', 'À retenir'], lignes: [
-        ['Unités du projet', 'UN', 'Gérer', 'Longueurs en millimètres'],
+        ['Unités du projet', 'UN', 'Gérer', 'Longueurs en mètres, 2 décimales'],
         ['Niveau', 'LL', 'Architecture (dans une élévation)', 'Les murs s’y contraignent'],
         ['Mur', 'WA', 'Architecture', 'Type, ligne de justification, Hauteur : niveau ; sens des aiguilles'],
         ['Porte · Fenêtre', 'DR · WN', 'Architecture', 'Hébergées par un mur ; dupliquer le type ; hauteur de l’appui'],
@@ -1977,8 +1984,8 @@ const DONNEES = {
   conclusion: {
     consigne: 'Répondez aux quatre questions de l’architecte. Pour chaque réponse, citez les outils et les réglages de Revit que vous utilisez.',
     reponses: [
-      { q: 'Des murs de 20 cm et 5,00 × 3,50 m à l’intérieur ?', r: 'Un **type de mur** « Bloc béton 200 » (une couche de 200 mm), tracé en **Nu fini : extérieur** sur 5 400 × 3 900 tapés au clavier, dans le sens des aiguilles d’une montre. L’intérieur fait alors **5 000 × 3 500**, vérifié par une **cote alignée** et par la surface de la **pièce** (17,50 m²).' },
-      { q: 'Que faut-il redessiner si la hauteur ou la porte change ?', r: '**Rien** : les murs sont **contraints au niveau Toiture**, il suffit de changer l’altitude du niveau. La porte est un **type** (900 × 2150) : on modifie ou on duplique le type, la porte change en plan, en coupe, en 3D et dans la nomenclature.' },
+      { q: 'Des murs de 0,20 m et 5,00 × 3,50 m à l’intérieur ?', r: 'Un **type de mur** « Bloc béton 20 » (une couche de 0,20 m), tracé en **Nu fini : extérieur** sur 5,40 × 3,90 m tapés au clavier, dans le sens des aiguilles d’une montre. L’intérieur fait alors **5,00 × 3,50 m**, vérifié par une **cote alignée** et par la surface de la **pièce** (17,50 m²).' },
+      { q: 'Que faut-il redessiner si la hauteur ou la porte change ?', r: '**Rien** : les murs sont **contraints au niveau Toiture**, il suffit de changer l’altitude du niveau. La porte est un **type** (90 x 215) : on modifie ou on duplique le type, la porte change en plan, en coupe, en 3D et dans la nomenclature.' },
       { q: 'D’où viennent la surface et le nombre d’ouvertures ?', r: 'De la **maquette** : la **pièce** calcule surface (17,50 m²), périmètre (17,00 m) et volume (47,25 m³) ; les **nomenclatures** comptent les portes (1) et les fenêtres (1) et se mettent à jour seules.' },
       { q: 'Comment produire le PDF ?', r: 'Des **vues** réglées au **1:50** (plan coté, coupe) et une **3D**, posées sur une **feuille A3** avec un **cartouche** rempli, puis **Fichier › Exporter › PDF** à 100 %. Les cotes sont liées aux murs : le dossier reste juste si la maquette change.' },
     ],
@@ -1989,15 +1996,15 @@ const DONNEES = {
       explication: 'Toutes les vues (plan, coupe, 3D, nomenclature) regardent la même maquette.' },
     { atelier: 2, question: 'On crée un niveau dans…', options: ['une vue en plan', 'une élévation ou une coupe', 'une nomenclature', 'la palette Propriétés'], bonne: 1,
       explication: 'Les niveaux sont des lignes horizontales : on les voit et on les crée en élévation ou en coupe.' },
-    { atelier: 3, question: 'Un rectangle de 6 000 × 4 000 tracé en « Nu fini : extérieur », murs de 200 : dimensions intérieures ?', options: ['6 000 × 4 000', '5 800 × 3 800', '5 600 × 3 600', '6 400 × 4 400'], bonne: 2,
-      explication: 'On retire deux épaisseurs : 6000 − 400 et 4000 − 400.' },
+    { atelier: 3, question: 'Un rectangle de 6,00 × 4,00 m tracé en « Nu fini : extérieur », murs de 0,20 m : dimensions intérieures ?', options: ['6,00 × 4,00 m', '5,80 × 3,80 m', '5,60 × 3,60 m', '6,40 × 4,40 m'], bonne: 2,
+      explication: 'On retire deux épaisseurs : 6,00 − 0,40 et 4,00 − 0,40.' },
     { atelier: 3, question: 'Pourquoi contraindre un mur « jusqu’au niveau Toiture » ?', options: ['Pour qu’il soit plus solide', 'Pour qu’il suive le niveau si son altitude change', 'Pour l’imprimer', 'Pour lui donner une couleur'], bonne: 1,
       explication: 'La hauteur est calculée entre les deux niveaux : on change le niveau, tous les murs suivent.' },
     { atelier: 4, question: 'Vous voulez une seule porte plus large que les autres. Que faites-vous ?', options: ['Modifier la largeur du type existant', 'Dupliquer le type, régler sa largeur et l’affecter à cette porte', 'Redessiner la porte en lignes', 'Changer l’échelle de la vue'], bonne: 1,
       explication: 'Modifier le type changerait toutes les portes de ce type.' },
     { atelier: 4, question: 'Une fenêtre est un objet « hébergé » : cela veut dire…', options: ['qu’elle est stockée sur un serveur', 'qu’elle se pose dans un mur, le perce et le suit', 'qu’elle n’apparaît qu’en 3D', 'qu’elle n’a pas de type'], bonne: 1,
       explication: 'Son hôte est le mur : supprimer le mur supprime la fenêtre.' },
-    { atelier: 5, question: 'Toit plat de 5 000 × 4 000 hors murs, débord de 500 mm. Surface du toit ?', options: ['20 m²', '24 m²', '30 m²', '36 m²'], bonne: 2,
+    { atelier: 5, question: 'Toit plat de 5,00 × 4,00 m hors murs, débord de 0,50 m. Surface du toit ?', options: ['20 m²', '24 m²', '30 m²', '36 m²'], bonne: 2,
       explication: '(5,00 + 1,00) × (4,00 + 1,00) = 6 × 5 = 30 m².' },
     { atelier: 6, question: 'La surface d’une pièce Revit est calculée…', options: ['à la main par l’élève', 'par la maquette, à partir des murs qui la délimitent', 'par la feuille', 'par l’export PDF'], bonne: 1,
       explication: 'Les murs sont des éléments de délimitation : la pièce en déduit surface, périmètre et volume.' },
@@ -2602,7 +2609,7 @@ const arceaux = R => LOC.arceaux.map(x => arceau(R, x)).join('');
 // une cote AutoCAD : lignes d'attache, ligne de cote, obliques, texte au-dessus
 function coteCAO(R, x1, y1, x2, y2, d, c = 'tr', ct = 't-r', k = 0, texte) {
   const hor = y1 === y2 || Math.abs(y1 - y2) < Math.abs(x1 - x2);
-  let s = '', t = texte ?? String(Math.round(hor ? Math.abs(x2 - x1) : Math.abs(y2 - y1)));
+  let s = '', t = texte ?? ((hor ? Math.abs(x2 - x1) : Math.abs(y2 - y1)) / 1000).toFixed(2);   // cotes en mètres, comme à l’écran de Revit
   if (hor) {
     const yc = R.Y(y1 + d), g = d < 0 ? -1 : 1;
     s += P(seg(R.X(x1), R.Y(y1) - g * 3, R.X(x1), yc - g * 5) + seg(R.X(x2), R.Y(y2) - g * 3, R.X(x2), yc - g * 5), 't2', k);
@@ -2628,9 +2635,17 @@ const C30 = Math.cos(Math.PI / 6), S30 = .5;
 const iso = (S, ox, oy) => (x, y, z) => [ox + (x + y) * C30 * S, oy - ((y - x) * S30 + z) * S];
 const face = (pr, pts) => poly(pts.map(p => pr(...p)));
 const H_MUR = 2700;
+// la tête de niveau du gabarit français : la pointe du triangle bleu touche le trait, l'altitude au-dessus, le nom au-dessous
+function teteNiveau(x, y, nom, alt, k = 0, a = 13) {
+  return A(poly([[x - a, y - a], [x, y - a], [x, y]]), 'niv-f', k)
+    + P(seg(x, y, x, y - 2 * a) + seg(x - a, y - a, x + 4 * a, y - a), 'niv-t', k)
+    + T(f1(x + .45 * a), f1(y - 1.3 * a), alt, 'niv-alt', k + 1, 'start') + T(f1(x + .45 * a), f1(y - .1 * a), nom, 'niv-nom', k + 1, 'start');
+}
 function maquette3D(pr, o = {}) {
   const H = o.H || H_MUR, k = o.k || 0;
+  const NIV = [[0, 'RDC', '0'], [H, 'Toiture', (H / 1000).toFixed(2)]], bouts = z => [pr(-500, -500, z), pr(6000, -500, z), pr(6000, 4700, z)];
   let g = '';
+  if (o.niv) NIV.forEach(([z]) => { g += F(ligne(bouts(z)), 'niv-l', '12 7 3 7', k); });   // les traits de niveau d'abord : la maquette passe devant
   // façade Sud (y = 0) et façade Est (x = 5400), avec leurs baies
   g += A(face(pr, [[0, 0, 0], [5400, 0, 0], [5400, 0, H], [0, 0, H]]), 'f-g', k) + A(face(pr, [[5400, 0, 0], [5400, 3900, 0], [5400, 3900, H], [5400, 0, H]]), 'f-p', k);
   g += A(face(pr, [[600, 0, 0], [1500, 0, 0], [1500, 0, 2150], [600, 0, 2150]]), o.porteSel ? 'f-r' : 'f-o', k + 1)
@@ -2644,6 +2659,7 @@ function maquette3D(pr, o = {}) {
   } else {
     g += P(face(pr, [[0, 0, H], [5400, 0, H], [5400, 3900, H], [0, 3900, H]]) + face(pr, [[200, 200, H], [5200, 200, H], [5200, 3700, H], [200, 3700, H]]), 't', k + 3);
   }
+  if (o.niv) NIV.forEach(([z, nom, alt]) => { const [bx, by] = bouts(z)[2]; g += teteNiveau(bx, by, nom, alt, k + 6); });
   return g;
 }
 
@@ -2658,18 +2674,17 @@ function coupeLocal(R, H, o = {}) {
   g += bande(R.X(-300), R.Y(H + 200), R.X(4200), R.Y(H), 'h-beton', 't', k + 2);
   g += P(R2(R, 1350, 1100, 2550, 2100), 't2', k + 2) + P(L(R, 1950, 1100, 1950, 2100), 't2', k + 2);   // la fenêtre du mur Est, vue au fond
   if (o.niveaux !== false) {
-    const tete = (z, nom, alt, c, ct) => F(L(R, -900, z, 4500, z), c, '14 4 3 4', k + 3) + A(rond(R.X(-900), R.Y(z), 6), 'f-p', k + 3) + P(rond(R.X(-900), R.Y(z), 6), c, k + 3)
-      + T(R.X(-900) - 10, R.Y(z) - 8, nom, 'petit ' + ct, k + 4, 'end') + T(R.X(-900) - 10, R.Y(z) + 8, alt, 'petit ' + ct, k + 4, 'end');
-    g += tete(0, 'RDC', '±0,000', 'tv', 't-v') + tete(H, 'Toiture', '+' + nfr(H / 1000, 3), 'tv', 't-v');
+    const tete = (z, nom, alt) => F(L(R, -900, z, 4650, z), 'niv-l', '12 7 3 7', k + 3) + teteNiveau(R.X(4650), R.Y(z), nom, alt, k + 4);
+    g += tete(0, 'RDC', '0') + tete(H, 'Toiture', (H / 1000).toFixed(2));
   }
   return g;
 }
 
 /* ---------- l'accueil : une maquette, quatre vues ---------- */
-const R_HP = repereCAO(.07, 118, 328), PR_H = iso(.042, 110, 250), R_HC = repereCAO(.065, 175, 300);
+const R_HP = repereCAO(.07, 118, 328), PR_H = iso(.042, 90, 236), R_HC = repereCAO(.065, 175, 300);
 function baseHero() { return T(552, 392, 'local vélos · une seule maquette Revit', 'p2-surf t-g', 1, 'end'); }
 function tableauHero(k = 0) {
-  const lignes = [['Catégorie', 'Type / nom', 'Quantité'], ['Portes', '900 × 2150', '1'], ['Fenêtres', '1200 × 1000', '1'], ['Pièces', 'LOCAL VÉLOS', '17,50 m²'], ['Sols', 'Sol 200', '17,50 m²'], ['Toits', 'Toit plat', '27,00 m²'], ['Murs', 'Bloc béton 200', '4']];
+  const lignes = [['Catégorie', 'Type / nom', 'Quantité'], ['Portes', '90 x 215', '1'], ['Fenêtres', '120 x 100', '1'], ['Pièces', 'LOCAL VÉLOS', '17,50 m²'], ['Sols', 'Sol 20', '17,50 m²'], ['Toits', 'Toit plat', '27,00 m²'], ['Murs', 'Bloc béton 20', '4']];
   let g = A(poly(rect(60, 70, 500, 70 + 36 * lignes.length)), 'f-p', k) + P(poly(rect(60, 70, 500, 70 + 36 * lignes.length)), 't', k);
   lignes.forEach((l, i) => {
     const y = 70 + 36 * i;
@@ -2684,7 +2699,7 @@ function vueHero(id) {
     return hachuresMurs(R, 0) + P(mursOuverts(R), 'ac-mur', 1) + P(fenetre(R) + porte(R), 'tb', 2) + P(arceaux(R), 'tv', 2)
       + T(R.X(3200), R.Y(1500), 'LOCAL VÉLOS', 'sigle t-o', 3) + T(R.X(3200), R.Y(1500) + 18, '17,50 m²', 'petit t-o', 3) + cotesLocal(R, 4);
   }
-  if (id === '3d') return maquette3D(PR_H, { toit: true });
+  if (id === '3d') return maquette3D(PR_H, { toit: true, niv: true });
   if (id === 'coupe') return coupeLocal(R_HC, H_MUR) + T(40, 392, 'COUPE AA · par la porte', 'petit t-g', 5, 'start');
   return tableauHero(0);
 }
@@ -2693,25 +2708,25 @@ function initHero() { return vitrine({ items: DONNEES.vues, base: baseHero, vue:
 /* ---------- séance 2 : les niveaux pilotent les murs ---------- */
 SCENES.niveaux = el => sceneCurseur(el, {
   viewBox: '0 0 560 330', aria: 'Régler l’altitude du niveau Toiture',
-  curseur: { nom: 'Niveau Toiture', min: 2500, max: 3500, pas: 100, val: 2700, fmt: v => '+' + nfr(v / 1000, 3) + ' m', aria: 'Altitude du niveau Toiture' },
+  curseur: { nom: 'Niveau Toiture', min: 2500, max: 3500, pas: 100, val: 2700, fmt: v => nfr(v / 1000, 2) + ' m', aria: 'Altitude du niveau Toiture' },
   dessin: E => {
     const R = repereCAO(.06, 200, 285);
-    return coupeLocal(R, E.v) + coteCAO(R, 3900, 0, 3900, E.v, 900, 'tr', 't-r', 5);
+    return coupeLocal(R, E.v) + coteCAO(R, 0, 0, 0, E.v, -700, 'tr', 't-r', 5);
   },
-  texte: E => `<p>Niveau Toiture à <b>+${nfr(E.v / 1000, 3)} m</b> : les murs, contraints « jusqu’au niveau Toiture », mesurent <b>${nfr(E.v, 0)} mm</b> sans qu’on les touche. Le volume du local passe à <b>${nfr(17.5 * E.v / 1000, 2)} m³</b>. ${E.v === 2700 ? 'C’est la valeur du projet.' : ''}</p>`,
+  texte: E => `<p>Niveau Toiture à <b>${nfr(E.v / 1000, 2)} m</b> : les murs, contraints « jusqu’au niveau Toiture », mesurent <b>${nfr(E.v / 1000, 2)} m</b> sans qu’on les touche. Le volume du local passe à <b>${nfr(17.5 * E.v / 1000, 2)} m³</b>. ${E.v === 2700 ? 'C’est la valeur du projet.' : ''}</p>`,
 });
 
 /* ---------- séance 3 : la ligne de justification ---------- */
 const R_JU = repereCAO(.058, 120, 330);
 const JUSTIF = [
-  { id: 'ext', nom: 'Nu fini : extérieur', d: 0, texte: 'Le trait cliqué est la **face extérieure** : le mur se met **à l’intérieur**. Rectangle de 5 400 × 3 900 → intérieur **5 000 × 3 500**. C’est le bon réglage pour le local.' },
-  { id: 'axe', nom: 'Axe du mur', d: 100, texte: 'Le trait cliqué est l’**axe** : le mur déborde de **100 mm** de chaque côté. Intérieur **5 200 × 3 700**, extérieur 5 600 × 4 100. Pratique quand on part d’un plan d’axes.' },
-  { id: 'int', nom: 'Nu fini : intérieur', d: 200, texte: 'Le trait cliqué est la **face intérieure** : le mur se met **à l’extérieur**. Intérieur **5 400 × 3 900**, extérieur 5 800 × 4 300.' },
+  { id: 'ext', nom: 'Nu fini : extérieur', d: 0, texte: 'Le trait cliqué est la **face extérieure** : le mur se met **à l’intérieur**. Rectangle de 5,40 × 3,90 m → intérieur **5,00 × 3,50 m**. C’est le bon réglage pour le local.' },
+  { id: 'axe', nom: 'Axe du mur', d: 100, texte: 'Le trait cliqué est l’**axe** : le mur déborde de **0,10 m** de chaque côté. Intérieur **5,20 × 3,70 m**, extérieur 5,60 × 4,10 m. Pratique quand on part d’un plan d’axes.' },
+  { id: 'int', nom: 'Nu fini : intérieur', d: 200, texte: 'Le trait cliqué est la **face intérieure** : le mur se met **à l’extérieur**. Intérieur **5,40 × 3,90 m**, extérieur 5,80 × 4,30 m.' },
 ];
 SCENES.justif = el => sceneChoix(el, {
   viewBox: '0 0 560 380', aria: 'Choisir une ligne de justification', depart: 'ext',
   items: JUSTIF.map(j => ({ id: j.id, nom: j.nom, texte: j.texte })),
-  base: () => T(R_JU.X(2700), R_JU.Y(3900) - 32, 'trait cliqué : 5 400 × 3 900', 'petit t-r', 0),
+  base: () => T(R_JU.X(2700), R_JU.Y(3900) - 32, 'trait cliqué : 5.40 × 3.90', 'petit t-r', 0),
   vue: id => {
     if (!id) return '';
     const j = JUSTIF.find(x => x.id === id), R = R_JU, e = j.d, i0 = 200 - e;
@@ -2726,7 +2741,7 @@ SCENES.justif = el => sceneChoix(el, {
 const NIV_FAM = [
   { id: 'cat', nom: 'Catégorie', r: [30, 30, 210, 70], t: 'Portes', texte: 'La **catégorie** : la grande classe d’objets (Murs, Portes, Fenêtres, Sols…). Elle décide de la **visibilité** (VG) et des **nomenclatures**. On ne la crée pas.' },
   { id: 'fam', nom: 'Famille', r: [30, 110, 210, 150], t: 'Porte simple (.rfa)', texte: 'La **famille** : un modèle d’objet, avec sa géométrie et ses paramètres. On la **charge** depuis la bibliothèque (Insérer › Charger la famille).' },
-  { id: 'type', nom: 'Type', r: [30, 190, 210, 230], t: '900 × 2150', texte: 'Le **type** : une variante chiffrée de la famille (900 × 2150, 800 × 2150…). On le **duplique** pour en créer un nouveau. Ses paramètres valent pour **toutes** les portes de ce type.' },
+  { id: 'type', nom: 'Type', r: [30, 190, 210, 230], t: '90 x 215', texte: 'Le **type** : une variante chiffrée de la famille (90 x 215, 80 x 215…). On le **duplique** pour en créer un nouveau. Ses paramètres valent pour **toutes** les portes de ce type.' },
   { id: 'occ', nom: 'Occurrence', r: [30, 270, 210, 310], t: 'la porte du local vélos', texte: 'L’**occurrence** : chaque porte **posée** dans la maquette. Ses paramètres (niveau, marque, commentaires) ne valent **que pour elle**.' },
 ];
 SCENES.famille = el => sceneChoix(el, {
@@ -2738,7 +2753,7 @@ SCENES.famille = el => sceneChoix(el, {
       g += A(poly(rect(...n.r)), 'f-p', i) + P(poly(rect(...n.r)), 't', i) + T(n.r[0] + 12, n.r[1] + 17, n.nom.toUpperCase(), 'mini t-g', i, 'start') + T(n.r[0] + 12, n.r[1] + 33, n.t, 'petit', i, 'start');
       if (i) g += P(fleche(120, NIV_FAM[i - 1].r[3] + 2, 120, n.r[1] - 3, 7), 't2', i);
     });
-    g += P(poly(rect(240, 190, 400, 230)), 't2', 2) + T(252, 214, '800 × 2150', 'petit t-g', 2, 'start') + F(seg(210, 210, 240, 210.5), 't2', '3 3', 2);
+    g += P(poly(rect(240, 190, 400, 230)), 't2', 2) + T(252, 214, '80 x 215', 'petit t-g', 2, 'start') + F(seg(210, 210, 240, 210.5), 't2', '3 3', 2);
     const R = repereCAO(.09, 430, 300);
     g += P(L(R, 0, 0, 0, 2150) + L(R, 900, 0, 900, 2150) + L(R, 0, 2150, 900, 2150), 't', 4) + P(L(R, 60, 0, 60, 2090) + L(R, 840, 0, 840, 2090) + L(R, 60, 2090, 840, 2090), 't2', 4) + A(rond(R.X(760), R.Y(1050), 4), 'f-n', 4);
     return g;
@@ -2753,7 +2768,7 @@ SCENES.famille = el => sceneChoix(el, {
 /* ---------- séance 5 : le débord du toit ---------- */
 SCENES.toit = el => sceneCurseur(el, {
   viewBox: '0 0 560 400', aria: 'Régler le débord du toit',
-  curseur: { nom: 'Débord', min: 0, max: 600, pas: 50, val: 300, fmt: v => v + ' mm', aria: 'Débord de toit' },
+  curseur: { nom: 'Débord', min: 0, max: 600, pas: 50, val: 300, fmt: v => nfr(v / 1000, 2) + ' m', aria: 'Débord de toit' },
   dessin: E => {
     const R = repereCAO(.065, 105, 330), d = E.v;
     return A(R2(R, -d, -d, 5400 + d, 3900 + d), 'f-o', 0) + P(R2(R, -d, -d, 5400 + d, 3900 + d), 'to ac-epais', 1)
@@ -2761,7 +2776,7 @@ SCENES.toit = el => sceneCurseur(el, {
       + coteCAO(R, -d, 3900 + d, 5400 + d, 3900 + d, 350, 'to', 't-o', 3) + coteCAO(R, 5400 + d, -d, 5400 + d, 3900 + d, 400, 'to', 't-o', 3)
       + T(R.X(2700), R.Y(1950), 'TOIT PLAT', 'sigle t-o', 4) + T(R.X(2700), R.Y(1950) + 20, nfr((5400 + 2 * d) * (3900 + 2 * d) / 1e6, 2) + ' m²', 'petit t-o', 4);
   },
-  texte: E => { const d = E.v, a = (5400 + 2 * d) / 1000, b = (3900 + 2 * d) / 1000; return `<p>Débord de <b>${d} mm</b> : le toit mesure <b>${nfr(a, 2)} × ${nfr(b, 2)} m</b>, soit <b>${nfr(a * b, 2)} m²</b>. ${d === 300 ? 'C’est le toit du local vélos.' : d === 0 ? 'Sans débord, le toit s’arrête au nu extérieur des murs : la façade n’est pas protégée de la pluie.' : ''}</p>`; },
+  texte: E => { const d = E.v, a = (5400 + 2 * d) / 1000, b = (3900 + 2 * d) / 1000; return `<p>Débord de <b>${nfr(d / 1000, 2)} m</b> : le toit mesure <b>${nfr(a, 2)} × ${nfr(b, 2)} m</b>, soit <b>${nfr(a * b, 2)} m²</b>. ${d === 300 ? 'C’est le toit du local vélos.' : d === 0 ? 'Sans débord, le toit s’arrête au nu extérieur des murs : la façade n’est pas protégée de la pluie.' : ''}</p>`; },
 });
 
 /* ---------- séance 6 : un objet, toutes les vues ---------- */
@@ -2770,8 +2785,8 @@ SCENES.vues = el => sceneChoix(el, {
   viewBox: '0 0 590 420', aria: 'Choisir une vue de la maquette', depart: 'plan',
   items: [
     { id: 'plan', nom: 'Vue en plan', texte: 'En **plan**, la porte est dessinée par son vantail et son arc. Cliquez-la : elle est sélectionnée **dans toutes les vues** ouvertes.' },
-    { id: 'coupe', nom: 'Coupe', texte: 'En **coupe**, on voit la **baie** de 2 150 de haut dans le mur coupé, et le **linteau** au-dessus.' },
-    { id: 'v3d', nom: '3D', texte: 'En **3D**, la porte perce la façade Sud. Changez son type en 800 × 2150 : la baie rétrécit ici aussi.' },
+    { id: 'coupe', nom: 'Coupe', texte: 'En **coupe**, on voit la **baie** de 2,15 m de haut dans le mur coupé, et le **linteau** au-dessus.' },
+    { id: 'v3d', nom: '3D', texte: 'En **3D**, la porte perce la façade Sud. Changez son type en 80 x 215 : la baie rétrécit ici aussi.' },
     { id: 'tab', nom: 'Nomenclature', texte: 'Dans la **nomenclature des portes**, la même porte est une **ligne** : type, largeur, hauteur. Modifier la largeur dans le tableau modifie la maquette.' },
   ],
   base: () => {
@@ -2785,7 +2800,7 @@ SCENES.vues = el => sceneChoix(el, {
     let g = P(mursOuverts(Rp), 'ac-mur', 0) + P(fenetre(Rp), 'tb', 0) + P(porte(Rp), 'tr ac-epais', 1);
     g += coupeLocal(Rc, H_MUR, { porteSel: true, niveaux: false, k: 0 });
     g += maquette3D(pr, { porteSel: true, k: 0 });
-    const t = [['Type', 'Largeur', 'Hauteur'], ['900 × 2150', '900', '2150']];
+    const t = [['Type', 'Largeur', 'Hauteur'], ['90 x 215', '0.90', '2.15']];
     t.forEach((l, i) => { const y = 250 + i * 34; g += (i ? A(poly(rect(312, y - 22, 558, y + 10)), 'f-r', 2) + P(poly(rect(312, y - 22, 558, y + 10)), 'tr', 2) : '') + T(320, y, l[0], 'petit' + (i ? '' : ' t-g'), 2, 'start') + T(470, y, l[1], 'petit' + (i ? '' : ' t-g'), 2, 'end') + T(550, y, l[2], 'petit' + (i ? '' : ' t-g'), 2, 'end'); });
     const r = CADRES_V[id];
     return g + P(poly(rect(r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3)), 'tr ac-epais', 3);
@@ -3445,7 +3460,7 @@ const rvRadio = (lib, on, ici) => `<div class="rvt-radio${ici ? ' ici' : ''}"><i
 const rvCoche = (lib, on, ici) => `<div class="rvt-coche${ici ? ' ici' : ''}"><i${on ? ' class="on"' : ''}></i><span>${lib}</span></div>`;
 const rvBureau = (...d) => `<div class="rvt-bureau">${d.join('')}</div>`;
 
-/* --- le plan du local : cotes réelles en mm, hors tout 5400 × 3900, murs de 200 --- */
+/* --- le plan du local : dessiné en mm (hors tout 5400 × 3900, murs de 200) ; les cotes s'affichent en mètres --- */
 const BLEU = '#1a66d6', ESQ = '#d21bc2';
 const P_ = (s, x0, y0) => ({ s, x: v => +(x0 + v * s).toFixed(1), y: v => +(y0 - v * s).toFixed(1) });
 const pRect = (P, x1, y1, x2, y2, a) => `<rect x="${P.x(x1)}" y="${P.y(y2)}" width="${+((x2 - x1) * P.s).toFixed(1)}" height="${+((y2 - y1) * P.s).toFixed(1)}" ${a}/>`;
@@ -3488,9 +3503,14 @@ const pFl = (d, c = '#ff4b3e') => {   // trait fléché : la pointe suit le dern
 /* --- le local en 3D (vue isométrique, en mètres) --- */
 function rvIso(o = {}) {
   const s = o.s || 44, cx = o.cx || 196, cy = o.cy || 96, H = 2.7;
-  const P = (x, y, z) => { const v = 3.9 - y; return `${(cx + (x - v) * .866 * s).toFixed(1)},${(cy + (x + v) * .5 * s - z * s).toFixed(1)}`; };
+  const XY = (x, y, z) => { const v = 3.9 - y; return [+(cx + (x - v) * .866 * s).toFixed(1), +(cy + (x + v) * .5 * s - z * s).toFixed(1)]; };
+  const P = (x, y, z) => XY(x, y, z).join(',');
   const q = (pts, f, extra = '') => `<polygon points="${pts.map(p => P(...p)).join(' ')}" fill="${f}" stroke="#222" stroke-width=".8" ${extra}/>`;
+  const NIV = [[0, 'RDC', '0'], [H, 'Toiture', '2.70']];
   let g = '';
+  if (o.niv) NIV.forEach(([z]) => {   // les deux niveaux en 3D : leurs traits d'abord, le bâtiment passe devant
+    g += `<polyline points="${[P(-.7, -.7, z), P(6.3, -.7, z), P(6.3, 4.5, z)].join(' ')}" fill="none" stroke="#a2a2a2" stroke-width="1" stroke-dasharray="12 7 2 7"/>`;
+  });
   if (!o.toit) {
     g += q([[.2, .2, 0], [5.2, .2, 0], [5.2, 3.7, 0], [.2, 3.7, 0]], '#d9c9a8');
     g += q([[.2, 3.7, 0], [5.2, 3.7, 0], [5.2, 3.7, H], [.2, 3.7, H]], '#c9cdd4') + q([[.2, .2, 0], [.2, 3.7, 0], [.2, 3.7, H], [.2, .2, H]], '#b6bbc4');
@@ -3503,10 +3523,18 @@ function rvIso(o = {}) {
     g += q([[-.3, -.3, H], [5.7, -.3, H], [5.7, -.3, H + .2], [-.3, -.3, H + .2]], '#8a94a1') + q([[5.7, -.3, H], [5.7, 4.2, H], [5.7, 4.2, H + .2], [5.7, -.3, H + .2]], '#737d8a');
     g += q([[-.3, -.3, H + .2], [5.7, -.3, H + .2], [5.7, 4.2, H + .2], [-.3, 4.2, H + .2]], '#a7b0bc');
   }
+  if (o.niv) NIV.forEach(([z, nom, val]) => { const [bx, by] = XY(6.3, 4.5, z); g += pTete(bx, by, nom, val, { a: 13 }); });
   return g;
 }
-/* --- une tête de niveau, comme en élévation --- */
-const pNiveau = (y, x1, x2, nom, val, o = {}) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#111" stroke-width=".8" stroke-dasharray="14 4 3 4"/><circle cx="${x2 + 9}" cy="${y}" r="8" fill="#fff" stroke="#111"/><path d="M${x2 + 9} ${y - 8}a8 8 0 0 1 8 8h-8zM${x2 + 9} ${y + 8}a8 8 0 0 1-8-8h8z" fill="#111"/>${o.iciNom ? `<rect x="${x2 + 19}" y="${y - 16}" width="${nom.length * 6.6 + 8}" height="14" fill="none" stroke="#ff4b3e" stroke-width="2.2" rx="2"/>` : ''}${o.iciVal ? `<rect x="${x2 + 19}" y="${y + 2}" width="34" height="14" fill="none" stroke="#ff4b3e" stroke-width="2.2" rx="2"/>` : ''}${pTxt(x2 + 22, y - 5, nom, { a: 'start', g: 1 })}${pTxt(x2 + 22, y + 13, val, { a: 'start', c: o.iciVal ? BLEU : '#111' })}`;
+/* --- une tête de niveau, comme dans le gabarit français : triangle bleu, altitude au-dessus, nom au-dessous ; (x, y) = la pointe, sur le trait --- */
+const pTete = (x, y, nom, val, o = {}) => {
+  const a = o.a || 14, sz = +(a * .84).toFixed(1), tx = +(x + a * .45).toFixed(1), yv = +(y - a * 1.3).toFixed(1), yn = +(y - a * .12).toFixed(1);
+  const txt = (ty, t, c) => `<text x="${tx}" y="${ty}" font-size="${sz}" fill="${c}" style="font-family:'Trebuchet MS','Segoe UI',sans-serif">${t}</text>`;
+  const ici = (ty, t) => `<rect x="${tx - 3}" y="${+(ty - sz + 1).toFixed(1)}" width="${+(t.length * sz * .56 + 8).toFixed(1)}" height="${+(sz + 3).toFixed(1)}" fill="none" stroke="#ff4b3e" stroke-width="2" rx="2"/>`;
+  return `<path d="M${x - a} ${y - a}H${x}V${y}Z" fill="#0038bd"/><path d="M${x} ${y}V${y - 2 * a}M${x - a} ${y - a}H${x + 4 * a}" stroke="#0038bd" stroke-width="1.1" fill="none"/>`
+    + (o.iciVal ? ici(yv, val) : '') + (o.iciNom ? ici(yn, nom) : '') + txt(yv, val, o.iciVal ? BLEU : '#7a7a7a') + txt(yn, nom, '#000080');
+};
+const pNiveau = (y, x1, x2, nom, val, o = {}) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#ababab" stroke-width="1" stroke-dasharray="12 8 2 8"/>${pTete(x2, y, nom, val, o)}`;
 
 /* =====================================================================
    LES ÉCRANS
@@ -3526,56 +3554,56 @@ const AX = {
   accueil: () => axEcran('l’écran d’accueil de Revit : à gauche, sous Modèles, le bouton Créer', `${rvTitre('Accueil', { f: '' })}<div class="rvt-accueil"><div><h6>Revit 2026</h6><h6>Modèles</h6><span class="l">Ouvrir…</span><span class="l ici">Créer…</span><h6>Familles</h6><span class="l">Ouvrir…</span><span class="l">Créer…</span></div><div><div style="padding:10px 12px 0;color:#cfd5df">Récent</div><div class="rvt-vignettes"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>`),
   nouveau: () => axEcran('la boîte Nouveau projet : fichier gabarit Gabarit architectural, créer un nouveau projet', rvBureau(rvDlg('Nouveau projet', `<b>Fichier gabarit</b><div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo ici">Gabarit architectural</span><span class="rvt-db">Parcourir…</span></div><b style="margin-top:5px">Créer un nouveau</b>${rvRadio('Projet', 1, 1)}${rvRadio('Gabarit de projet', 0)}`, [['OK', 'prim'], ['Annuler'], ['Aide']], 350)), null, 'rvt-clair'),
   enregistrer: () => axEcran('la boîte Enregistrer sous : nom NOM-Prenom-local-velos, fichier de projet .rvt', rvBureau(rvDlg('Enregistrer sous', `<div class="rvt-liste" style="height:74px"><div>📁 Bureau</div><div class="on">📁 Seconde EMNB</div><div>📁 Documents</div></div>${rvLig('Nom de fichier :', 'NOM-Prenom-local-velos', { ici: 1 })}${rvLig('Type de fichiers :', 'Fichiers de projet (*.rvt)', { combo: 1 })}`, [['Enregistrer', 'prim'], ['Annuler']], 390)), null, 'rvt-clair'),
-  unites: () => axEcran('la boîte Unités du projet : Longueur en millimètres', rvBureau(
+  unites: () => axEcran('la boîte Unités du projet : Longueur en mètres, 2 décimales', rvBureau(
     rvDlg('Unités', `${rvLig('Discipline :', 'Commun', { combo: 1 })}<table class="rvt-tab"><tr><th>Unités</th><th>Format</th></tr><tr><td>Angle</td><td>12.35°</td></tr><tr><td>Surface</td><td>1234.57 m²</td></tr><tr><td>Longueur</td><td class="ici">1234.57 [m]</td></tr><tr><td>Volume</td><td>1234.57 m³</td></tr></table>`, [['OK', 'prim'], ['Annuler']], 270),
-    rvDlg('Format', `<div style="color:#555">Unités : Longueur</div>${rvLig('Unités :', 'Millimètres', { combo: 1, ici: 1, w: 150 })}${rvLig('Arrondi :', '0 décimale', { combo: 1, w: 150 })}${rvLig('Symbole d’unité :', 'Aucun', { combo: 1, w: 150 })}`, [['OK', 'prim'], ['Annuler']], 280)), 'On clique le bouton **1234.57 [m]** en face de **Longueur** : la boîte **Format** s’ouvre.', 'rvt-clair'),
+    rvDlg('Format', `<div style="color:#555">Unités : Longueur</div>${rvLig('Unités :', 'Mètres', { combo: 1, ici: 1, w: 150 })}${rvLig('Arrondi :', '2 décimales', { combo: 1, ici: 1, w: 150 })}${rvLig('Symbole d’unité :', 'Aucun', { combo: 1, w: 150 })}`, [['OK', 'prim'], ['Annuler']], 280)), 'On clique le bouton **1234.57 [m]** en face de **Longueur** pour vérifier : **Mètres**, **2 décimales**.', 'rvt-clair'),
   arboElev: () => axEcran('l’Arborescence du projet, dossier Élévations ouvert, Élévation Sud', `${rvTitre('Plan d’étage: Niveau 0')}${rvCorps(rvPal(rvArbo(ARBO_BASE('elev', 'Sud')), 232), rvFen(pRepElev(368, 232).replace(/<g transform="translate\(184 216\)/, '<circle cx="184" cy="216" r="15" fill="none" stroke="#ff4b3e" stroke-width="2.4"/><g transform="translate(184 216)'), '0 0 368 232', { vues: ['Niveau 0'] }))}`, 'Double-cliquez **Elévation Sud** (le repère du bas, sur le plan).'),
-  renommer: () => axEcran('l’élévation Sud : on renomme Niveau 0 en RDC et on accepte de renommer les vues', `${rvTitre('Elévation: Elévation Sud')}${rvCorps(fenPleine(pNiveau(84, 30, 380, 'Niveau 1', '…') + pNiveau(200, 30, 380, 'RDC', '0', { iciNom: 1 }), 236, { vues: ['Elévation Sud'], extra: `<div style="position:absolute;left:70px;top:62px">${rvDlg('Revit', '<div style="padding:4px 0">Voulez-vous renommer les vues correspondantes ?</div>', [['Oui', 'prim ici'], ['Non']], 300)}</div>` }))}`, 'Le nom du niveau du bas, **Niveau 0**, a été remplacé par **RDC**.'),
-  toiture: () => axEcran('l’élévation : niveau RDC à 0 et niveau Toiture à 2700', `${rvTitre('Elévation: Elévation Sud')}${rvCorps(fenPleine(pNiveau(70, 30, 430, 'Toiture', '2700', { iciVal: 1, iciNom: 1 }) + pNiveau(196, 30, 430, 'RDC', '0') + pCote(120, 196, 120, 70, '2700', { temp: 1, saisie: 1, L: 36 }), 232, { vues: ['Elévation Sud'] }))}`, 'Cliquez le niveau du haut, puis sa **valeur** : tapez **2700** ; cliquez son nom : **Toiture**.'),
+  renommer: () => axEcran('l’élévation Sud : on renomme Niveau 0 en RDC et on accepte de renommer les vues', `${rvTitre('Elévation: Elévation Sud')}${rvCorps(fenPleine(pNiveau(84, 30, 400, 'Niveau 1', '3.00') + pNiveau(200, 30, 400, 'RDC', '0', { iciNom: 1 }), 236, { vues: ['Elévation Sud'], extra: `<div style="position:absolute;left:70px;top:62px">${rvDlg('Revit', '<div style="padding:4px 0">Voulez-vous renommer les vues correspondantes ?</div>', [['Oui', 'prim ici'], ['Non']], 300)}</div>` }))}`, 'Le nom du niveau du bas, **Niveau 0**, a été remplacé par **RDC**.'),
+  toiture: () => axEcran('l’élévation : niveau RDC à 0 et niveau Toiture à 2,70 m', `${rvTitre('Elévation: Elévation Sud')}${rvCorps(fenPleine(pNiveau(70, 30, 430, 'Toiture', '2.70', { iciVal: 1, iciNom: 1 }) + pNiveau(196, 30, 430, 'RDC', '0') + pCote(120, 196, 120, 70, '2.70', { temp: 1, saisie: 1, L: 30 }), 232, { vues: ['Elévation Sud'] }))}`, 'Cliquez le niveau du haut, puis sa **valeur** : tapez **2.70** ; cliquez son nom : **Toiture**.'),
   planRdc: () => axEcran('l’Arborescence : Plans d’étage ouverts, on ouvre le plan RDC', `${rvTitre('Plan d’étage: RDC')}${rvCorps(rvPal(rvArbo(ARBO_BASE('plans', 'RDC')), 232), rvFen(pRepElev(368, 232), '0 0 368 232', { vues: ['RDC'] }))}`),
   outilMur: () => axEcran('l’onglet Architecture, le bouton Mur', `${rvTitre('Plan d’étage: RDC')}${rvOnglets('Architecture')}${RUBAN.arch('mur')}${rvCorps(fenPleine(pRepElev(600, 150), 150, { vues: ['RDC'] }))}`),
-  murType: () => axEcran('les propriétés du type de mur : Dupliquer, puis le nom Bloc béton 200', rvBureau(
-    rvDlg('Propriétés du type', `${rvLig('Famille :', 'Famille système: Mur de base', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">Générique - Ext. 200 mm</span><span class="rvt-db ici">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td>Structure</td><td><span class="rvt-db">Modifier…</span></td></tr><tr><td>Fonction</td><td>Extérieur</td></tr><tr><td>Largeur</td><td>200</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 330),
-    rvDlg('Nom', `<span>Nom :</span><span class="rvt-in ici">Bloc béton 200</span>`, [['OK', 'prim'], ['Annuler']], 200)), null, 'rvt-clair'),
-  assemblage: () => axEcran('la boîte Modifier l’assemblage : une seule couche Structure de 200', rvBureau(rvDlg('Modifier l’assemblage', `<div>Famille : <b>Mur de base</b> · Type : <b>Bloc béton 200</b> · Épaisseur totale : <b>200</b></div><table class="rvt-tab"><tr><th></th><th>Fonction</th><th>Matériau</th><th>Épaisseur</th></tr><tr><td class="gris">1</td><td class="gris">Limite de la couche principale</td><td class="gris">Couches au-dessus</td><td class="gris">0</td></tr><tr><td>2</td><td class="ici">Structure [1]</td><td>&lt;Par catégorie&gt; …</td><td class="ici">200</td></tr><tr><td class="gris">3</td><td class="gris">Limite de la couche principale</td><td class="gris">Couches en dessous</td><td class="gris">0</td></tr></table><div><span class="rvt-db">Insérer</span> <span class="rvt-db">Supprimer</span></div>`, [['OK', 'prim'], ['Annuler'], ['Aide']], 500)), 'Une seule couche de fonction **Structure [1]**, épaisseur **200** ; le matériau se choisit avec le petit bouton **…**.', 'rvt-clair'),
-  optionsMur: () => axEcran('l’outil Mur actif : barre des options Hauteur Toiture, ligne de justification Nu fini Extérieur, Chaîne cochée', `${rvTitre('Plan d’étage: RDC')}${rvOnglets('', { ctx: 'Modifier | Placer Mur' })}${RUBAN.mur()}${rvOpt('Modifier | Placer Mur', rvVal('', 'Hauteur', { combo: 1, ici: 1 }), rvVal('', 'Toiture', { combo: 1, ici: 1 }), rvVal('Ligne de justification :', 'Nu fini: Extérieur', { combo: 1, ici: 1 }), rvCase('Chaîne', 1, 1))}${rvCorps(rvPal(rvProps({ famille: 'Mur de base', type: 'Bloc béton 200', cat: 'Nouveaux Murs', sections: [['Contraintes', [['Ligne de justification', 'Nu fini: Extérieur'], ['Contrainte inférieure', 'RDC'], ['Décalage inférieur', '0'], ['Contrainte supérieure', 'Jusqu’au niveau: Toiture'], ['Hauteur non contrainte', '2700', 'gris']]]] })), fenPlan(pRepElev(416, 150), { vb: '0 0 416 150' }))}${rvEtat('Cliquez pour saisir le point de départ du mur.')}`),
-  trace1: () => { const P = PLAN(.052, 150, 232); return axEcran('premier mur : du coin bas gauche vers le haut, cote temporaire 3900 tapée au clavier', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMur(P, 0, 0, 200, 3900, BLEU)}${pLig(P, 0, 0, 0, 3900, `stroke="${BLEU}" stroke-width="1.4" stroke-dasharray="5 3"`)}${pPoint(P.x(0), P.y(0))}${pCoteV(P, 0, 3900, -700, '3900', { temp: 1, ici: 1, L: 34 })}${pCurs(P.x(0), P.y(3900))}${pNum(P.x(0) - 16, P.y(0) + 4, 1)}${pFl(`M${P.x(520)} ${P.y(600)}V${P.y(3200)}`)}${pTxt(P.x(1500), P.y(1900), 'on part d’un coin, vers le haut,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(1500), P.y(1600), 'puis on tape 3900 et Entrée', { a: 'start', c: '#c2261c' })}`, 252, { vues: ['RDC'] }))}${rvEtat('Cliquez pour saisir le point d’arrivée du mur.')}`); },
-  trace2: () => { const P = PLAN(.052, 150, 230); return axEcran('les quatre murs tracés dans le sens des aiguilles d’une montre : haut, droite, bas, gauche', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMur(P, 0, 0, 200, 3900)}${pMur(P, 0, 3700, 5400, 3900)}${pMur(P, 5200, 0, 5400, 3900)}${pMur(P, 1800, 0, 5400, 200, BLEU)}${pPoint(P.x(0), P.y(0))}${pNum(P.x(-420), P.y(1950), 1)}${pNum(P.x(2700), P.y(4300), 2)}${pNum(P.x(5820), P.y(1950), 3)}${pNum(P.x(2700), P.y(-420), 4)}${pFl(`M${P.x(600)} ${P.y(2700)}V${P.y(3300)}H${P.x(2000)}`)}${pFl(`M${P.x(4800)} ${P.y(1500)}V${P.y(700)}H${P.x(3400)}`)}${pCoteH(P, 1800, 5400, 700, '3600', { temp: 1 })}${pCurs(P.x(1800), P.y(0))}${pTxt(P.x(2700), P.y(2000), 'dans le sens des aiguilles d’une montre', { c: '#c2261c', g: 1 })}`, 256, { vues: ['RDC'] }))}${rvEtat('Cliquez pour saisir le point d’arrivée du mur.')}`, 'Le 4ᵉ mur revient au point de départ : haut **3900**, droite **5400**, bas **3900**, gauche **5400**.'); },
-  coteInt: () => { const P = PLAN(.05, 72, 222); return axEcran('les cotes intérieures 5000 et 3500 posées avec la cote alignée', `${rvOnglets('Annoter')}${RUBAN.annoter('alignee')}${rvCorps(fenPleine(`${pMurs(P)}${pCoteH(P, 200, 5200, 1100, '5000', { ici: 1 })}${pCoteV(P, 200, 3700, 1300, '3500', { ici: 1 })}${pTxt(P.x(3300), P.y(2500), 'de face intérieure', { c: '#c2261c' })}${pTxt(P.x(3300), P.y(2200), 'à face intérieure', { c: '#c2261c' })}`, 242, { vues: ['RDC'] }))}`); },
-  vue3dMurs: () => axEcran('la vue 3D ouverte par la maison de la barre d’accès rapide : quatre murs de 2,70 m', `${rvTitre('Vue 3D: {3D}', { ici: 'maison' })}${rvCorps(fenPleine(rvIso({ s: 38, cx: 275, cy: 110 }), 296, { vues: ['{3D}', 'RDC'] }))}`),
-  porteType: () => axEcran('les propriétés du type de porte : largeur 900, hauteur 2150', rvBureau(rvDlg('Propriétés du type', `${rvLig('Famille :', 'Int. Simple', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">90 x 215</span><span class="rvt-db">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td class="gris" colspan="2">Cotes</td></tr><tr><td>Hauteur</td><td class="ici">2150</td></tr><tr><td>Largeur</td><td class="ici">900</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 340)), 'Type de départ : **Int. Simple**, **PP (0.73m x 2.04m)** ; le nouveau type s’appelle **90 x 215**.', 'rvt-clair'),
+  murType: () => axEcran('les propriétés du type de mur : Dupliquer, puis le nom Bloc béton 20', rvBureau(
+    rvDlg('Propriétés du type', `${rvLig('Famille :', 'Famille système: Mur de base', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">Générique - Ext. 200 mm</span><span class="rvt-db ici">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td>Structure</td><td><span class="rvt-db">Modifier…</span></td></tr><tr><td>Fonction</td><td>Extérieur</td></tr><tr><td>Largeur</td><td>0.20</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 330),
+    rvDlg('Nom', `<span>Nom :</span><span class="rvt-in ici">Bloc béton 20</span>`, [['OK', 'prim'], ['Annuler']], 200)), null, 'rvt-clair'),
+  assemblage: () => axEcran('la boîte Modifier l’assemblage : une seule couche Structure de 0,20 m', rvBureau(rvDlg('Modifier l’assemblage', `<div>Famille : <b>Mur de base</b> · Type : <b>Bloc béton 20</b> · Épaisseur totale : <b>0.20</b></div><table class="rvt-tab"><tr><th></th><th>Fonction</th><th>Matériau</th><th>Épaisseur</th></tr><tr><td class="gris">1</td><td class="gris">Limite de la couche principale</td><td class="gris">Couches au-dessus</td><td class="gris">0.00</td></tr><tr><td>2</td><td class="ici">Structure [1]</td><td>&lt;Par catégorie&gt; …</td><td class="ici">0.20</td></tr><tr><td class="gris">3</td><td class="gris">Limite de la couche principale</td><td class="gris">Couches en dessous</td><td class="gris">0.00</td></tr></table><div><span class="rvt-db">Insérer</span> <span class="rvt-db">Supprimer</span></div>`, [['OK', 'prim'], ['Annuler'], ['Aide']], 500)), 'Une seule couche de fonction **Structure [1]**, épaisseur **0.20** ; le matériau se choisit avec le petit bouton **…**.', 'rvt-clair'),
+  optionsMur: () => axEcran('l’outil Mur actif : barre des options Hauteur Toiture, ligne de justification Nu fini Extérieur, Chaîne cochée', `${rvTitre('Plan d’étage: RDC')}${rvOnglets('', { ctx: 'Modifier | Placer Mur' })}${RUBAN.mur()}${rvOpt('Modifier | Placer Mur', rvVal('', 'Hauteur', { combo: 1, ici: 1 }), rvVal('', 'Toiture', { combo: 1, ici: 1 }), rvVal('Ligne de justification :', 'Nu fini: Extérieur', { combo: 1, ici: 1 }), rvCase('Chaîne', 1, 1))}${rvCorps(rvPal(rvProps({ famille: 'Mur de base', type: 'Bloc béton 20', cat: 'Nouveaux Murs', sections: [['Contraintes', [['Ligne de justification', 'Nu fini: Extérieur'], ['Contrainte inférieure', 'RDC'], ['Décalage inférieur', '0.00'], ['Contrainte supérieure', 'Jusqu’au niveau: Toiture'], ['Hauteur non contrainte', '2.70', 'gris']]]] })), fenPlan(pRepElev(416, 150), { vb: '0 0 416 150' }))}${rvEtat('Cliquez pour saisir le point de départ du mur.')}`),
+  trace1: () => { const P = PLAN(.052, 150, 232); return axEcran('premier mur : du coin bas gauche vers le haut, cote temporaire 3.90 tapée au clavier', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMur(P, 0, 0, 200, 3900, BLEU)}${pLig(P, 0, 0, 0, 3900, `stroke="${BLEU}" stroke-width="1.4" stroke-dasharray="5 3"`)}${pPoint(P.x(0), P.y(0))}${pCoteV(P, 0, 3900, -700, '3.90', { temp: 1, ici: 1, L: 30 })}${pCurs(P.x(0), P.y(3900))}${pNum(P.x(0) - 16, P.y(0) + 4, 1)}${pFl(`M${P.x(520)} ${P.y(600)}V${P.y(3200)}`)}${pTxt(P.x(1500), P.y(1900), 'on part d’un coin, vers le haut,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(1500), P.y(1600), 'puis on tape 3.90 et Entrée', { a: 'start', c: '#c2261c' })}`, 252, { vues: ['RDC'] }))}${rvEtat('Cliquez pour saisir le point d’arrivée du mur.')}`); },
+  trace2: () => { const P = PLAN(.052, 150, 230); return axEcran('les quatre murs tracés dans le sens des aiguilles d’une montre : haut, droite, bas, gauche', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMur(P, 0, 0, 200, 3900)}${pMur(P, 0, 3700, 5400, 3900)}${pMur(P, 5200, 0, 5400, 3900)}${pMur(P, 1800, 0, 5400, 200, BLEU)}${pPoint(P.x(0), P.y(0))}${pNum(P.x(-420), P.y(1950), 1)}${pNum(P.x(2700), P.y(4300), 2)}${pNum(P.x(5820), P.y(1950), 3)}${pNum(P.x(2700), P.y(-420), 4)}${pFl(`M${P.x(600)} ${P.y(2700)}V${P.y(3300)}H${P.x(2000)}`)}${pFl(`M${P.x(4800)} ${P.y(1500)}V${P.y(700)}H${P.x(3400)}`)}${pCoteH(P, 1800, 5400, 700, '3.60', { temp: 1 })}${pCurs(P.x(1800), P.y(0))}${pTxt(P.x(2700), P.y(2000), 'dans le sens des aiguilles d’une montre', { c: '#c2261c', g: 1 })}`, 256, { vues: ['RDC'] }))}${rvEtat('Cliquez pour saisir le point d’arrivée du mur.')}`, 'Le 4ᵉ mur revient au point de départ : haut **3.90**, droite **5.40**, bas **3.90**, gauche **5.40**.'); },
+  coteInt: () => { const P = PLAN(.05, 72, 222); return axEcran('les cotes intérieures 5.00 et 3.50 posées avec la cote alignée', `${rvOnglets('Annoter')}${RUBAN.annoter('alignee')}${rvCorps(fenPleine(`${pMurs(P)}${pCoteH(P, 200, 5200, 1100, '5.00', { ici: 1 })}${pCoteV(P, 200, 3700, 1300, '3.50', { ici: 1 })}${pTxt(P.x(3300), P.y(2500), 'de face intérieure', { c: '#c2261c' })}${pTxt(P.x(3300), P.y(2200), 'à face intérieure', { c: '#c2261c' })}`, 242, { vues: ['RDC'] }))}`); },
+  vue3dMurs: () => axEcran('la vue 3D ouverte par la maison de la barre d’accès rapide : quatre murs de 2,70 m', `${rvTitre('Vue 3D: {3D}', { ici: 'maison' })}${rvCorps(fenPleine(rvIso({ s: 34, cx: 260, cy: 100, niv: 1 }), 296, { vues: ['{3D}', 'RDC'] }))}`),
+  porteType: () => axEcran('les propriétés du type de porte : largeur 0,90 m, hauteur 2,15 m', rvBureau(rvDlg('Propriétés du type', `${rvLig('Famille :', 'Int. Simple', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">90 x 215</span><span class="rvt-db">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td class="gris" colspan="2">Cotes</td></tr><tr><td>Hauteur</td><td class="ici">2.15</td></tr><tr><td>Largeur</td><td class="ici">0.90</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 340)), 'Type de départ : **Int. Simple**, **PP (0.73m x 2.04m)** ; le nouveau type s’appelle **90 x 215**.', 'rvt-clair'),
   cotesTemp: () => axEcran('les propriétés des cotes temporaires : murs sur les faces, portes et fenêtres sur les ouvertures', rvBureau(rvDlg('Propriétés des cotes temporaires', `<b>Murs</b>${rvRadio('Axes', 0)}${rvRadio('Faces', 1, 1)}${rvRadio('Axes du noyau', 0)}${rvRadio('Faces du noyau', 0)}<b style="margin-top:4px">Portes et fenêtres</b>${rvRadio('Axes', 0)}${rvRadio('Ouvertures', 1, 1)}`, [['OK', 'prim'], ['Annuler']], 320)), null, 'rvt-clair'),
   porteSurvol: () => { const P = PLAN(.052, 160, 190); return axEcran('la porte en aperçu sur le mur du bas : le côté du curseur donne le sens d’ouverture', `${rvTitre('Plan d’étage: RDC')}${rvOnglets('', { ctx: 'Modifier | Placer Porte' })}${RUBAN.porte()}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P, { c: BLEU })}${pCurs(P.x(1050), P.y(330))}${pTxt(P.x(1900), P.y(1000), 'curseur côté intérieur : la porte s’ouvre dedans', { a: 'start', c: '#c2261c' })}${pTxt(P.x(1900), P.y(700), 'barre d’espace : changer de côté (gauche / droite)', { a: 'start', c: '#c2261c' })}`, 212, { vues: ['RDC'] }))}${rvEtat('Choisissez le/la Mur pour placer le/la Porte (La barre d’espacement inverse l’instance Gauche/Droite)')}`); },
-  porteCote: () => { const P = PLAN(.062, 110, 270); return axEcran('la porte sélectionnée : cote temporaire 400 entre la face intérieure du mur de gauche et la baie', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMur(P, 0, 0, 5400, 200)}${pMur(P, 0, 200, 200, 2100)}${pPorte(P, { c: BLEU })}${pCoteH(P, 200, 600, 1500, '400', { temp: 1, ici: 1, de: 200 })}${pCoteH(P, 1500, 5200, 1500, '3700', { temp: 1, de: 200 })}${pPoint(P.x(200), P.y(1500))}${pPoint(P.x(600), P.y(1500))}${pTxt(P.x(2200), P.y(2250), 'glissez les points bleus jusqu’aux faces voulues,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(2200), P.y(1950), 'puis cliquez la valeur et tapez 400', { a: 'start', c: '#c2261c' })}`, 290, { vues: ['RDC'] }))}`, 'La baie commence à **400 mm** de la face intérieure : soit **600 mm** du nu extérieur.'); },
-  fenType: () => axEcran('les propriétés du type de fenêtre : largeur 1200, hauteur 1000', rvBureau(rvDlg('Propriétés du type', `${rvLig('Famille :', '1 Vantail - Droit', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">120 x 100</span><span class="rvt-db">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td class="gris" colspan="2">Cotes</td></tr><tr><td>Hauteur</td><td class="ici">1000</td></tr><tr><td>Largeur</td><td class="ici">1200</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 340)), null, 'rvt-clair'),
-  fenAppui: () => { const P = PLAN(.04, 14, 176); return axEcran('la palette Propriétés : Hauteur de l’appui 1100', `${rvCorps(rvPal(rvProps({ famille: '1 Vantail - Droit', type: '120 x 100', cat: 'Nouveaux Fenêtres', vignette: 'fen', sections: [['Contraintes', [['Hauteur de l’appui', '1100', 'ici']]], ['Graphismes', [['A battant', '✓'], ['A soufflet', '✓']]], ['Données d’identification', [['Commentaires', ''], ['Identifiant', '', 'gris']]]] }), 230), fenPlan(`${pMurs(P)}${pPorte(P)}${pFen(P, BLEU)}${pCurs(P.x(5350), P.y(1900))}`, { vb: '0 0 252 196' }))}${rvEtat('Choisissez le/la Mur pour placer le/la Fenêtre (La barre d’espacement inverse l’instance Gauche/Droite)')}`); },
-  fenPose: () => { const P = PLAN(.052, 90, 232); return axEcran('la fenêtre en aperçu sur le mur de droite, à peu près au milieu', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P, BLEU)}${pCurs(P.x(5360), P.y(1950))}${pCoteV(P, 200, 1350, 4700, '1150', { temp: 1, de: 5200 })}${pCoteV(P, 2550, 3700, 4700, '1150', { temp: 1, de: 5200 })}${pTxt(P.x(5900), P.y(2700), 'un clic sur le mur,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(5900), P.y(2400), 'côté extérieur', { a: 'start', c: '#c2261c' })}`, 252, { vues: ['RDC'] }))}`); },
-  fenEQ: () => { const P = PLAN(.055, 90, 244); return axEcran('cote alignée mur, axe de la fenêtre, mur, puis le bouton EQ pour centrer', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pCoteV(P, 200, 1950, 4500, '1750', { de: 5300 })}${pCoteV(P, 1950, 3700, 4500, '1750', { de: 5300 })}<rect x="${P.x(3500)}" y="${P.y(2150)}" width="24" height="15" rx="3" fill="#fff" stroke="#ff4b3e" stroke-width="2.2"/>${pTxt(P.x(3500) + 12, P.y(2150) + 11.5, 'EQ', { c: BLEU, g: 1 })}${pTxt(P.x(5900), P.y(2300), 'EQ : les deux cotes', { a: 'start', c: '#c2261c' })}${pTxt(P.x(5900), P.y(2000), 'deviennent égales,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(5900), P.y(1700), 'la fenêtre se centre', { a: 'start', c: '#c2261c' })}`, 262, { vues: ['RDC'] }))}`); },
+  porteCote: () => { const P = PLAN(.062, 110, 270); return axEcran('la porte sélectionnée : cote temporaire 0,40 m entre la face intérieure du mur de gauche et la baie', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMur(P, 0, 0, 5400, 200)}${pMur(P, 0, 200, 200, 2100)}${pPorte(P, { c: BLEU })}${pCoteH(P, 200, 600, 1500, '0.40', { temp: 1, ici: 1, de: 200, L: 26 })}${pCoteH(P, 1500, 5200, 1500, '3.70', { temp: 1, de: 200 })}${pPoint(P.x(200), P.y(1500))}${pPoint(P.x(600), P.y(1500))}${pTxt(P.x(2200), P.y(2250), 'glissez les points bleus jusqu’aux faces voulues,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(2200), P.y(1950), 'puis cliquez la valeur et tapez 0.40', { a: 'start', c: '#c2261c' })}`, 290, { vues: ['RDC'] }))}`, 'La baie commence à **0,40 m** de la face intérieure : soit **0,60 m** du nu extérieur.'); },
+  fenType: () => axEcran('les propriétés du type de fenêtre : largeur 1,20 m, hauteur 1,00 m', rvBureau(rvDlg('Propriétés du type', `${rvLig('Famille :', '1 Vantail - Droit', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">120 x 100</span><span class="rvt-db">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td class="gris" colspan="2">Cotes</td></tr><tr><td>Hauteur</td><td class="ici">1.00</td></tr><tr><td>Largeur</td><td class="ici">1.20</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 340)), null, 'rvt-clair'),
+  fenAppui: () => { const P = PLAN(.04, 14, 176); return axEcran('la palette Propriétés : Hauteur de l’appui 1,10 m', `${rvCorps(rvPal(rvProps({ famille: '1 Vantail - Droit', type: '120 x 100', cat: 'Nouveaux Fenêtres', vignette: 'fen', sections: [['Contraintes', [['Hauteur de l’appui', '1.10', 'ici']]], ['Graphismes', [['A battant', '✓'], ['A soufflet', '✓']]], ['Données d’identification', [['Commentaires', ''], ['Identifiant', '', 'gris']]]] }), 230), fenPlan(`${pMurs(P)}${pPorte(P)}${pFen(P, BLEU)}${pCurs(P.x(5350), P.y(1900))}`, { vb: '0 0 252 196' }))}${rvEtat('Choisissez le/la Mur pour placer le/la Fenêtre (La barre d’espacement inverse l’instance Gauche/Droite)')}`); },
+  fenPose: () => { const P = PLAN(.052, 90, 232); return axEcran('la fenêtre en aperçu sur le mur de droite, à peu près au milieu', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P, BLEU)}${pCurs(P.x(5360), P.y(1950))}${pCoteV(P, 200, 1350, 4700, '1.15', { temp: 1, de: 5200 })}${pCoteV(P, 2550, 3700, 4700, '1.15', { temp: 1, de: 5200 })}${pTxt(P.x(5900), P.y(2700), 'un clic sur le mur,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(5900), P.y(2400), 'côté extérieur', { a: 'start', c: '#c2261c' })}`, 252, { vues: ['RDC'] }))}`); },
+  fenEQ: () => { const P = PLAN(.055, 90, 244); return axEcran('cote alignée mur, axe de la fenêtre, mur, puis le bouton EQ pour centrer', `${rvTitre('Plan d’étage: RDC')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pCoteV(P, 200, 1950, 4500, '1.75', { de: 5300 })}${pCoteV(P, 1950, 3700, 4500, '1.75', { de: 5300 })}<rect x="${P.x(3500)}" y="${P.y(2150)}" width="24" height="15" rx="3" fill="#fff" stroke="#ff4b3e" stroke-width="2.2"/>${pTxt(P.x(3500) + 12, P.y(2150) + 11.5, 'EQ', { c: BLEU, g: 1 })}${pTxt(P.x(5900), P.y(2300), 'EQ : les deux cotes', { a: 'start', c: '#c2261c' })}${pTxt(P.x(5900), P.y(2000), 'deviennent égales,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(5900), P.y(1700), 'la fenêtre se centre', { a: 'start', c: '#c2261c' })}`, 262, { vues: ['RDC'] }))}`); },
   poteau: () => axEcran('l’onglet Architecture, la flèche sous Poteau : Poteau architectural', `${rvTitre('Plan d’étage: RDC')}${rvOnglets('Architecture')}${RUBAN.arch('poteau')}<div style="position:relative;height:96px;background:#fff"><div style="position:absolute;left:214px;top:0;width:190px;background:#f4f4f4;border:1px solid #999;color:#111;box-shadow:0 8px 14px -8px rgba(0,0,0,.5)"><div style="padding:6px 10px">${rvIc('poteau').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-3px"')} Poteau porteur</div><div class="ici" style="padding:6px 10px;background:#cce4ff">${rvIc('poteau').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-3px"')} Poteau architectural</div></div></div>`),
-  arceauType: () => axEcran('les propriétés du type de poteau : ARCEAU 50 x 800', rvBureau(rvDlg('Propriétés du type', `${rvLig('Famille :', 'Poteau rectangulaire', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">ARCEAU 50 x 800</span><span class="rvt-db">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td class="gris" colspan="2">Cotes</td></tr><tr><td>Largeur</td><td class="ici">50</td></tr><tr><td>Profondeur</td><td class="ici">800</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 340)), null, 'rvt-clair'),
-  arceau1: () => { const P = PLAN(.06, 90, 262); return axEcran('le premier arceau contre le mur du fond, à 800 de la face intérieure du mur de gauche', `${rvOpt('Modifier | Placer Poteau', rvVal('', 'Hauteur', { combo: 1 }), rvVal('', 'Sans contrainte', { combo: 1, ici: 1 }), rvVal('', '800', { ici: 1 }), rvCase('Limite de pièce', 0, 1))}${rvCorps(fenPleine(`${pMur(P, 0, 3700, 3400, 3900)}${pMur(P, 0, 1900, 200, 3700)}${pArceaux(P, 1, BLEU)}${pCoteH(P, 200, 1000, 2600, '800', { temp: 1, ici: 1 })}${pPoint(P.x(200), P.y(2600))}${pPoint(P.x(1000), P.y(2600))}${pTxt(P.x(1500), P.y(3350), 'l’axe à 800 de la face intérieure,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(1500), P.y(3050), 'soit 1000 du nu extérieur', { a: 'start', c: '#c2261c' })}`, 160, { vues: ['RDC'] }))}`); },
-  reseau: () => { const P = PLAN(.056, 110, 270); return axEcran('Réseau : nombre 6, déplacer vers le 2ème, 700 tapé vers la droite', `${rvOpt('Modifier | Poteaux', rvCase('Regrouper et associer', 1), rvVal('Nombre :', '6', { ici: 1 }), `<span class="rvt-champ">Déplacer vers :</span><span class="rvt-champ ici"><i class="rvt-case on" style="border-radius:50%"></i>2ème</span><span class="rvt-champ"><i class="rvt-case" style="border-radius:50%"></i>Dernier</span>`)}${rvCorps(fenPleine(`${pMur(P, 0, 3700, 5400, 3900)}${pMur(P, 0, 2300, 200, 3700)}${pMur(P, 5200, 2300, 5400, 3700)}${pArceaux(P, 1, BLEU)}<g opacity=".45">${pArceaux(P, 6, BLEU)}</g>${pCoteH(P, 1000, 1700, 2600, '700', { temp: 1, ici: 1 })}${pCurs(P.x(1700), P.y(3200))}${pFl(`M${P.x(2100)} ${P.y(2500)}H${P.x(4400)}`)}`, 146, { vues: ['RDC'] }))}${rvEtat('Cliquez au centre du premier arceau, puis tapez 700 vers la droite.')}`); },
+  arceauType: () => axEcran('les propriétés du type de poteau : ARCEAU 5 x 80', rvBureau(rvDlg('Propriétés du type', `${rvLig('Famille :', 'Poteau rectangulaire', { combo: 1 })}<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span class="rvt-in combo">ARCEAU 5 x 80</span><span class="rvt-db">Dupliquer…</span></div><table class="rvt-tab"><tr><th>Paramètre</th><th>Valeur</th></tr><tr><td class="gris" colspan="2">Cotes</td></tr><tr><td>Largeur</td><td class="ici">0.05</td></tr><tr><td>Profondeur</td><td class="ici">0.80</td></tr></table>`, [['OK', 'prim'], ['Annuler'], ['Appliquer']], 340)), null, 'rvt-clair'),
+  arceau1: () => { const P = PLAN(.06, 90, 262); return axEcran('le premier arceau contre le mur du fond, à 0,80 m de la face intérieure du mur de gauche', `${rvOpt('Modifier | Placer Poteau', rvVal('', 'Hauteur', { combo: 1 }), rvVal('', 'Sans contrainte', { combo: 1, ici: 1 }), rvVal('', '0.80', { ici: 1 }), rvCase('Limite de pièce', 0, 1))}${rvCorps(fenPleine(`${pMur(P, 0, 3700, 3400, 3900)}${pMur(P, 0, 1900, 200, 3700)}${pArceaux(P, 1, BLEU)}${pCoteH(P, 200, 1000, 2600, '0.80', { temp: 1, ici: 1, L: 28 })}${pPoint(P.x(200), P.y(2600))}${pPoint(P.x(1000), P.y(2600))}${pTxt(P.x(1500), P.y(3350), 'l’axe à 0.80 de la face intérieure,', { a: 'start', c: '#c2261c' })}${pTxt(P.x(1500), P.y(3050), 'soit 1.00 du nu extérieur', { a: 'start', c: '#c2261c' })}`, 160, { vues: ['RDC'] }))}`); },
+  reseau: () => { const P = PLAN(.056, 110, 270); return axEcran('Réseau : nombre 6, déplacer vers le 2ème, 0.70 tapé vers la droite', `${rvOpt('Modifier | Poteaux', rvCase('Regrouper et associer', 1), rvVal('Nombre :', '6', { ici: 1 }), `<span class="rvt-champ">Déplacer vers :</span><span class="rvt-champ ici"><i class="rvt-case on" style="border-radius:50%"></i>2ème</span><span class="rvt-champ"><i class="rvt-case" style="border-radius:50%"></i>Dernier</span>`)}${rvCorps(fenPleine(`${pMur(P, 0, 3700, 5400, 3900)}${pMur(P, 0, 2300, 200, 3700)}${pMur(P, 5200, 2300, 5400, 3700)}${pArceaux(P, 1, BLEU)}<g opacity=".45">${pArceaux(P, 6, BLEU)}</g>${pCoteH(P, 1000, 1700, 2600, '0.70', { temp: 1, ici: 1, L: 28 })}${pCurs(P.x(1700), P.y(3200))}${pFl(`M${P.x(2100)} ${P.y(2500)}H${P.x(4400)}`)}`, 146, { vues: ['RDC'] }))}${rvEtat('Cliquez au centre du premier arceau, puis tapez 0.70 vers la droite.')}`); },
   outilSol: () => axEcran('l’onglet Architecture, le bouton Sol', `${rvOnglets('Architecture')}${RUBAN.arch('sol')}`),
   solEsq: () => { const P = PLAN(.048, 150, 212); return axEcran('le mode esquisse du sol : Choisir des murs, le contour suit les faces intérieures', `${rvOnglets('', { ctx: 'Modifier | Créer un contour du sol', esq: 1 })}${RUBAN.esquisse({ iciMurs: 1 })}${rvCorps(fenPleine(`<g opacity=".55">${pMurs(P)}</g>${pRect(P, 200, 200, 5200, 3700, `fill="none" stroke="${ESQ}" stroke-width="2.2"`)}${pCurs(P.x(5200), P.y(1500))}${pTxt(P.x(2700), P.y(2100), 'survolez un mur, appuyez sur Tab :', { c: '#c2261c' })}${pTxt(P.x(2700), P.y(1750), 'toute la chaîne, puis un clic', { c: '#c2261c' })}`, 232, { vues: ['RDC'] }))}${rvEtat('Sélectionnez les murs pour créer des lignes. TAB : chaîne de murs.')}`); },
-  solOk: () => axEcran('la coche verte valide le sol ; ses propriétés affichent la surface 17.50 m²', `${RUBAN.esquisse({ iciOk: 1 })}${rvCorps(rvPal(rvProps({ famille: 'Sol', type: '(type proposé par le gabarit)', cat: 'Sols (1)', sections: [['Contraintes', [['Niveau', 'RDC'], ['Décalage par rapport au niveau', '0']]], ['Cotes', [['Surface', '17.50 m²', 'ici'], ['Périmètre', '17000'], ['Volume', '…', 'gris']]]] }), 260), fenPlan(rvIso({ s: 24, cx: 155, cy: 72 }), { vb: '0 0 340 190', vues: ['{3D}'] }))}`, 'La coche **verte** termine l’esquisse ; sélectionnez ensuite le sol pour lire sa **Surface**.'),
+  solOk: () => axEcran('la coche verte valide le sol ; ses propriétés affichent la surface 17.50 m²', `${RUBAN.esquisse({ iciOk: 1 })}${rvCorps(rvPal(rvProps({ famille: 'Sol', type: '(type proposé par le gabarit)', cat: 'Sols (1)', sections: [['Contraintes', [['Niveau', 'RDC'], ['Décalage par rapport au niveau', '0.00']]], ['Cotes', [['Surface', '17.50 m²', 'ici'], ['Périmètre', '17.00'], ['Volume', '…', 'gris']]]] }), 260), fenPlan(rvIso({ s: 24, cx: 155, cy: 72 }), { vb: '0 0 340 190', vues: ['{3D}'] }))}`, 'La coche **verte** termine l’esquisse ; sélectionnez ensuite le sol pour lire sa **Surface**.'),
   planToit: () => axEcran('l’Arborescence : on ouvre le plan d’étage Toiture', `${rvTitre('Plan d’étage: Toiture')}${rvCorps(rvPal(rvArbo(ARBO_BASE('plans', 'Toiture')), 232), rvFen(pRepElev(368, 232), '0 0 368 232', { vues: ['Toiture'] }))}`),
-  toitOptions: () => axEcran('le mode tracé du toit : Inclinaison décochée, débord du toit 300', `${rvOnglets('', { ctx: 'Modifier | Créer un tracé du toit', esq: 1 })}${RUBAN.esquisse({ toit: 1, iciMurs: 1 })}${rvOpt('', rvCase('Inclinaison', 0, 1), rvVal('Débord du toit :', '300', { ici: 1 }), rvCase('A partir des limites de la couche principale', 0))}`, 'Barre des options : **Inclinaison** décochée (toit plat) et **Débord du toit : 300**.'),
-  toitEsq: () => { const P = PLAN(.044, 176, 216); return axEcran('le contour magenta du toit, 300 à l’extérieur des murs, soit 6000 sur 4500', `${rvTitre('Plan d’étage: Toiture')}${rvCorps(fenPleine(`<g opacity=".55">${pMurs(P)}</g>${pRect(P, -300, -300, 5700, 4200, `fill="none" stroke="${ESQ}" stroke-width="2.2"`)}${pCoteH(P, -300, 5700, -950, '6000')}${pCoteV(P, -300, 4200, -1000, '4500')}${pTxt(P.x(2700), P.y(2000), 'cliquez chaque mur par l’extérieur', { c: '#c2261c' })}${pCurs(P.x(2700), P.y(-120))}`, 264, { vues: ['Toiture'] }))}`); },
-  vueToit: () => axEcran('la vue 3D : le toit plat posé sur les murs, qui déborde de 30 cm', `${rvTitre('Vue 3D: {3D}', { ici: 'maison' })}${rvCorps(fenPleine(rvIso({ toit: 1, s: 38, cx: 275, cy: 128 }), 318, { vues: ['{3D}'] }))}`),
-  pieceOptions: () => axEcran('l’outil Pièce : limite supérieure Toiture, décalage 0', `${rvOnglets('', { ctx: 'Modifier | Placer Pièce' })}${RUBAN.piece()}${rvOpt('Modifier | Placer Pièce', rvVal('Limite supérieure :', 'Toiture', { combo: 1, ici: 1 }), rvVal('Décalage :', '0', { ici: 1 }), rvCase('Repère', 0), rvVal('Pièce :', 'Nouvelle', { combo: 1 }))}`, 'Sans cela, Revit garde la hauteur proposée par le gabarit et le **volume** est faux.'),
+  toitOptions: () => axEcran('le mode tracé du toit : Inclinaison décochée, débord du toit 0,30 m', `${rvOnglets('', { ctx: 'Modifier | Créer un tracé du toit', esq: 1 })}${RUBAN.esquisse({ toit: 1, iciMurs: 1 })}${rvOpt('', rvCase('Inclinaison', 0, 1), rvVal('Débord du toit :', '0.30', { ici: 1 }), rvCase('A partir des limites de la couche principale', 0))}`, 'Barre des options : **Inclinaison** décochée (toit plat) et **Débord du toit : 0.30**.'),
+  toitEsq: () => { const P = PLAN(.044, 176, 216); return axEcran('le contour magenta du toit, 0,30 m à l’extérieur des murs, soit 6,00 sur 4,50 m', `${rvTitre('Plan d’étage: Toiture')}${rvCorps(fenPleine(`<g opacity=".55">${pMurs(P)}</g>${pRect(P, -300, -300, 5700, 4200, `fill="none" stroke="${ESQ}" stroke-width="2.2"`)}${pCoteH(P, -300, 5700, -950, '6.00')}${pCoteV(P, -300, 4200, -1000, '4.50')}${pTxt(P.x(2700), P.y(2000), 'cliquez chaque mur par l’extérieur', { c: '#c2261c' })}${pCurs(P.x(2700), P.y(-120))}`, 264, { vues: ['Toiture'] }))}`); },
+  vueToit: () => axEcran('la vue 3D : le toit plat posé sur les murs, qui déborde de 0,30 m, et les niveaux', `${rvTitre('Vue 3D: {3D}', { ici: 'maison' })}${rvCorps(fenPleine(rvIso({ toit: 1, s: 34, cx: 260, cy: 122, niv: 1 }), 318, { vues: ['{3D}'] }))}`),
+  pieceOptions: () => axEcran('l’outil Pièce : limite supérieure Toiture, décalage 0', `${rvOnglets('', { ctx: 'Modifier | Placer Pièce' })}${RUBAN.piece()}${rvOpt('Modifier | Placer Pièce', rvVal('Limite supérieure :', 'Toiture', { combo: 1, ici: 1 }), rvVal('Décalage :', '0.00', { ici: 1 }), rvCase('Repère', 0), rvVal('Pièce :', 'Nouvelle', { combo: 1 }))}`, 'Sans cela, Revit garde la hauteur proposée par le gabarit et le **volume** est faux.'),
   pieceClic: () => { const P = PLAN(.052, 150, 226); return axEcran('la pièce en aperçu dans le local : croix bleue et étiquette', `${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pPiece(P)}${pTxt(P.x(2700), P.y(2150), 'Pièce', { g: 1 })}${pTxt(P.x(2700), P.y(1800), '17.50 m²')}${pCurs(P.x(3600), P.y(2100))}`, 246, { vues: ['RDC'] }))}${rvEtat('Cliquer pour placer la pièce')}`, 'Hors des murs, l’aperçu affiche « **Non fermée** » : cliquez **dans** le local.'); },
   pieceNom: () => { const P = PLAN(.052, 150, 226); return axEcran('le nom de l’étiquette remplacé par LOCAL VÉLOS', `${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}<rect x="${P.x(2700) - 46}" y="${P.y(2150) - 11}" width="92" height="14" fill="#fff" stroke="#ff4b3e" stroke-width="2.2" rx="2"/>${pTxt(P.x(2700), P.y(2150), 'LOCAL VÉLOS', { g: 1, c: BLEU })}${pTxt(P.x(2700), P.y(1800), '17.50 m²')}`, 246, { vues: ['RDC'] }))}`, 'Double-clic sur le nom de l’étiquette, puis tapez **LOCAL VÉLOS**.'); },
   volumes: () => axEcran('la boîte Calculs des surfaces et des volumes : Surfaces et volumes', rvBureau(rvDlg('Calculs des surfaces et des volumes', `<div class="rvt-volets"><span class="on">Calculs</span><span>Schémas de surface</span></div><b>Calculs des volumes</b>${rvRadio('Surfaces uniquement (plus rapide)', 0)}${rvRadio('Surfaces et volumes', 1, 1)}<b style="margin-top:4px">Calculs des surfaces de pièces</b>${rvRadio('À la finition du mur', 1)}${rvRadio('À l’axe du mur', 0)}`, [['OK', 'prim'], ['Annuler']], 360)), null, 'rvt-clair'),
   nomenNouv: () => axEcran('la boîte Nouvelle nomenclature : catégorie Portes', rvBureau(rvDlg('Nouvelle nomenclature', `<div class="rvt-lig" style="grid-template-columns:150px minmax(0,1fr);align-items:start"><div><div>Catégorie :</div><div class="rvt-liste"><div>Murs</div><div>Pièces</div><div class="on ici">Portes</div><div>Toits</div></div></div><div style="display:grid;gap:5px"><div>Nom :</div><span class="rvt-in">Nomenclature des portes 2</span>${rvRadio('Création de table de composants', 1)}<div>Phase :</div><span class="rvt-in combo">Nouvelle construction</span></div></div>`, [['OK', 'prim'], ['Annuler'], ['Aide']], 460)), 'Le gabarit a déjà une « Nomenclature des portes » : Revit nomme la vôtre « … 2 ».', 'rvt-clair'),
   nomenChamps: () => axEcran('les champs de la nomenclature : Type, Largeur, Hauteur, Nombre', rvBureau(rvDlg('Propriétés de la nomenclature', `<div class="rvt-volets"><span class="on">Champs</span><span>Filtre</span><span>Tri/Regroupement</span><span>Mise en forme</span><span>Apparence</span></div><div>Sélectionner les champs disponibles à partir de : <b>Portes</b></div><div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:start"><div><div>Champs disponibles :</div><div class="rvt-liste"><div>Famille</div><div>Famille et type</div><div>Identifiant</div><div>Niveau</div><div>Repère</div></div></div><div style="padding-top:44px;text-align:center;font-size:18px;color:#1c8a3a">➜</div><div><div>Champs de nomenclature :</div><div class="rvt-liste ici"><div>Type</div><div>Largeur</div><div>Hauteur</div><div>Nombre</div><div>&nbsp;</div></div></div></div>`, [['OK', 'prim'], ['Annuler'], ['Aide']], 520)), 'Double-clic sur un champ de gauche : il passe à droite, dans l’ordre des colonnes.', 'rvt-clair'),
-  nomenTab: () => axEcran('la nomenclature des portes ouverte : une porte 90 x 215, 900 sur 2150', `${rvTitre('Nomenclature: Nomenclature des portes 2')}${rvCorps(rvPal(rvArbo([['Nomenclatures/Quantités (tout)', 0, '', '−'], ['Nomenclature des fenêtres', 1], ['Nomenclature des portes', 1], ['Nomenclature des portes 2', 1, 'on'], ['Nomenclature des pièces', 1], ['Feuilles (tout)', 0]]), 210), `<div class="rvt-fen">${rvVues(['Nomenclature des portes 2'])}<div style="padding:14px 16px 40px;color:#111"><div style="text-align:center;font-weight:700;padding:3px;border:1px solid #999">&lt;Nomenclature des portes 2&gt;</div><table class="rvt-tab"><tr><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>Type</th><th>Largeur</th><th>Hauteur</th><th>Nombre</th></tr><tr class="ici"><td>90 x 215</td><td>900</td><td>2150</td><td>1</td></tr></table></div></div>`)}`),
+  nomenTab: () => axEcran('la nomenclature des portes ouverte : une porte 90 x 215, 0,90 sur 2,15 m', `${rvTitre('Nomenclature: Nomenclature des portes 2')}${rvCorps(rvPal(rvArbo([['Nomenclatures/Quantités (tout)', 0, '', '−'], ['Nomenclature des fenêtres', 1], ['Nomenclature des portes', 1], ['Nomenclature des portes 2', 1, 'on'], ['Nomenclature des pièces', 1], ['Feuilles (tout)', 0]]), 210), `<div class="rvt-fen">${rvVues(['Nomenclature des portes 2'])}<div style="padding:14px 16px 40px;color:#111"><div style="text-align:center;font-weight:700;padding:3px;border:1px solid #999">&lt;Nomenclature des portes 2&gt;</div><table class="rvt-tab"><tr><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>Type</th><th>Largeur</th><th>Hauteur</th><th>Nombre</th></tr><tr class="ici"><td>90 x 215</td><td>0.90</td><td>2.15</td><td>1</td></tr></table></div></div>`)}`),
   echelle: () => { const P = PLAN(.042, 92, 178); return axEcran('la barre de contrôle d’affichage : échelle 1 : 50', `${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pArceaux(P)}`, 190, { vues: ['RDC'] }))}${rvVcb('1 : 50', 1)}`, 'En bas de la vue : cliquez l’**échelle** et choisissez **1 : 50**.'); },
-  coter: () => { const P = PLAN(.046, 108, 218); return axEcran('le plan coté : chaîne 600, 900, 3900, totales 5400 et 3900, intérieures 5000 et 3500', `${rvOnglets('Annoter')}${RUBAN.annoter('alignee')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pArceaux(P)}${pCoteH(P, 0, 600, -600, '600', { de: 0 })}${pCoteH(P, 600, 1500, -600, '900', { de: 0 })}${pCoteH(P, 1500, 5400, -600, '3900', { de: 0 })}${pCoteH(P, 0, 5400, -1200, '5400')}${pCoteV(P, 0, 3900, -800, '3900', { de: 0 })}${pCoteH(P, 200, 5200, 2000, '5000')}${pCoteV(P, 200, 3700, 3400, '3500')}`, 290, { vues: ['RDC'] }))}`); },
+  coter: () => { const P = PLAN(.046, 108, 218); return axEcran('le plan coté : chaîne 0.60, 0.90, 3.90, totales 5.40 et 3.90, intérieures 5.00 et 3.50', `${rvOnglets('Annoter')}${RUBAN.annoter('alignee')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pArceaux(P)}${pCoteH(P, 0, 600, -600, '0.60', { de: 0 })}${pCoteH(P, 600, 1500, -600, '0.90', { de: 0 })}${pCoteH(P, 1500, 5400, -600, '3.90', { de: 0 })}${pCoteH(P, 0, 5400, -1200, '5.40')}${pCoteV(P, 0, 3900, -800, '3.90', { de: 0 })}${pCoteH(P, 200, 5200, 2000, '5.00')}${pCoteV(P, 200, 3700, 3400, '3.50')}`, 290, { vues: ['RDC'] }))}`); },
   coupeTrace: () => { const P = PLAN(.044, 170, 218); return axEcran('l’onglet Vue, bouton Coupe, puis un trait vertical à travers la porte', `${rvOnglets('Vue')}${RUBAN.vue('coupe')}${rvCorps(fenPleine(`${pMurs(P)}${pPorte(P)}${pFen(P)}${pLig(P, 1050, -700, 1050, 4500, 'stroke="#111" stroke-width="1.6" stroke-dasharray="10 4 2 4"')}<circle cx="${P.x(1050)}" cy="${P.y(-900)}" r="9" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M${P.x(1050) + 7} ${P.y(-900) - 8}l12 8-12 8z" fill="#111"/>${pNum(P.x(1050) - 18, P.y(-700), 1)}${pNum(P.x(1050) - 18, P.y(4400), 2)}${pTxt(P.x(2000), P.y(-800), '1 : clic sous la porte', { a: 'start', c: '#c2261c' })}${pTxt(P.x(2000), P.y(4300), '2 : clic au-delà du mur du fond', { a: 'start', c: '#c2261c' })}${pTxt(P.x(2000), P.y(1900), 'la flèche regarde la fenêtre', { a: 'start', c: '#c2261c', g: 1 })}${pFl(`M${P.x(1350)} ${P.y(1800)}H${P.x(1900)}`)}`, 278, { vues: ['RDC'] }))}`); },
   coupeVue: () => {   // on regarde vers la fenêtre : le mur du fond est à gauche, la porte à droite
     const s = .058, X = y => +(170 + (3900 - y) * s).toFixed(1), Z = z => +(206 - z * s).toFixed(1);
     const R = (y1, z1, y2, z2, f) => `<rect x="${X(y2)}" y="${Z(z2)}" width="${+((y2 - y1) * s).toFixed(1)}" height="${+((z2 - z1) * s).toFixed(1)}" fill="${f}" stroke="#111" stroke-width="1.1"/>`;
-    return axEcran('la coupe par la porte : les deux murs coupés, la porte, la fenêtre au fond, les arceaux, le sol, le toit et les niveaux', `${rvTitre('Coupe: Coupe 1')}${rvCorps(fenPleine(`${R(200, -150, 3700, 0, '#c9b58f')}${R(0, 2150, 200, 2700, '#a9aeb6')}${R(3700, 0, 3900, 2700, '#a9aeb6')}${R(60, 0, 100, 2150, '#cfa76a')}${R(-300, 2700, 4200, 2900, '#8f98a5')}<g opacity=".75">${R(1350, 1100, 2550, 2100, '#dcebf5')}${R(2900, 0, 3700, 800, '#eef0f3')}</g>${pNiveau(Z(2700), 40, 470, 'Toiture', '2700')}${pNiveau(Z(0), 40, 470, 'RDC', '0')}${pTxt(X(1950), Z(1500), 'fenêtre (au fond)', { c: '#345' })}${pTxt(X(350), Z(1250), 'porte', { a: 'end', c: '#345' })}${pTxt(X(3300), Z(950), 'arceaux', { c: '#345' })}`, 232, { vues: ['Coupe 1', 'RDC'] }))}${rvVcb('1 : 50')}`);
+    return axEcran('la coupe par la porte : les deux murs coupés, la porte, la fenêtre au fond, les arceaux, le sol, le toit et les niveaux', `${rvTitre('Coupe: Coupe 1')}${rvCorps(fenPleine(`${R(200, -150, 3700, 0, '#c9b58f')}${R(0, 2150, 200, 2700, '#a9aeb6')}${R(3700, 0, 3900, 2700, '#a9aeb6')}${R(60, 0, 100, 2150, '#cfa76a')}${R(-300, 2700, 4200, 2900, '#8f98a5')}<g opacity=".75">${R(1350, 1100, 2550, 2100, '#dcebf5')}${R(2900, 0, 3700, 800, '#eef0f3')}</g>${pNiveau(Z(2700), 40, 470, 'Toiture', '2.70')}${pNiveau(Z(0), 40, 470, 'RDC', '0')}${pTxt(X(1950), Z(1500), 'fenêtre (au fond)', { c: '#345' })}${pTxt(X(350), Z(1250), 'porte', { a: 'end', c: '#345' })}${pTxt(X(3300), Z(950), 'arceaux', { c: '#345' })}`, 232, { vues: ['Coupe 1', 'RDC'] }))}${rvVcb('1 : 50')}`);
   },
   chargerA3: () => axEcran('l’onglet Insérer : Charger la famille Autodesk, pour trouver un cartouche A3', `${rvOnglets('Insérer')}${RUBAN.inserer('chargerA')}`, 'Le gabarit ne propose que **A0**, **A1** et **format long** : il faut charger un cartouche **A3**.'),
   feuilleNouv: () => axEcran('la boîte Nouvelle feuille : cartouche A3 choisi dans la liste', rvBureau(rvDlg('Nouvelle feuille', `<div class="rvt-lig" style="grid-template-columns:minmax(0,1fr) auto"><span>Sélection de cartouches :</span><span class="rvt-db">Charger…</span></div><div class="rvt-liste"><div class="on ici">A3 métrique (le cartouche chargé)</div><div>Cartouche avec révisions : A0</div><div>Cartouche avec révisions : A1</div><div>Cartouche avec révisions : Format long</div><div>Aucun(e)</div></div>`, [['OK', 'prim'], ['Annuler']], 380)), null, 'rvt-clair'),

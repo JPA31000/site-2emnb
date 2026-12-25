@@ -1264,7 +1264,7 @@ body.pap-ouvert{overflow:hidden}
       <p class="retour"><a href="index.html"><span aria-hidden="true">←</span>Accueil 2EMNB</a></p>
       <p class="lycee" id="public"></p>
       <h1 id="t-accueil">Dessiner avec <span class="entoure">AutoCAD<svg viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M20 46C14 14 160 0 188 26C212 50 140 80 60 72C10 66 2 40 34 18C56 6 96 6 124 9"/></svg></span> : les bases</h1>
-      <p class="chapo"><strong>Neuf séances, un seul dessin&nbsp;: le plan du local vélos du lycée, juste au millimètre, coté, hachuré et imprimé au 1/50.</strong> Chaque séance explique, fait manipuler un schéma, puis guide pas à pas dans AutoCAD&nbsp;; le carnet vérifie vos valeurs.</p>
+      <p class="chapo"><strong>Neuf séances, un seul dessin&nbsp;: le plan du local vélos du lycée, juste, coté, hachuré et imprimé au 1/50.</strong> Chaque séance explique, fait manipuler un schéma, puis guide pas à pas dans AutoCAD&nbsp;; le carnet vérifie vos valeurs.</p>
       <p class="auteur" id="auteur"></p>
       <div class="parcours-bar">
         <span>Progression du parcours</span>
@@ -1380,7 +1380,7 @@ const DONNEES = {
   quizChapo: '10 questions sur tout le parcours. Une seule bonne réponse par question, et une explication après la validation.',
   objectifs: { titre: 'Ce que vous saurez faire',
     intro: 'Un seul dessin vous accompagne d’un bout à l’autre : le **plan du local vélos** du lycée. À chaque séance, vous y ajoutez une couche de savoir-faire, et le carnet vérifie vos valeurs. À la fin, vous rendez un **PDF au 1/50**, propre et coté.',
-    liste: ['**Se repérer** dans l’interface d’AutoCAD et **régler** un dessin en millimètres.',
+    liste: ['**Se repérer** dans l’interface d’AutoCAD et **régler** un dessin en mètres, à deux décimales.',
       '**Placer** un point exactement : coordonnées absolues, relatives, polaires, et accrochages aux objets.',
       '**Dessiner** avec LIGNE, POLYLIGN, RECTANG, CERCLE, ARC.',
       '**Modifier** avec DECALER, AJUSTER, PROLONGE, COPIER, MIROIR, RESEAU, RACCORD.',
@@ -1390,19 +1390,19 @@ const DONNEES = {
 
   // l'accueil : le local vélos, quatre états du dessin
   vues: [
-    { id: 'trace', nom: 'Tracer', couleur: 'var(--rouge)', phrase: '**Tracer** : un rectangle de 5 400 × 3 900 mm tapé au clavier, puis DECALER de 200 mm vers l’intérieur. Les murs sont là, justes au millimètre.' },
-    { id: 'modifier', nom: 'Modifier', couleur: 'var(--bleu)', phrase: '**Modifier** : la porte et la fenêtre sont découpées avec AJUSTER, et les six arceaux viennent d’un RESEAU, tous les 700 mm.' },
+    { id: 'trace', nom: 'Tracer', couleur: 'var(--rouge)', phrase: '**Tracer** : un rectangle de 5,40 × 3,90 m tapé au clavier, puis DECALER de 0,20 m vers l’intérieur. Les murs sont là, justes.' },
+    { id: 'modifier', nom: 'Modifier', couleur: 'var(--bleu)', phrase: '**Modifier** : la porte et la fenêtre sont découpées avec AJUSTER, et les six arceaux viennent d’un RESEAU, tous les 0,70 m.' },
     { id: 'calques', nom: 'Organiser', couleur: 'var(--vert)', phrase: '**Organiser** : chaque famille d’objets a son calque et sa couleur. Les murs, les menuiseries, le mobilier se montrent ou se cachent d’un clic.' },
     { id: 'annoter', nom: 'Annoter', couleur: '#c77a1e', phrase: '**Annoter** : hachures dans les murs, cotes, nom et surface du local. Le plan est prêt à être imprimé au 1/50.' },
   ],
 
   ateliers: [
     { id: 1, court: 'Mission', type: 'Lancer', titre: 'La mission : le plan du local vélos', sousTitre: 'Une commande de l’architecte, quatre questions, un PDF à rendre', couleur: 'var(--rouge)', papier: 'var(--pr)', duree: 15,
-      problematique: 'Comment produire avec AutoCAD un plan juste au millimètre, lisible et imprimé à l’échelle ?' },
+      problematique: 'Comment produire avec AutoCAD un plan juste, lisible et imprimé à l’échelle ?' },
     { id: 2, court: 'Interface', type: 'Découvrir', titre: 'L’écran d’AutoCAD et les réglages', sousTitre: 'Ruban, ligne de commande, barre d’état, unités, enregistrement', couleur: 'var(--et-wc)', papier: '#e7ebd3', duree: 75,
-      problematique: 'Où se trouve chaque outil, et comment dire à AutoCAD que l’on dessine en millimètres ?' },
+      problematique: 'Où se trouve chaque outil, et comment dire à AutoCAD que l’on dessine en mètres ?' },
     { id: 3, court: 'Coordonnées', type: 'Dessiner juste', titre: 'Placer un point exactement', sousTitre: 'Coordonnées absolues, relatives, polaires ; accrochages ; ortho', couleur: 'var(--bleu)', papier: 'var(--pb)', duree: 120,
-      problematique: 'Comment être sûr qu’un mur mesure 5 400 mm et pas 5 398 mm ?' },
+      problematique: 'Comment être sûr qu’un mur mesure 5,40 m et pas 5,38 m ?' },
     { id: 4, court: 'Modifier', type: 'Construire', titre: 'Construire les murs et les ouvertures', sousTitre: 'DECALER, AJUSTER, PROLONGE, COPIER, MIROIR, RESEAU, RACCORD', couleur: 'var(--et-td)', papier: '#f6dde6', duree: 135,
       problematique: 'Faut-il redessiner chaque trait, ou peut-on fabriquer le plan à partir de ce qui est déjà dessiné ?' },
     { id: 5, court: 'Calques et blocs', type: 'Organiser', titre: 'Ranger le dessin : calques et blocs', sousTitre: 'Une famille d’objets par calque, un objet répété par bloc', couleur: 'var(--vert)', papier: 'var(--pv)', duree: 105,
@@ -1422,9 +1422,9 @@ const DONNEES = {
     1: [
       { type: 'situation', titre: 'La situation', objet: 'le plan du local vélos', textes: [
         'Le lycée va transformer un ancien local de stockage en **local vélos**. L’architecte du projet travaille sur AutoCAD : il vous confie le **plan du local**, à rendre en **PDF au 1/50** sur une feuille **A4**.',
-        'Le local mesure **5,00 × 3,50 m** à l’intérieur, avec des murs en blocs béton de **20 cm**. Il a une **porte de 90 cm** dans le mur du bas, une **fenêtre de 1,20 m** dans le mur de droite, et il recevra **6 arceaux** à vélos tous les **70 cm**. Voici les quatre questions de l’architecte.'],
+        'Le local mesure **5,00 × 3,50 m** à l’intérieur, avec des murs en blocs béton de **0,20 m**. Il a une **porte de 0,90 m** dans le mur du bas, une **fenêtre de 1,20 m** dans le mur de droite, et il recevra **6 arceaux** à vélos tous les **0,70 m**. Voici les quatre questions de l’architecte.'],
         questions: [
-          '« Je veux des cotes **justes au millimètre**. **Comment ferez-vous** pour que le mur fasse exactement 5 400 mm, sans le tracer « à l’œil » ? »',
+          '« Je veux des cotes **justes**. **Comment ferez-vous** pour que le mur fasse exactement 5,40 m, sans le tracer « à l’œil » ? »',
           '« Les murs ont une épaisseur, il y a deux ouvertures et six arceaux identiques. **Comment dessinerez-vous tout cela vite**, sans tout tracer trait par trait ? »',
           '« Le plan doit être **lisible** : je dois pouvoir cacher le mobilier, voir les murs hachurés, lire les cotes et le nom du local. **Comment l’organiserez-vous** ? »',
           '« Je l’imprime en **A4 au 1/50**. **Comment** le mettrez-vous en page pour que 1 cm sur le papier fasse vraiment 50 cm ? »'] },
@@ -1436,8 +1436,8 @@ const DONNEES = {
         { titre: 'Publier et prouver', texte: 'Séances 7 et 8 : la **mise en page** au 1/50, le **PDF**, puis le **projet** refait seul et contrôlé.' },
       ] },
       { type: 'stats', titre: 'Le local vélos en chiffres', items: [
-        { valeur: '5 400 × 3 900', titre: 'mm hors tout', texte: 'les dimensions extérieures' },
-        { valeur: '200', titre: 'mm de mur', texte: 'blocs béton de 20 cm' },
+        { valeur: '5,40 × 3,90', titre: 'm hors tout', texte: 'les dimensions extérieures' },
+        { valeur: '0,20', titre: 'm de mur', texte: 'blocs béton' },
         { valeur: '17,50', titre: 'm² intérieurs', texte: '5,00 × 3,50 m' },
         { valeur: '1/50', titre: 'échelle du rendu', texte: 'sur une feuille A4' },
       ] },
@@ -1456,16 +1456,16 @@ const DONNEES = {
       ] },
       { type: 'alerte', titre: 'Lisez toujours la ligne de commande', textes: ['AutoCAD **pose des questions** : « Spécifiez le premier point », « Spécifiez la distance de décalage »… La réponse attendue est écrite **en bas de l’écran** (et près du curseur si la saisie dynamique est active). Les mots entre crochets sont des **options** : tapez la lettre en majuscule pour les choisir.'] },
       { type: 'tuto', cle: 't2a', titre: 'Créer le dessin et régler les unités', duree: 20,
-        but: 'Un dessin **neuf** tiré du gabarit **acadiso.dwt**, réglé en **millimètres** et enregistré à votre nom.',
+        but: 'Un dessin **neuf** tiré du gabarit **acadiso.dwt**, réglé en **mètres à 2 décimales** et enregistré à votre nom.',
         pas: [
           { t: 'Démarrer un dessin neuf', ecran: 'gabarit',
             faire: ['Lancez **AutoCAD**.', 'Le **A** rouge en haut à gauche › {{Nouveau › Dessin}}, ou [[Ctrl]]+[[N]].', 'Dans la liste des gabarits, choisissez **acadiso.dwt**, puis **Ouvrir**.'],
             voir: 'Une zone de dessin sombre et vide.',
             souci: ['Un dessin s’ouvre sans demander de gabarit ? Tapez [[NOUVEAU]] puis [[Entrée]].', 'Pas d’**acadiso.dwt** dans la liste ? Appelez le professeur : le dossier des gabarits est mal réglé.'] },
           { t: 'Régler les unités', ecran: 'unites',
-            faire: ['Tapez [[UNITES]] puis [[Entrée]] (AutoCAD propose la commande dès les premières lettres).', '**Longueur** : type **Décimal**, précision **0**.', '**Echelle d’insertion** : **Millimètres**. Puis **OK**.'],
-            voir: 'La boîte se ferme : désormais **1 unité = 1 mm**.',
-            souci: ['Rien ne se passe ? Cliquez dans la zone de dessin, [[Échap]], puis retapez.', 'AutoCAD en anglais ? Tapez **_UNITS** : le trait de soulignement fait marcher le nom anglais.'] },
+            faire: ['Tapez [[UNITES]] puis [[Entrée]] (AutoCAD propose la commande dès les premières lettres).', '**Longueur** : type **Décimal**, précision **0.00**.', '**Echelle d’insertion** : **Mètres**. Puis **OK**.'],
+            voir: 'La boîte se ferme : désormais **1 unité = 1 m**, affichée avec deux décimales.',
+            souci: ['Le gabarit acadiso est réglé en millimètres : c’est ici qu’on le passe en **mètres**. Ne sautez pas cette étape.', 'Rien ne se passe ? Cliquez dans la zone de dessin, [[Échap]], puis retapez.', 'AutoCAD en anglais ? Tapez **_UNITS** : le trait de soulignement fait marcher le nom anglais.'] },
           { t: 'Enregistrer tout de suite', ecran: 'enregistrer',
             faire: ['[[Ctrl]]+[[S]] : la première fois, la boîte d’enregistrement s’ouvre.', 'Nom : **NOM-Prenom-local-velos**, dans votre dossier de classe, type **.dwg**. **Enregistrer**.'],
             voir: 'La barre de titre affiche **NOM-Prenom-local-velos.dwg**.',
@@ -1489,8 +1489,8 @@ const DONNEES = {
       { type: 'exos', cle: 'ex2', items: [
         { id: 'i1', q: 'Où AutoCAD affiche-t-il la question à laquelle vous devez répondre ?', choix: ['Dans le ruban', 'Dans la ligne de commande, en bas de l’écran', 'Dans le ViewCube', 'Dans l’onglet Présentation'], rep: 1,
           corr: 'La **ligne de commande** affiche la demande en cours et ses options. Avec la **saisie dynamique** ([[F12]]), la question s’affiche aussi près du curseur.' },
-        { id: 'i2', q: 'Vous dessinez un bâtiment. Quelle unité choisir dans ce parcours ?', choix: ['le mètre', 'le centimètre', 'le millimètre', 'le pouce'], rep: 2,
-          corr: 'Le **millimètre** : c’est l’unité des plans de bâtiment et des cotes du maçon. 1 unité = 1 mm, donc 5,40 m se tape **5400**.' },
+        { id: 'i2', q: 'Vous dessinez un bâtiment. Quelle unité choisir dans ce parcours ?', choix: ['le mètre', 'le centimètre', 'le millimètre', 'le pouce'], rep: 0,
+          corr: 'Le **mètre**, avec deux décimales : 1 unité = 1 m, donc 5,40 m se tape **5.40** (avec un point).' },
         { id: 'i3', q: 'Quelle est l’extension d’un fichier de dessin AutoCAD ?', choix: ['.dwt', '.dwg', '.pdf', '.ifc'], rep: 1,
           corr: '**.dwg** est le dessin. **.dwt** est un gabarit (le modèle de départ), **.pdf** l’impression, **.ifc** l’échange de maquettes BIM.' },
         { id: 'i4', q: 'Une commande est mal partie. Quelle touche l’annule ?', choix: ['Entrée', 'Suppr', 'Échap', 'F1'], rep: 2,
@@ -1500,30 +1500,30 @@ const DONNEES = {
       ] },
       { type: 'controle', cle: 'c2', titre: 'Je vérifie mon fichier', items: [
         'Mon dessin vient du gabarit **acadiso.dwt**.',
-        'Dans [[UNITES]] : longueur **Décimal**, unité d’insertion **Millimètres**.',
+        'Dans [[UNITES]] : longueur **Décimal**, précision **0.00**, unité d’insertion **Mètres**.',
         'Mon fichier est **enregistré** en .dwg avec mon nom, dans le dossier de la classe.',
         'Je sais lancer une commande **au clavier** et l’annuler avec [[Échap]].'] },
     ],
 
     // ---------- séance 3 : les coordonnées ----------
     3: [
-      { type: 'phrase', titre: 'En une phrase', texte: 'Dans AutoCAD, on ne dessine **jamais à l’œil** : chaque point est **tapé au clavier** (coordonnées) ou **accroché** à un objet existant (accrochages). Le dessin est alors juste **au millimètre**, quelle que soit l’échelle d’impression.' },
-      { type: 'scene', id: 'coords', titre: 'Trois façons de donner le même point', hint: 'Le point A est en (1000, 1000). Choisissez une façon de donner le point B : le dessin montre ce que vous tapez et comment AutoCAD le comprend.' },
+      { type: 'phrase', titre: 'En une phrase', texte: 'Dans AutoCAD, on ne dessine **jamais à l’œil** : chaque point est **tapé au clavier** (coordonnées) ou **accroché** à un objet existant (accrochages). Le dessin est alors **exact**, quelle que soit l’échelle d’impression.' },
+      { type: 'scene', id: 'coords', titre: 'Trois façons de donner le même point', hint: 'Le point A est en (1.00, 1.00). Choisissez une façon de donner le point B : le dessin montre ce que vous tapez et comment AutoCAD le comprend.' },
       { type: 'tableau', titre: 'Les trois saisies à connaître', entetes: ['Saisie', 'Ce que l’on tape', 'Ce que cela veut dire', 'Quand l’utiliser'], lignes: [
-        ['Absolue', '3000,2500 (ou #3000,2500 si la saisie dynamique est active)', 'x = 3000 et y = 2500 depuis l’origine 0,0', 'Le tout premier point d’un dessin'],
-        ['Relative', '@2000,1500', '2000 vers la droite, 1500 vers le haut, depuis le dernier point', 'Les murs et les rectangles : on connaît les longueurs'],
-        ['Polaire', '@2500<37', '2500 de long, à 37° depuis l’horizontale, depuis le dernier point', 'Les traits en biais : on connaît la longueur et l’angle'],
+        ['Absolue', '3.00,2.50 (ou #3.00,2.50 si la saisie dynamique est active)', 'x = 3.00 et y = 2.50 depuis l’origine 0,0', 'Le tout premier point d’un dessin'],
+        ['Relative', '@2.00,1.50', '2.00 vers la droite, 1.50 vers le haut, depuis le dernier point', 'Les murs et les rectangles : on connaît les longueurs'],
+        ['Polaire', '@2.50<37', '2.50 de long, à 37° depuis l’horizontale, depuis le dernier point', 'Les traits en biais : on connaît la longueur et l’angle'],
       ] },
-      { type: 'alerte', titre: 'Le point et la virgule', textes: ['Dans AutoCAD, la **virgule sépare x et y**, et le **point** est la marque décimale : deux mètres et demi s’écrivent **2500** (en mm), et 2,5 mm s’écrit **2.5**. Taper « 2,5 » donnerait le point x = 2, y = 5 !', 'Les angles se comptent **depuis la droite (l’Est), dans le sens inverse des aiguilles d’une montre** : 90° vers le haut, 180° vers la gauche, 270° vers le bas.'] },
+      { type: 'alerte', titre: 'Le point et la virgule', textes: ['Dans AutoCAD, la **virgule sépare x et y**, et le **point** est la marque décimale : deux mètres et demi s’écrivent **2.50** (le dessin est en mètres). Taper « 2,50 » donnerait le point x = 2, y = 50 !', 'Les angles se comptent **depuis la droite (l’Est), dans le sens inverse des aiguilles d’une montre** : 90° vers le haut, 180° vers la gauche, 270° vers le bas.'] },
       { type: 'scene', id: 'accro', titre: 'Les accrochages aux objets', hint: 'Choisissez un accrochage : son repère apparaît sur le dessin, là où le curseur viendrait se coller. [[F3]] active ou désactive les accrochages.' },
       { type: 'grille', titre: 'Les aides au dessin de la barre d’état', items: [
         { titre: 'Accrochage aux objets · F3', picto: 'espace', texte: 'Le curseur se **colle** à l’extrémité, au milieu, au centre… d’un objet. Clic droit sur l’icône pour choisir lesquels ([[ACCROBJ]]).' },
-        { titre: 'Mode ortho · F8', picto: 'grille', texte: 'Le trait ne peut être qu’**horizontal ou vertical**. On montre la direction à la souris, on tape la longueur : **5400** [[Entrée]]. Activer l’ortho coupe le repérage polaire.' },
+        { titre: 'Mode ortho · F8', picto: 'grille', texte: 'Le trait ne peut être qu’**horizontal ou vertical**. On montre la direction à la souris, on tape la longueur : **5.40** [[Entrée]]. Activer l’ortho coupe le repérage polaire.' },
         { titre: 'Repérage polaire · F10', picto: 'pente', texte: 'Le curseur « accroche » des **angles** (tous les 45°, 30°…) et affiche une ligne en pointillé et la longueur.' },
         { titre: 'Saisie dynamique · F12', picto: 'regle', texte: 'Les valeurs se tapent **près du curseur**. Le 2ᵉ point est alors **relatif par défaut** : le **@** est facultatif.' },
       ] },
       { type: 'tuto', cle: 't3a', titre: 'Le contour au clavier avec LIGNE', duree: 20,
-        but: 'Un contour de **5 400 × 3 900** tracé sans jamais viser à la souris.',
+        but: 'Un contour de **5,40 × 3,90 m** tracé sans jamais viser à la souris.',
         pas: [
           { t: 'Lancer LIGNE', ecran: 'ligneTape',
             faire: ['Tapez **LIG** puis [[Entrée]] : c’est la commande **LIGNE** (alias [[L]]).'],
@@ -1534,11 +1534,11 @@ const DONNEES = {
             voir: 'Un trait élastique part du point **0,0** et suit la souris.',
             souci: ['Le point part ailleurs ? Vous avez cliqué : [[Échap]] et recommencez.'] },
           { t: 'Le mur du bas, puis on monte', ecran: 'ligne1',
-            faire: ['[[@5400,0]] puis [[Entrée]] : 5 400 vers la droite.', '[[@0,3900]] puis [[Entrée]] : 3 900 vers le haut.'],
-            voir: 'Deux côtés du local. Ils sortent peut-être de l’écran : c’est normal.',
-            souci: ['« Point non valide » ? Vérifiez la virgule (pas de point, pas d’espace).'] },
+            faire: ['[[@5.40,0]] puis [[Entrée]] : 5,40 m vers la droite.', '[[@0,3.90]] puis [[Entrée]] : 3,90 m vers le haut.'],
+            voir: 'Deux côtés du local, **tout petits** près de 0,0 : l’écran montre des centaines de mètres, c’est normal.',
+            souci: ['« Point non valide » ? La **virgule** sépare x et y, le **point** marque les décimales, sans espace.'] },
           { t: 'Le troisième côté, puis fermer', ecran: 'ligne3',
-            faire: ['[[@-5400,0]] puis [[Entrée]].', 'Tapez [[C]] (**Clore**) puis [[Entrée]] : le contour revient au premier point.'],
+            faire: ['[[@-5.40,0]] puis [[Entrée]].', 'Tapez [[C]] (**Clore**) puis [[Entrée]] : le contour revient au premier point.'],
             voir: 'Un rectangle complet ; la commande est terminée.',
             souci: ['**C** est refusé ? Clic droit › **Clore**.'] },
           { t: 'Voir tout le dessin', ecran: 'rectFait',
@@ -1553,29 +1553,29 @@ const DONNEES = {
             voir: 'La zone de dessin est vide.',
             souci: ['Trop d’objets sélectionnés ? [[Échap]] désélectionne tout.'] },
           { t: 'Tracer d’un seul coup', ecran: 'rectang',
-            faire: ['Tapez [[RECTANG]] (alias [[REC]]) puis [[Entrée]].', 'Premier coin : [[0,0]] [[Entrée]]. Autre coin : [[@5400,3900]] [[Entrée]].'],
+            faire: ['Tapez [[RECTANG]] (alias [[REC]]) puis [[Entrée]].', 'Premier coin : [[0,0]] [[Entrée]]. Autre coin : [[@5.40,3.90]] [[Entrée]].'],
             voir: 'Un rectangle qui est **un seul objet** (une polyligne) : un clic le sélectionne en entier.' },
           { t: 'Vérifier ses mesures', ecran: 'proprietes',
-            faire: ['Cliquez le rectangle, puis [[Ctrl]]+[[1]] : la palette **Propriétés** s’ouvre.', 'Lisez **Aire : 21060000** et **Longueur : 18600**.', 'Fermez avec [[Ctrl]]+[[1]], puis [[Échap]].'],
-            voir: 'Aire = 5 400 × 3 900 ; Longueur = le tour complet.',
+            faire: ['Cliquez le rectangle, puis [[Ctrl]]+[[1]] : la palette **Propriétés** s’ouvre.', 'Lisez **Aire : 21.06** (des m²) et **Longueur : 18.60** (des m).', 'Fermez avec [[Ctrl]]+[[1]], puis [[Échap]].'],
+            voir: 'Aire = 5,40 × 3,90 ; Longueur = le tour complet.',
             souci: ['D’autres nombres ? Effacez et retracez : une faute de frappe est fréquente.'] },
         ] },
       { type: 'exos', cle: 'ex3', items: [
-        { id: 'k1', q: 'Vous partez de 0,0 et tapez **@5400,0**. Quelle est l’abscisse x du point obtenu ?', unite: 'mm', rep: 5400, tol: .5,
-          corr: 'x = 0 + 5400 = **5400**, y = 0 + 0 = 0. Le @ veut dire « depuis le dernier point ».' },
-        { id: 'k2', q: 'Depuis le coin (5400, 0), que tapez-vous pour monter le mur de droite de 3 900 mm ?', choix: ['3900,0', '@3900,0', '@0,3900', '@0<3900'], rep: 2,
-          corr: '**@0,3900** : 0 en x, 3900 vers le haut en y. En polaire, ce serait **@3900<90**.' },
-        { id: 'k3', q: 'Une rampe de 1 000 mm part à **30°**. De combien monte-t-elle (Δy) ?', unite: 'mm', rep: 500, tol: 1,
-          corr: 'Δy = 1000 × sin 30° = **500 mm**. Dans AutoCAD, on tape simplement **@1000<30** : le logiciel fait le calcul.' },
-        { id: 'k4', q: 'Et de combien avance-t-elle à l’horizontale (Δx) ? (arrondir au mm)', unite: 'mm', rep: 866, tol: 1,
-          corr: 'Δx = 1000 × cos 30° = 866,03 → **866 mm**.' },
-        { id: 'k5', q: 'Quelle saisie trace un trait de 2 500 mm **vers la gauche** ?', choix: ['@2500<0', '@2500<90', '@2500<180', '@-2500<180'], rep: 2,
-          corr: '**180°** pointe vers la gauche (0° à droite, 90° en haut, 270° en bas). @-2500,0 marche aussi.' },
+        { id: 'k1', q: 'Vous partez de 0,0 et tapez **@5.40,0**. Quelle est l’abscisse x du point obtenu ?', unite: 'm', rep: 5.4, tol: .005,
+          corr: 'x = 0 + 5,40 = **5,40**, y = 0 + 0 = 0. Le @ veut dire « depuis le dernier point ».' },
+        { id: 'k2', q: 'Depuis le coin (5.40, 0), que tapez-vous pour monter le mur de droite de 3,90 m ?', choix: ['3.90,0', '@3.90,0', '@0,3.90', '@0<3.90'], rep: 2,
+          corr: '**@0,3.90** : 0 en x, 3.90 vers le haut en y. En polaire, ce serait **@3.90<90**.' },
+        { id: 'k3', q: 'Une rampe de 1,00 m part à **30°**. De combien monte-t-elle (Δy) ?', unite: 'm', rep: .5, tol: .005,
+          corr: 'Δy = 1,00 × sin 30° = **0,50 m**. Dans AutoCAD, on tape simplement **@1.00<30** : le logiciel fait le calcul.' },
+        { id: 'k4', q: 'Et de combien avance-t-elle à l’horizontale (Δx) ? (arrondir au cm)', unite: 'm', rep: .87, tol: .005,
+          corr: 'Δx = 1,00 × cos 30° = 0,866 → **0,87 m**.' },
+        { id: 'k5', q: 'Quelle saisie trace un trait de 2,50 m **vers la gauche** ?', choix: ['@2.50<0', '@2.50<90', '@2.50<180', '@-2.50<180'], rep: 2,
+          corr: '**180°** pointe vers la gauche (0° à droite, 90° en haut, 270° en bas). @-2.50,0 marche aussi.' },
         { id: 'k6', q: 'Vous voulez démarrer un trait **exactement au milieu** d’un mur déjà dessiné. Que faites-vous ?', choix: ['Je vise à l’œil', 'J’active les accrochages (F3) avec « Milieu » et je survole le trait', 'Je zoome très fort', 'Je tape 0,0'], rep: 1,
           corr: 'L’accrochage **Milieu** colle le curseur au milieu exact : un petit **triangle** apparaît. Un zoom ne remplace jamais un accrochage.' },
       ] },
       { type: 'controle', cle: 'c3', titre: 'Je vérifie mon dessin', items: [
-        'Mon contour est **un rectangle** (une seule polyligne) de **5 400 × 3 900** : je l’ai vérifié dans la palette Propriétés.',
+        'Mon contour est **un rectangle** (une seule polyligne) de **5,40 × 3,90 m** : je l’ai vérifié dans la palette Propriétés.',
         'Son coin bas gauche est en **0,0** (commande [[ID]] sur le coin : X = 0, Y = 0).',
         'Je sais taper une saisie **relative** (@x,y) et **polaire** (@longueur<angle).',
         'Mes accrochages Extrémité, Milieu, Intersection et Perpendiculaire sont activés.'] },
@@ -1586,102 +1586,102 @@ const DONNEES = {
       { type: 'phrase', titre: 'En une phrase', texte: 'Un dessinateur **trace peu et modifie beaucoup** : il décale un contour pour faire l’épaisseur d’un mur, ajuste les traits pour ouvrir une baie, copie ou répète un objet. Chaque modification garde la **précision** du trait de départ.' },
       { type: 'scene', id: 'construction', titre: 'Le local vélos, commande par commande', hint: 'Les étapes se suivent seules ; cliquez un numéro pour en revoir une. Chaque étape est une commande, et la légende dit ce qu’on tape.' },
       { type: 'tableau', titre: 'Les commandes de modification', entetes: ['Commande', 'Alias', 'Ce qu’elle fait', 'Dans le local vélos'], lignes: [
-        ['DECALER', '—', 'Copie un trait ou un contour parallèlement, à une distance donnée', 'Le mur intérieur, à 200 mm du mur extérieur'],
+        ['DECALER', '—', 'Copie un trait ou un contour parallèlement, à une distance donnée', 'Le mur intérieur, à 0,20 m du mur extérieur'],
         ['AJUSTER', '—', 'Coupe un trait sur ses intersections avec d’autres', 'Ouvrir la porte et la fenêtre dans les murs'],
         ['PROLONGE', '—', 'Allonge un trait jusqu’à un autre', 'Rejoindre un jambage au mur'],
-        ['COPIER', 'CP', 'Copie un objet d’un point de base vers un autre', 'Un arceau, à 700 mm du premier'],
+        ['COPIER', 'CP', 'Copie un objet d’un point de base vers un autre', 'Un arceau, à 0,70 m du premier'],
         ['DEPLACER', '—', 'Déplace un objet d’un point de base vers un autre', 'Recentrer le texte du local'],
         ['MIROIR', 'MI', 'Symétrise un objet par rapport à un axe', 'Changer le sens d’ouverture de la porte'],
-        ['RESEAU', '—', 'Répète un objet en lignes et colonnes (ou autour d’un centre)', 'Les 6 arceaux, tous les 700 mm'],
+        ['RESEAU', '—', 'Répète un objet en lignes et colonnes (ou autour d’un centre)', 'Les 6 arceaux, tous les 0,70 m'],
         ['RACCORD', '—', 'Joint deux traits par un angle (rayon 0) ou un arrondi', 'Fermer proprement un angle de mur'],
         ['DECOMPOS', '—', 'Casse une polyligne ou un bloc en objets simples', 'Séparer les 4 côtés du rectangle'],
       ] },
       { type: 'tuto', cle: 't4a', titre: 'L’épaisseur des murs avec DECALER', duree: 15,
-        but: 'Le nu intérieur des murs, à **200 mm** du nu extérieur, sans rien calculer.',
+        but: 'Le nu intérieur des murs, à **0,20 m** du nu extérieur, sans rien calculer.',
         pas: [
           { t: 'Prendre DECALER et donner la distance', ecran: 'decalerBtn',
-            faire: ['Bouton **Décaler** du groupe **Modifier**, ou tapez [[DECALER]] puis [[Entrée]].', 'Distance : [[200]] puis [[Entrée]].'],
+            faire: ['Bouton **Décaler** du groupe **Modifier**, ou tapez [[DECALER]] puis [[Entrée]].', 'Distance : [[0.20]] puis [[Entrée]].'],
             voir: 'Le curseur devient un petit carré : AutoCAD demande l’objet.' },
           { t: 'Choisir l’objet, puis le côté', ecran: 'decalerClic',
             faire: ['Cliquez le rectangle.', 'Cliquez **à l’intérieur** du rectangle.', '[[Entrée]] pour terminer.'],
-            voir: 'Un second rectangle, 200 mm à l’intérieur : les murs ont leur épaisseur.',
+            voir: 'Un second rectangle, 0,20 m à l’intérieur : les murs ont leur épaisseur.',
             souci: ['Le second rectangle est à l’extérieur ? [[Ctrl]]+[[Z]] et cliquez bien **dedans**.', 'Aucun aperçu ? La distance n’a pas été validée par [[Entrée]].'] },
           { t: 'Contrôler', ecran: 'decalerFait',
-            faire: ['Tapez [[DI]] (DIST) : cliquez le coin bas gauche extérieur, puis le coin bas gauche intérieur.', 'AutoCAD affiche un écart de **200** en x et en y. [[Échap]].'],
-            voir: '**5 000 × 3 500** à l’intérieur.' },
+            faire: ['Tapez [[DI]] (DIST) : cliquez le coin bas gauche extérieur, puis le coin bas gauche intérieur.', 'AutoCAD affiche un écart de **0.20** en x et en y. [[Échap]].'],
+            voir: '**5,00 × 3,50 m** à l’intérieur.' },
         ] },
       { type: 'tuto', cle: 't4b', titre: 'Les ouvertures : quatre jambages et AJUSTER', duree: 30,
-        but: 'La porte de **900** en bas et la fenêtre de **1 200** à droite.',
+        but: 'La porte de **0,90 m** en bas et la fenêtre de **1,20 m** à droite.',
         pas: [
           { t: 'Les jambages de la porte', ecran: 'jambBas',
-            faire: ['[[LIGNE]] : premier point [[600,0]], puis [[@0,200]], puis [[Entrée]] pour finir.', '[[Entrée]] (relancer) : [[1500,0]], puis [[@0,200]], puis [[Entrée]].'],
-            voir: 'Deux petits traits en travers du mur du bas, à **900 mm** l’un de l’autre.',
+            faire: ['[[LIGNE]] : premier point [[0.60,0]], puis [[@0,0.20]], puis [[Entrée]] pour finir.', '[[Entrée]] (relancer) : [[1.50,0]], puis [[@0,0.20]], puis [[Entrée]].'],
+            voir: 'Deux petits traits en travers du mur du bas, à **0,90 m** l’un de l’autre.',
             souci: ['Le trait part de travers ? Le premier point se tape **sans @**, le second **avec**.'] },
           { t: 'Les jambages de la fenêtre', ecran: 'jambDroit',
-            faire: ['[[LIGNE]] : [[5200,1350]], puis [[@200,0]], [[Entrée]].', '[[Entrée]] (relancer) : [[5200,2550]], puis [[@200,0]], [[Entrée]].'],
-            voir: 'Deux traits en travers du mur de droite, écartés de **1 200 mm**.' },
+            faire: ['[[LIGNE]] : [[5.20,1.35]], puis [[@0.20,0]], [[Entrée]].', '[[Entrée]] (relancer) : [[5.20,2.55]], puis [[@0.20,0]], [[Entrée]].'],
+            voir: 'Deux traits en travers du mur de droite, écartés de **1,20 m**.' },
           { t: 'Ouvrir avec AJUSTER', ecran: 'ajuster',
             faire: ['Tapez [[AJUSTER]] puis [[Entrée]].', 'Cliquez les **4 morceaux de mur** situés **entre les jambages** (2 en bas, 2 à droite).', '[[Entrée]] pour terminer.'],
             voir: 'Les baies sont ouvertes ; les jambages ferment les murs.',
             souci: ['AutoCAD demande d’abord de **sélectionner les arêtes** (ancien mode) ? Appuyez sur [[Entrée]] : tout devient arête, puis cliquez les morceaux.', 'Un trait entier disparaît ? Un jambage ne touche pas le mur : [[Ctrl]]+[[Z]] et retracez-le avec les coordonnées exactes.'] },
           { t: 'Vérifier les baies', ecran: 'baiesFaites',
-            faire: ['Zoomez sur chaque baie : aucun trait ne doit la traverser.', '[[DI]] entre les deux jambages : **900** en bas, **1200** à droite.'],
+            faire: ['Zoomez sur chaque baie : aucun trait ne doit la traverser.', '[[DI]] entre les deux jambages : **0.90** en bas, **1.20** à droite.'],
             voir: 'Deux ouvertures nettes.' },
         ] },
       { type: 'tuto', cle: 't4c', titre: 'La porte et la fenêtre', duree: 20,
         but: 'Le vantail de la porte, son arc d’ouverture et le vitrage de la fenêtre.',
         pas: [
           { t: 'Le vantail', ecran: 'vantail',
-            faire: ['[[LIGNE]] : premier point sur l’**extrémité** haute du jambage **droit** de la porte (carré vert).', 'Puis [[@0,900]] et [[Entrée]] [[Entrée]].'],
-            voir: 'Un trait vertical de 900 : la porte ouverte à 90°.',
+            faire: ['[[LIGNE]] : premier point sur l’**extrémité** haute du jambage **droit** de la porte (carré vert).', 'Puis [[@0,0.90]] et [[Entrée]] [[Entrée]].'],
+            voir: 'Un trait vertical de 0,90 m : la porte ouverte à 90°.',
             souci: ['Pas de carré vert ? [[F3]] pour réactiver les accrochages.'] },
           { t: 'L’arc d’ouverture', ecran: 'arcPorte',
             faire: ['Tapez [[ARC]] puis [[Entrée]].', 'Tapez [[C]] (**Centre**) puis [[Entrée]].', '**1** · centre : la **charnière**, au pied du vantail.', '**2** · départ : le **bout** du vantail.', '**3** · fin : l’**autre jambage**, même face du mur.'],
             voir: 'Un quart de cercle, du bout du vantail à l’autre jambage.',
             souci: ['L’arc fait les trois quarts du cercle ? AutoCAD tourne dans le **sens inverse des aiguilles d’une montre** : [[Ctrl]]+[[Z]] et cliquez dans l’ordre **charnière, bout du vantail, autre jambage**.'] },
           { t: 'La fenêtre', ecran: 'fenetreLignes',
-            faire: ['[[LIGNE]] : [[5280,1350]], puis [[@0,1200]], [[Entrée]].', '[[Entrée]] (relancer) : [[5320,1350]], puis [[@0,1200]], [[Entrée]].'],
+            faire: ['[[LIGNE]] : [[5.28,1.35]], puis [[@0,1.20]], [[Entrée]].', '[[Entrée]] (relancer) : [[5.32,1.35]], puis [[@0,1.20]], [[Entrée]].'],
             voir: 'Deux traits fins au milieu du mur : le vitrage.' },
         ] },
       { type: 'tuto', cle: 't4d', titre: 'Les six arceaux avec RESEAU', duree: 20,
-        but: '**Un** arceau dessiné, **six** posés tous les **700 mm**.',
+        but: '**Un** arceau dessiné, **six** posés tous les **0,70 m**.',
         pas: [
           { t: 'Le premier arceau', ecran: 'arceauRect',
-            faire: ['[[RECTANG]] : premier coin [[975,2600]], autre coin [[@50,800]].'],
-            voir: 'Un rectangle étroit de 50 × 800, près du mur du fond.' },
+            faire: ['[[RECTANG]] : premier coin [[1.00,2.60]], autre coin [[@0.05,0.80]].'],
+            voir: 'Un rectangle étroit de 0,05 × 0,80 m, près du mur du fond.' },
           { t: 'Le répéter en réseau', ecran: 'reseauOnglet',
-            faire: ['Tapez [[RESEAU]] puis [[Entrée]], cliquez l’arceau, [[Entrée]], puis choisissez **Rectangulaire**.', 'Dans l’onglet **Création de réseau** du ruban : **Colonnes 6**, **Entre 700**, **Rangées 1**.', '**Fermer le réseau**.'],
+            faire: ['Tapez [[RESEAU]] puis [[Entrée]], cliquez l’arceau, [[Entrée]], puis choisissez **Rectangulaire**.', 'Dans l’onglet **Création de réseau** du ruban : **Colonnes 6**, **Entre 0.70**, **Rangées 1**.', '**Fermer le réseau**.'],
             voir: 'Six arceaux côte à côte.',
             souci: ['Les arceaux montent en hauteur ? Vérifiez **Rangées = 1**.', 'L’onglet n’apparaît pas ? Cliquez le réseau : l’onglet du réseau s’ouvre.'] },
           { t: 'Contrôler', ecran: 'reseauFait',
-            faire: ['[[DI]] entre le coin bas gauche du premier arceau et celui du dernier : **3500**.', '[[Ctrl]]+[[S]].'],
-            voir: 'Le premier axe à x = 1000, le dernier à x = 4500.' },
+            faire: ['[[DI]] entre le coin bas gauche du premier arceau et celui du dernier : **3.50**.', '[[Ctrl]]+[[S]].'],
+            voir: 'Le premier commence à x = 1.00, le dernier à x = 4.50.' },
         ] },
       { type: 'compare', titre: 'COPIER plusieurs fois ou RESEAU ?', items: [
-        { titre: 'COPIER (CP)', picto: 'puzzle', texte: 'On copie **à la main**, en tapant chaque déplacement : **@700,0**, **@1400,0**…', points: ['+Simple, pour 1 ou 2 copies', '+Chaque copie est libre', '!Une erreur de frappe décale une copie', '•Option Multiple par défaut'] },
+        { titre: 'COPIER (CP)', picto: 'puzzle', texte: 'On copie **à la main**, en tapant chaque déplacement : **@0.70,0**, **@1.40,0**…', points: ['+Simple, pour 1 ou 2 copies', '+Chaque copie est libre', '!Une erreur de frappe décale une copie', '•Option Multiple par défaut'] },
         { titre: 'RESEAU', picto: 'grille', texte: 'On donne le **nombre** et l’**espacement** : AutoCAD place tout.', points: ['+Rapide et sans erreur pour 6, 10, 50 copies', '+Le réseau reste modifiable (nombre, espacement)', '!Il forme un seul objet : DECOMPOS pour le libérer', '•Rectangulaire, polaire (autour d’un centre) ou le long d’une trajectoire'] },
       ] },
       { type: 'exos', cle: 'ex4', items: [
-        { id: 'm1', q: 'Le rectangle extérieur fait 5 400 × 3 900. Vous le DECALEZ de 200 vers l’intérieur. Quelle est la **largeur** du nouveau rectangle ?', unite: 'mm', rep: 5000, tol: .5,
-          corr: '5400 − 2 × 200 = **5000 mm** : le décalage se fait des **deux côtés**. Hauteur : 3900 − 400 = 3500 mm.' },
+        { id: 'm1', q: 'Le rectangle extérieur fait 5,40 × 3,90 m. Vous le DECALEZ de 0,20 m vers l’intérieur. Quelle est la **largeur** du nouveau rectangle ?', unite: 'm', rep: 5, tol: .005,
+          corr: '5,40 − 2 × 0,20 = **5,00 m** : le décalage se fait des **deux côtés**. Hauteur : 3,90 − 0,40 = 3,50 m.' },
         { id: 'm2', q: 'Quelle est alors la **surface intérieure** du local ?', unite: 'm²', rep: 17.5, tol: .01,
-          corr: '5,00 × 3,50 = **17,50 m²**. Dans AutoCAD : commande [[AIRE]] : cliquez les quatre coins intérieurs, puis [[Entrée]] → 17 500 000 mm², soit 17,5 m².' },
-        { id: 'm3', q: 'La porte commence à **600 mm** du nu extérieur du mur de gauche et mesure **900 mm**. À quelle abscisse x est le **second jambage** ?', unite: 'mm', rep: 1500, tol: .5,
-          corr: '600 + 900 = **1500 mm**.' },
+          corr: '5,00 × 3,50 = **17,50 m²**. Dans AutoCAD : commande [[AIRE]] : cliquez les quatre coins intérieurs, puis [[Entrée]] → **17.50**, des m² puisque le dessin est en mètres.' },
+        { id: 'm3', q: 'La porte commence à **0,60 m** du nu extérieur du mur de gauche et mesure **0,90 m**. À quelle abscisse x est le **second jambage** ?', unite: 'm', rep: 1.5, tol: .005,
+          corr: '0,60 + 0,90 = **1,50 m**.' },
         { id: 'm4', q: 'Quelle commande enlève le morceau de mur entre les deux jambages ?', choix: ['EFFACER', 'AJUSTER', 'PROLONGE', 'DECALER'], rep: 1,
           corr: '**AJUSTER** coupe un trait sur ses intersections. EFFACER supprimerait **tout** le trait du mur.' },
-        { id: 'm5', q: 'RESEAU : 6 arceaux, espacement 700 mm. Quelle distance sépare l’axe du **premier** de l’axe du **dernier** ?', unite: 'mm', rep: 3500, tol: .5,
-          corr: '6 arceaux = **5 intervalles** : 5 × 700 = **3500 mm**. Piège classique : on compte les intervalles, pas les objets.' },
-        { id: 'm6', q: 'Le premier arceau a son axe en x = 1000. Où est l’axe du dernier ?', unite: 'mm', rep: 4500, tol: .5,
-          corr: '1000 + 3500 = **4500 mm**. Il reste 5200 − 4500 = 700 mm jusqu’au mur de droite.' },
+        { id: 'm5', q: 'RESEAU : 6 arceaux, espacement 0,70 m. Quelle distance sépare l’axe du **premier** de l’axe du **dernier** ?', unite: 'm', rep: 3.5, tol: .005,
+          corr: '6 arceaux = **5 intervalles** : 5 × 0,70 = **3,50 m**. Piège classique : on compte les intervalles, pas les objets.' },
+        { id: 'm6', q: 'Le premier arceau commence à x = 1,00 m. À quelle abscisse commence le dernier ?', unite: 'm', rep: 4.5, tol: .005,
+          corr: '1,00 + 3,50 = **4,50 m**. Il finit à 4,55 m : il reste 0,65 m jusqu’au mur de droite, dont la face intérieure est à 5,20 m.' },
         { id: 'm7', q: 'La porte s’ouvre du mauvais côté. Quelle commande la retourne sans la redessiner ?', choix: ['ROTATION', 'MIROIR', 'ECHELLE', 'ETIRER'], rep: 1,
           corr: '**MIROIR** (MI), avec l’axe au milieu de la baie. À la question « Effacer les objets sources ? », répondez **Oui**.' },
       ] },
       { type: 'controle', cle: 'c4', titre: 'Je vérifie mon dessin', items: [
-        'Les murs font **200 mm** partout (je mesure avec [[DI]], DIST).',
-        'La baie de porte fait **900 mm**, la baie de fenêtre **1200 mm**, et aucun trait ne traverse les ouvertures.',
-        'Le vantail de la porte mesure **900 mm** et son arc va du vantail au jambage opposé.',
-        'J’ai **6 arceaux**, axe à axe **700 mm**, le premier en x = 1000.',
+        'Les murs font **0,20 m** partout (je mesure avec [[DI]], DIST).',
+        'La baie de porte fait **0,90 m**, la baie de fenêtre **1,20 m**, et aucun trait ne traverse les ouvertures.',
+        'Le vantail de la porte mesure **0,90 m** et son arc va du vantail au jambage opposé.',
+        'J’ai **6 arceaux**, axe à axe **0,70 m**, le premier à x = 1.00.',
         'J’ai enregistré ([[Ctrl]]+[[S]]).'] },
     ],
 
@@ -1734,14 +1734,14 @@ const DONNEES = {
         but: 'Un arceau enregistré sous un nom : modifié **une fois**, il change **six fois**.',
         pas: [
           { t: 'Revenir à un seul arceau', ecran: 'arceauSeul',
-            faire: ['Cliquez le réseau, puis [[Suppr]] : il est d’un seul tenant.', 'Calque courant **MOBILIER**, puis [[RECTANG]] : [[975,2600]] et [[@50,800]].'],
+            faire: ['Cliquez le réseau, puis [[Suppr]] : il est d’un seul tenant.', 'Calque courant **MOBILIER**, puis [[RECTANG]] : [[1.00,2.60]] et [[@0.05,0.80]].'],
             voir: 'Un seul arceau, vert.' },
           { t: 'Définir le bloc', ecran: 'blocDef',
-            faire: ['Tapez [[BLOC]] puis [[Entrée]].', '**Nom** : **ARCEAU**.', '**Choisir le point de base d’insertion** : le **milieu** du petit côté bas (triangle vert).', '**Choix des objets** : cliquez l’arceau, [[Entrée]].', 'Cochez **Convertir en bloc**, puis **OK**.'],
+            faire: ['Tapez [[BLOC]] puis [[Entrée]].', '**Nom** : **ARCEAU**.', '**Choisir le point de base d’insertion** : le **coin bas gauche** de l’arceau (carré vert).', '**Choix des objets** : cliquez l’arceau, [[Entrée]].', 'Cochez **Convertir en bloc**, puis **OK**.'],
             voir: 'Le rectangle est devenu un **bloc** : un clic le sélectionne, avec un seul point bleu à sa base.',
-            souci: ['Pas de triangle vert ? Cochez **Milieu** dans l’accrochage aux objets.'] },
+            souci: ['Pas de carré vert ? Cochez **Extrémité** dans l’accrochage aux objets.'] },
           { t: 'Refaire le réseau avec le bloc', ecran: 'reseauBloc',
-            faire: ['[[RESEAU]] : cliquez le bloc, [[Entrée]], **Rectangulaire**.', '**Colonnes 6**, **Entre 700**, **Rangées 1**. **Fermer le réseau**.'],
+            faire: ['[[RESEAU]] : cliquez le bloc, [[Entrée]], **Rectangulaire**.', '**Colonnes 6**, **Entre 0.70**, **Rangées 1**. **Fermer le réseau**.'],
             voir: 'Six arceaux, qui sont six fois le même bloc.' },
           { t: 'Changer les six d’un coup', ecran: 'modifbloc',
             faire: ['Tapez [[MODIFBLOC]], choisissez **ARCEAU**, **OK** : l’éditeur de blocs s’ouvre.', 'Ajoutez un petit cercle en haut de l’arceau ([[CERCLE]]).', '**Fermer l’éditeur de blocs** et **enregistrer les modifications**.', 'Regardez, puis [[Ctrl]]+[[Z]] pour revenir à l’arceau simple.'],
@@ -1793,60 +1793,64 @@ const DONNEES = {
           { t: 'La hauteur du texte', ecran: 'styleTexte',
             faire: ['Onglet **Texte** : **Hauteur du texte 2.5**.'],
             voir: '2,5 : la hauteur **sur le papier**.' },
-          { t: 'L’échelle globale 50', ecran: 'styleAjuster',
-            faire: ['Onglet **Ajuster** : **Utiliser l’échelle globale de 50**.', 'Onglet **Unités principales** : **Précision 0**.', '**OK**, puis **Fermer**.'],
-            voir: 'Toute la cote est agrandie 50 fois : 2,5 mm une fois imprimée au 1/50.',
-            souci: ['Cotes minuscules dans le dessin ? L’échelle globale est restée à 1.'] },
+          { t: 'L’échelle globale 0.05', ecran: 'styleAjuster',
+            faire: ['Onglet **Ajuster** : **Utiliser l’échelle globale de 0.05**.'],
+            voir: 'Toute la cote est multipliée par 0.05 : ses 2,5 mm de texte mesureront bien 2,5 mm une fois imprimés au 1/50, car le dessin est en mètres.',
+            souci: ['Cotes géantes dans le dessin ? L’échelle globale est restée à 1.'] },
+          { t: 'Des mètres à 2 décimales', ecran: 'styleUnites',
+            faire: ['Onglet **Unités principales** : **Précision 0.00**.', '**Séparateur décimal** : la **virgule**.', 'Sous **Suppression des zéros**, la case **De fin** reste **décochée**.', '**OK**, puis **Fermer**.'],
+            voir: 'Vos cotes afficheront **5,40**, en mètres, avec deux décimales.',
+            souci: ['La cote affiche **5,4** ? La case **De fin** est restée cochée.'] },
         ] },
       { type: 'tuto', cle: 't6b', titre: 'Coter le plan', duree: 35,
         but: 'Les cotes **chaînées**, les cotes **totales** et les cotes **intérieures**.',
         pas: [
-          { t: 'La chaîne du bas : 600, 900, 3900', ecran: 'cotChaine',
-            faire: ['Activez [[F8]] (Ortho).', '[[COTLIN]] : coin **bas gauche**, puis le pied du jambage gauche de la porte ; descendez la souris et tapez [[300]], [[Entrée]].', '[[COTCONT]] : le pied du **jambage droit**, puis le coin **bas droit**. [[Entrée]] deux fois.'],
-            voir: '**600 · 900 · 3900** sur une même ligne.',
-            souci: ['COTCONT demande de **sélectionner** une cote ? Cliquez la cote 600 près de son bout droit.'] },
-          { t: 'La cote totale du bas : 5400', ecran: 'cotlin',
-            faire: ['[[COTLIN]] : coin **bas gauche**, puis coin **bas droit**.', 'Descendez et tapez [[600]], [[Entrée]].'],
-            voir: '**5400** sous la chaîne : 600 + 900 + 3900 = 5400.',
-            souci: ['La valeur n’est pas 5400 ? Un des points n’était pas accroché : [[Ctrl]]+[[Z]].'] },
+          { t: 'La chaîne du bas : 0,60, 0,90, 3,90', ecran: 'cotChaine',
+            faire: ['Activez [[F8]] (Ortho).', '[[COTLIN]] : coin **bas gauche**, puis le pied du jambage gauche de la porte ; descendez la souris et tapez [[0.30]], [[Entrée]].', '[[COTCONT]] : le pied du **jambage droit**, puis le coin **bas droit**. [[Entrée]] deux fois.'],
+            voir: '**0,60 · 0,90 · 3,90** sur une même ligne.',
+            souci: ['COTCONT demande de **sélectionner** une cote ? Cliquez la cote 0,60 près de son bout droit.'] },
+          { t: 'La cote totale du bas : 5,40', ecran: 'cotlin',
+            faire: ['[[COTLIN]] : coin **bas gauche**, puis coin **bas droit**.', 'Descendez et tapez [[0.60]], [[Entrée]].'],
+            voir: '**5,40** sous la chaîne : 0,60 + 0,90 + 3,90 = 5,40.',
+            souci: ['La valeur n’est pas 5,40 ? Un des points n’était pas accroché : [[Ctrl]]+[[Z]].'] },
           { t: 'Le mur de droite', ecran: 'cotDroite',
-            faire: ['[[COTLIN]] : coin bas droit, puis bout droit du jambage **bas** de la fenêtre ; vers la droite, [[300]].', '[[COTCONT]] : bout du jambage **haut**, puis coin **haut droit**. [[Entrée]] deux fois.', '[[COTLIN]] : coin bas droit, coin haut droit ; vers la droite, [[600]].'],
-            voir: '**1350 · 1200 · 1350**, puis **3900**.' },
+            faire: ['[[COTLIN]] : coin bas droit, puis bout droit du jambage **bas** de la fenêtre ; vers la droite, [[0.30]].', '[[COTCONT]] : bout du jambage **haut**, puis coin **haut droit**. [[Entrée]] deux fois.', '[[COTLIN]] : coin bas droit, coin haut droit ; vers la droite, [[0.60]].'],
+            voir: '**1,35 · 1,20 · 1,35**, puis **3,90**.' },
           { t: 'Les cotes intérieures', ecran: 'cotInt',
-            faire: ['[[COTLIN]] : les deux coins intérieurs **du haut** ; descendez sous les arceaux et tapez [[1500]], [[Entrée]].', '[[COTLIN]] : les deux coins intérieurs **de gauche** ; vers la droite, [[300]].', '[[F8]] pour couper Ortho.'],
-            voir: '**5000** et **3500** à l’intérieur.' },
+            faire: ['[[COTLIN]] : les deux coins intérieurs **du haut** ; descendez sous les arceaux et tapez [[1.50]], [[Entrée]].', '[[COTLIN]] : les deux coins intérieurs **de gauche** ; vers la droite, [[0.30]].', '[[F8]] pour couper Ortho.'],
+            voir: '**5,00** et **3,50** à l’intérieur.' },
         ] },
       { type: 'tuto', cle: 't6c', titre: 'Hachurer les murs et écrire', duree: 20,
         but: 'Les murs coupés hachurés, le nom et la surface du local au centre.',
         pas: [
           { t: 'Hachurer les murs', ecran: 'hachures',
-            faire: ['Calque courant **HACHURES**.', 'Tapez [[HACHURES]] puis [[Entrée]] : l’onglet **Création de hachures** s’ouvre.', 'Motif **ANSI31**, **échelle 20**.', 'Cliquez **dans l’épaisseur** du mur, une fois de chaque côté des baies. Puis **Fermer la création de hachures**.'],
+            faire: ['Calque courant **HACHURES**.', 'Tapez [[HACHURES]] puis [[Entrée]] : l’onglet **Création de hachures** s’ouvre.', 'Motif **ANSI31**, **échelle 0.02**.', 'Cliquez **dans l’épaisseur** du mur, une fois de chaque côté des baies. Puis **Fermer la création de hachures**.'],
             voir: 'Les deux morceaux de mur sont hachurés, pas les ouvertures.',
             souci: ['« Contour non fermé » ? Un trait n’en touche pas un autre : zoomez sur les coins et les jambages.', 'Toute la pièce se remplit ? Vous avez cliqué **dans la pièce** : [[Ctrl]]+[[Z]].'] },
           { t: 'Écrire le nom et la surface', ecran: 'texte',
-            faire: ['Calque courant **TEXTES**.', 'Tapez [[TEXTMULT]] (alias [[MT]]) : cliquez deux coins d’un cadre au centre du local.', '**Hauteur du texte : 125**. Tapez **LOCAL VÉLOS**, [[Entrée]], puis **17,50 m²** (la touche **²** est en haut à gauche du clavier).', '**Fermer l’éditeur de texte**.'],
+            faire: ['Calque courant **TEXTES**.', 'Tapez [[TEXTMULT]] (alias [[MT]]) : cliquez deux coins d’un cadre au centre du local.', '**Hauteur du texte : 0.125**. Tapez **LOCAL VÉLOS**, [[Entrée]], puis **17,50 m²** (la touche **²** est en haut à gauche du clavier).', '**Fermer l’éditeur de texte**.'],
             voir: 'Deux lignes lisibles au centre.',
-            souci: ['Texte minuscule ? Sa hauteur est restée à 2,5 : mettez **125** dans la palette Propriétés.'] },
+            souci: ['Texte géant ? Sa hauteur est restée à 2,5 (des mètres) : mettez **0.125** dans la palette Propriétés.'] },
           { t: 'Le plan est complet', ecran: 'planFini',
             faire: ['Vérifiez : cotes, hachures, textes, arceaux, porte, fenêtre.', '[[Ctrl]]+[[S]].'],
             voir: 'Votre plan ressemble à celui-ci.' },
         ] },
       { type: 'exos', cle: 'ex6', items: [
-        { id: 'a1', q: 'Vous imprimerez au **1/50**. Le texte doit mesurer **2,5 mm** sur le papier. Quelle hauteur lui donner dans le dessin (en mm) ?', unite: 'mm', rep: 125, tol: .5,
-          corr: '2,5 × 50 = **125 mm**. Au 1/50, tout ce qui est dessiné « pour le papier » est multiplié par 50.' },
-        { id: 'a2', q: 'Même question pour une impression au **1/100**.', unite: 'mm', rep: 250, tol: .5,
-          corr: '2,5 × 100 = **250 mm**. C’est pourquoi le style de cote a une « échelle globale » (ou on utilise des annotations **annotatives**).' },
-        { id: 'a3', q: 'Les cotes chaînées du mur du bas valent 600, 900 et… ? (le mur fait 5 400 hors tout)', unite: 'mm', rep: 3900, tol: .5,
-          corr: '5400 − 600 − 900 = **3900 mm**. La somme des cotes chaînées doit **toujours** redonner la cote totale : c’est le contrôle de base d’un plan.' },
+        { id: 'a1', q: 'Vous imprimerez au **1/50**. Le texte doit mesurer **2,5 mm** sur le papier. Quelle hauteur lui donner dans le dessin (en m) ?', unite: 'm', rep: .125, tol: .006,
+          corr: '2,5 mm × 50 = 125 mm = **0,125 m**. Au 1/50, tout ce qui est dessiné « pour le papier » est multiplié par 50.' },
+        { id: 'a2', q: 'Même question pour une impression au **1/100**.', unite: 'm', rep: .25, tol: .006,
+          corr: '2,5 mm × 100 = 250 mm = **0,25 m**. C’est pourquoi le style de cote a une « échelle globale » (ou on utilise des annotations **annotatives**).' },
+        { id: 'a3', q: 'Les cotes chaînées du mur du bas valent 0,60, 0,90 et… ? (le mur fait 5,40 m hors tout)', unite: 'm', rep: 3.9, tol: .005,
+          corr: '5,40 − 0,60 − 0,90 = **3,90 m**. La somme des cotes chaînées doit **toujours** redonner la cote totale : c’est le contrôle de base d’un plan.' },
         { id: 'a4', q: 'La commande HACHURES dit « contour non valide ». Que se passe-t-il le plus souvent ?', choix: ['Le calque est éteint', 'La zone n’est pas fermée : deux traits ne se touchent pas', 'Le motif est trop grand', 'Il faut zoomer'], rep: 1,
           corr: 'La zone doit être **fermée**. Un trait qui s’arrête à 1 mm d’un autre laisse « fuir » la hachure : RACCORD (rayon 0) ou PROLONGE le referment.' },
-        { id: 'a5', q: 'Pour coter 600, puis 900, puis 3900 à la suite, sur une même ligne, on utilise…', choix: ['COTLIN trois fois', 'COTLIN puis COTCONT', 'COTLIGN', 'TEXTMULT'], rep: 1,
+        { id: 'a5', q: 'Pour coter 0,60, puis 0,90, puis 3,90 à la suite, sur une même ligne, on utilise…', choix: ['COTLIN trois fois', 'COTLIN puis COTCONT', 'COTLIGN', 'TEXTMULT'], rep: 1,
           corr: '**COTLIN** pour la première, puis **COTCONT** : chaque cote démarre où finit la précédente, alignée.' },
         { id: 'a6', q: 'On ne tape jamais la valeur d’une cote à la main. Pourquoi ?', choix: ['C’est interdit par la loi', 'La cote mesure le dessin : si elle est fausse, c’est le dessin qui est faux', 'Le texte serait trop petit', 'Le calque refuse'], rep: 1,
           corr: 'Une cote **mesure** les points accrochés. Remplacer sa valeur cache une erreur de dessin, et le chantier construit faux.' },
       ] },
       { type: 'controle', cle: 'c6', titre: 'Je vérifie mon plan', items: [
-        'Les cotes totales lisent **5400** et **3900**, les cotes intérieures **5000** et **3500**.',
+        'Les cotes totales lisent **5,40** et **3,90**, les cotes intérieures **5,00** et **3,50**.',
         'Les cotes chaînées de chaque mur **retombent sur la cote totale**.',
         'Les murs sont **hachurés**, les ouvertures ne le sont pas.',
         'Le nom et la surface du local sont écrits, lisibles, sur le calque TEXTES.',
@@ -1858,9 +1862,10 @@ const DONNEES = {
       { type: 'phrase', titre: 'En une phrase', texte: 'On dessine **en vraie grandeur** dans l’onglet **Objet**, puis on imprime depuis un onglet de **présentation** : une feuille (A4, A3…) avec un **cartouche** et une **fenêtre** qui montre le dessin à une **échelle exacte** (1/50, 1/100…).' },
       { type: 'scene', id: 'echelle', titre: 'Quelle échelle pour tenir sur un A4 ?', hint: 'Faites glisser l’échelle : le local et ses cotes se posent sur la feuille A4 paysage. En rouge, ce qui dépasse le cadre ou mord sur le cartouche.' },
       { type: 'stats', titre: 'Les calculs d’échelle', items: [
-        { valeur: '÷ 50', titre: 'réel → papier', texte: '5 400 mm ÷ 50 = 108 mm sur la feuille' },
+        { valeur: '÷ 50', titre: 'réel → papier', texte: '5,40 m = 5 400 mm ; ÷ 50 = 108 mm' },
         { valeur: '× 50', titre: 'papier → réel', texte: '1 cm mesuré = 50 cm en vrai' },
         { valeur: '297 × 210', titre: 'mm : un A4', texte: 'le A3 fait 420 × 297' },
+        { valeur: '20XP', titre: 'la fenêtre au 1/50', texte: '1 m = 1 000 mm ; 1 000 ÷ 50 = 20' },
       ] },
       { type: 'tuto', cle: 't7a', titre: 'La feuille A4 et son cartouche', duree: 25,
         but: 'Une feuille **A4 paysage** à l’échelle 1:1, avec un cadre et un cartouche.',
@@ -1884,9 +1889,9 @@ const DONNEES = {
             voir: 'Le plan apparaît dans la fenêtre, pas encore à la bonne échelle.',
             souci: ['La commande ne prend pas les coins ? Choisissez l’option **Nouveau**, puis tapez-les.'] },
           { t: 'Régler l’échelle 1:50', ecran: 'echelleFenetre',
-            faire: ['**Double-cliquez dans la fenêtre** : vous êtes dans le dessin à travers elle (bord épais).', 'En bas à droite, **Echelle de la fenêtre** : **1:50**.', 'Molette **enfoncée** pour centrer le plan. **Ne tournez pas** la molette.'],
+            faire: ['**Double-cliquez dans la fenêtre** : vous êtes dans le dessin à travers elle (bord épais).', 'Tapez [[ZOOM]] puis [[Entrée]], puis **20XP** et [[Entrée]] : le dessin est en mètres, la feuille en millimètres (1 000 ÷ 50 = 20).', 'Molette **enfoncée** pour centrer le plan. **Ne tournez pas** la molette.'],
             voir: 'Le plan entier avec ses cotes, au 1/50.',
-            souci: ['Vous avez zoomé ? Rechoisissez **1:50** dans la liste.'] },
+            souci: ['Vous avez zoomé ? Retapez [[ZOOM]], puis **20XP**.', 'Ne choisissez pas **1:50** dans la liste des échelles : elle est prévue pour un dessin en millimètres, le plan deviendrait minuscule.'] },
           { t: 'Verrouiller', ecran: 'verrouiller',
             faire: ['Cliquez le **cadenas** de la barre d’état (**Verrouillage de la fenêtre**).', '**Double-cliquez hors de la fenêtre**, sur la marge de la feuille.'],
             voir: 'Cadenas fermé : l’échelle ne bougera plus.' },
@@ -1903,20 +1908,20 @@ const DONNEES = {
             souci: ['Feuille coupée ou décalée ? Vérifiez **Zone du tracé : Présentation** et **1:1**.', 'Le bord de la fenêtre se voit ? Mettez la fenêtre sur le calque **Defpoints** : il n’est jamais imprimé.'] },
         ] },
       { type: 'exos', cle: 'ex7', items: [
-        { id: 'p1', q: 'Le local mesure **5 400 mm** hors tout. Combien mesure-t-il **sur le papier** au 1/50 ?', unite: 'mm', rep: 108, tol: .5,
-          corr: '5400 ÷ 50 = **108 mm** (10,8 cm).' },
+        { id: 'p1', q: 'Le local mesure **5,40 m** hors tout. Combien mesure-t-il **sur le papier** au 1/50 ?', unite: 'mm', rep: 108, tol: .5,
+          corr: '5,40 m = 5 400 mm, et 5 400 ÷ 50 = **108 mm** (10,8 cm).' },
         { id: 'p2', q: 'Et au **1/20** ?', unite: 'mm', rep: 270, tol: .5,
-          corr: '5400 ÷ 20 = **270 mm**. Avec les cotes autour (environ 6 600 mm au total, soit 330 mm), cela ne tient plus dans un A4 de 297 mm.' },
-        { id: 'p3', q: 'Sur un plan imprimé au 1/50, vous mesurez **18 mm** au réglet. Quelle longueur réelle ?', unite: 'mm', rep: 900, tol: .5,
-          corr: '18 × 50 = **900 mm** : c’est la porte.' },
+          corr: '5 400 ÷ 20 = **270 mm**. Avec les cotes autour (environ 6,60 m en vrai, soit 330 mm sur le papier), cela ne tient plus dans un A4 de 297 mm.' },
+        { id: 'p3', q: 'Sur un plan imprimé au 1/50, vous mesurez **18 mm** au réglet. Quelle longueur réelle ?', unite: 'm', rep: .9, tol: .005,
+          corr: '18 mm × 50 = 900 mm = **0,90 m** : c’est la porte.' },
         { id: 'p4', q: 'Où règle-t-on l’échelle 1/50 du plan imprimé ?', choix: ['Dans UNITES', 'Dans la fenêtre de la présentation', 'Dans le style de cote', 'Dans le calque MURS'], rep: 1,
-          corr: 'Dans la **fenêtre** de présentation (puis on la verrouille). La mise en page, elle, s’imprime à **1:1**.' },
+          corr: 'Dans la **fenêtre** de présentation (ici [[ZOOM]] puis **20XP**), qu’on verrouille ensuite. La mise en page, elle, s’imprime à **1:1**.' },
         { id: 'p5', q: 'Quel « traceur » choisir pour obtenir un fichier PDF ?', choix: ['Microsoft Print to PDF', 'DWG To PDF.pc3', 'Aucun : Fichier › Enregistrer sous', 'Default Windows System Printer'], rep: 1,
           corr: '**DWG To PDF.pc3** est le traceur PDF d’AutoCAD : il respecte les épaisseurs de trait et l’échelle. (La commande EXPORTPDF donne le même résultat.)' },
       ] },
       { type: 'controle', cle: 'c7', titre: 'Je vérifie mon PDF', items: [
         'Format **A4 paysage**, mise en page à l’échelle **1:1**.',
-        'Fenêtre à l’échelle **1:50**, **verrouillée**.',
+        'Fenêtre au **1:50** ([[ZOOM]] **20XP**), **verrouillée**.',
         'Le **cartouche** porte mon nom, ma classe, le titre, l’échelle et la date.',
         'Sur le papier, le mur du bas mesure **108 mm** au réglet.',
         'Les murs coupés sont **plus épais** que les cotes et le mobilier.'] },
@@ -1933,34 +1938,34 @@ const DONNEES = {
         { titre: 'LISTE', picto: 'couches', texte: 'Tout ce qu’AutoCAD sait d’un objet : calque, longueur, coordonnées.' },
       ] },
       { type: 'exos', cle: 'tp', tp: true, items: [
-        { id: 'q1', titre: 'Contrôle 1 · La surface intérieure', faire: ['Tapez [[AIRE]], cliquez les **quatre coins intérieurs** un à un (accrochage Extrémité), puis [[Entrée]].', 'Lisez l’aire en mm² et convertissez en m² (÷ 1 000 000).'],
+        { id: 'q1', titre: 'Contrôle 1 · La surface intérieure', faire: ['Tapez [[AIRE]], cliquez les **quatre coins intérieurs** un à un (accrochage Extrémité), puis [[Entrée]].', 'Lisez l’aire : elle est en **m²**, puisque le dessin est en mètres.'],
           q: 'Surface intérieure :', unite: 'm²', rep: 17.5, tol: .01,
-          corr: '17 500 000 mm² = **17,50 m²**. Une autre valeur ? Vérifiez le DECALER de 200 mm.' },
+          corr: '5,00 × 3,50 = **17,50 m²**. Une autre valeur ? Vérifiez le DECALER de 0,20 m.' },
         { id: 'q2', titre: 'Contrôle 2 · Le périmètre extérieur', faire: ['Tapez [[AIRE]], cliquez les **quatre coins extérieurs**, puis [[Entrée]] : lisez le **périmètre**.'],
-          q: 'Périmètre extérieur :', unite: 'mm', rep: 18600, tol: .5,
-          corr: '2 × (5400 + 3900) = **18 600 mm**. Les ouvertures coupent le contour : on désigne les coins plutôt que l’objet.' },
+          q: 'Périmètre extérieur :', unite: 'm', rep: 18.6, tol: .005,
+          corr: '2 × (5,40 + 3,90) = **18,60 m**. Les ouvertures coupent le contour : on désigne les coins plutôt que l’objet.' },
         { id: 'q3', titre: 'Contrôle 3 · La diagonale intérieure', faire: ['[[DI]] (DIST) du coin intérieur bas gauche au coin intérieur haut droit, avec l’accrochage Extrémité ou Intersection.'],
-          q: 'Longueur de la diagonale (arrondie au mm) :', unite: 'mm', rep: 6103, tol: 1,
-          corr: '√(5000² + 3500²) = 6 103,3 → **6103 mm**. Les maçons vérifient l’équerrage d’un local en mesurant ses deux diagonales : elles doivent être égales.' },
+          q: 'Longueur de la diagonale (arrondie au cm) :', unite: 'm', rep: 6.1, tol: .005,
+          corr: '√(5,00² + 3,50²) = 6,103 → **6,10 m**. Les maçons vérifient l’équerrage d’un local en mesurant ses deux diagonales : elles doivent être égales.' },
         { id: 'q4', titre: 'Contrôle 4 · Les arceaux', faire: ['[[DI]] entre le point de base du premier arceau et celui du dernier (accrochage **Insertion**).'],
-          q: 'Distance entre le premier et le dernier arceau :', unite: 'mm', rep: 3500, tol: .5,
-          corr: '5 intervalles × 700 = **3500 mm**.' },
+          q: 'Distance entre le premier et le dernier arceau :', unite: 'm', rep: 3.5, tol: .005,
+          corr: '5 intervalles × 0,70 = **3,50 m**.' },
         { id: 'q5', titre: 'Contrôle 5 · La fenêtre', faire: ['[[ID]] sur le jambage bas de la fenêtre (côté extérieur) : lisez Y.'],
-          q: 'Ordonnée Y du jambage bas de la fenêtre :', unite: 'mm', rep: 1350, tol: .5,
-          corr: 'Y = **1350** : (3900 − 1200) ÷ 2 = 1350, la fenêtre est centrée dans le mur.' },
-        { id: 'q6', titre: 'Contrôle 6 · Le PDF', faire: ['Ouvrez votre PDF, imprimez-le à **100 %** (taille réelle, pas « ajuster à la page »).', 'Mesurez au réglet la cote 3900 du mur de droite.'],
+          q: 'Ordonnée Y du jambage bas de la fenêtre :', unite: 'm', rep: 1.35, tol: .005,
+          corr: 'Y = **1,35** : (3,90 − 1,20) ÷ 2 = 1,35, la fenêtre est centrée dans le mur.' },
+        { id: 'q6', titre: 'Contrôle 6 · Le PDF', faire: ['Ouvrez votre PDF, imprimez-le à **100 %** (taille réelle, pas « ajuster à la page »).', 'Mesurez au réglet la cote 3,90 du mur de droite.'],
           q: 'Longueur mesurée sur le papier :', unite: 'mm', rep: 78, tol: 1,
-          corr: '3900 ÷ 50 = **78 mm**. Si vous lisez autre chose, l’impression a été mise à l’échelle de la page : décochez « ajuster ».' },
+          corr: '3,90 m = 3 900 mm, et 3 900 ÷ 50 = **78 mm**. Si vous lisez autre chose, l’impression a été mise à l’échelle de la page : décochez « ajuster ».' },
       ] },
       { type: 'controle', cle: 'c8', titre: 'La grille de rendu (auto-évaluation)', items: [
-        '**Réglages** : gabarit acadiso, unités en millimètres, fichier nommé correctement.',
-        '**Géométrie** : contours 5 400 × 3 900 et 5 000 × 3 500, murs de 200 mm.',
-        '**Ouvertures** : porte 900 à 600 mm du coin, fenêtre 1200 centrée, aucun trait qui traverse.',
-        '**Mobilier** : 6 blocs ARCEAU à 700 mm d’entraxe.',
+        '**Réglages** : gabarit acadiso, unités en mètres à 2 décimales, fichier nommé correctement.',
+        '**Géométrie** : contours 5,40 × 3,90 et 5,00 × 3,50 m, murs de 0,20 m.',
+        '**Ouvertures** : porte de 0,90 m à 0,60 m du coin, fenêtre de 1,20 m centrée, aucun trait qui traverse.',
+        '**Mobilier** : 6 blocs ARCEAU à 0,70 m d’entraxe.',
         '**Calques** : 6 calques, rien sur le calque 0, couleurs DuCalque.',
-        '**Cotes** : totales, intérieures et chaînées justes, rien de retapé à la main.',
+        '**Cotes** : totales, intérieures et chaînées justes, à 2 décimales, rien de retapé à la main.',
         '**Hachures et textes** : murs hachurés, nom et surface lisibles à 2,5 mm sur le papier.',
-        '**Mise en page** : A4 paysage, fenêtre au 1:50 verrouillée, cartouche rempli, PDF rendu.'] },
+        '**Mise en page** : A4 paysage, fenêtre au 1:50 (ZOOM 20XP) verrouillée, cartouche rempli, PDF rendu.'] },
       { type: 'titre', titre: 'Ranger les commandes' },
       { type: 'texte', textes: ['Par deux, sans le carnet. Classez chaque commande dans sa famille. Quand une commande appartient à deux familles, les deux réponses sont acceptées.'] },
       { type: 'tri', cle: 'tri', cats: ['Dessiner', 'Modifier', 'Organiser', 'Annoter ou imprimer'], items: [
@@ -2002,9 +2007,9 @@ const DONNEES = {
         ['MIROIR · RESEAU', 'MI · —', 'Symétriser, répéter', '6 objets = 5 intervalles'],
         ['CALQUE · BLOC · INSERER', 'CA · — · —', 'Ranger, réutiliser', 'Couleur DuCalque, rien sur le calque 0'],
         ['COTLIN · COTCONT', '—', 'Coter, enchaîner les cotes', 'La somme des cotes = la cote totale'],
-        ['HACHURES · TEXTMULT', '— · MT', 'Hachurer, écrire', 'Hauteur dessin = 2,5 × échelle'],
-        ['DIST · AIRE', 'DI · —', 'Mesurer, contrôler', '17 500 000 mm² = 17,5 m²'],
-        ['TRACEUR', 'Ctrl+P', 'Imprimer, faire un PDF', 'DWG To PDF.pc3, fenêtre au 1:50'],
+        ['HACHURES · TEXTMULT', '— · MT', 'Hachurer, écrire', 'Au 1/50 : hauteur 0.125'],
+        ['DIST · AIRE', 'DI · —', 'Mesurer, contrôler', 'AIRE donne des m² : 17.50'],
+        ['TRACEUR', 'Ctrl+P', 'Imprimer, faire un PDF', 'DWG To PDF.pc3, fenêtre ZOOM 20XP'],
       ] },
       { type: 'note', texte: 'Les **alias** (abréviations) changent d’une version et d’une langue à l’autre : seuls ceux qui ont été vérifiés sont donnés ici. Pour les autres, tapez les **premières lettres** du nom : AutoCAD propose la commande, validez avec [[Entrée]]. Un trait de soulignement devant le nom anglais (**_OFFSET**) marche dans toutes les langues.' },
       { type: 'tableau', titre: 'Les touches à connaître', entetes: ['Touche', 'Effet'], lignes: [
@@ -2018,7 +2023,7 @@ const DONNEES = {
         ['Molette', 'Zoomer ; molette enfoncée pour se déplacer ; double-clic molette = zoom étendu'],
       ] },
       { type: 'grille', titre: 'Les six règles d’or', items: [
-        { titre: 'En vraie grandeur', picto: 'regle', texte: '1 unité = 1 mm. On dessine 5400, jamais 108.' },
+        { titre: 'En vraie grandeur', picto: 'regle', texte: '1 unité = 1 m. On dessine 5.40, jamais 0.108.' },
         { titre: 'Jamais à l’œil', picto: 'espace', texte: 'Un point se tape ou s’accroche. Le zoom ne remplace pas l’accrochage.' },
         { titre: 'Lire la ligne de commande', picto: 'grille', texte: 'AutoCAD dit toujours ce qu’il attend.' },
         { titre: 'Le bon calque d’abord', picto: 'couches', texte: 'Choisir le calque courant avant de tracer. Rien sur le calque 0.' },
@@ -2032,9 +2037,10 @@ const DONNEES = {
         { q: 'Je ne vois plus mon dessin.', r: '**Double-clic sur la molette** : zoom étendu. Vérifiez aussi que vous êtes dans l’onglet **Objet**.' },
         { q: 'Mes points tombent au mauvais endroit.', r: 'Avec la saisie dynamique, le 2ᵉ point est **relatif** : pour une position absolue, tapez **#x,y**. La virgule sépare x et y ; le point marque les décimales.' },
         { q: 'Les accrochages ne marchent plus.', r: '[[F3]]. Pour un seul point précis : [[Maj]] + clic droit, menu **Accrochage aux objets**.' },
-        { q: 'Mes cotes sont minuscules (ou géantes).', r: 'Style de cote, onglet **Ajuster** : **échelle globale 50**.' },
+        { q: 'Mes cotes sont minuscules (ou géantes).', r: 'Style de cote, onglet **Ajuster** : **échelle globale 0.05** (le dessin est en mètres).' },
+        { q: 'Mes cotes affichent 5,4 au lieu de 5,40.', r: 'Style de cote, onglet **Unités principales** : **Précision 0.00**, et sous **Suppression des zéros**, décochez **De fin**.' },
         { q: 'Les objets n’ont pas la couleur de leur calque.', r: 'Palette Propriétés : **Couleur**, **Type de ligne** et **Epaisseur de ligne** sur **DuCalque**.' },
-        { q: 'Le PDF n’est pas au 1/50.', r: 'Fenêtre réglée à **1:50** puis verrouillée, tracé à **1:1**, impression en **taille réelle** (pas « ajuster à la page »).' },
+        { q: 'Le PDF n’est pas au 1/50.', r: 'Fenêtre réglée avec **ZOOM 20XP** puis verrouillée, tracé à **1:1**, impression en **taille réelle** (pas « ajuster à la page »).' },
       ] },
       { type: 'imprimer', texte: 'Imprimez cette fiche (ou enregistrez-la en PDF) et gardez-la à côté du clavier.' },
     ],
@@ -2044,32 +2050,32 @@ const DONNEES = {
   conclusion: {
     consigne: 'Répondez aux quatre questions de l’architecte. Pour chaque réponse, citez les commandes et les réglages que vous utilisez.',
     reponses: [
-      { q: 'Des cotes justes au millimètre ?', r: 'On dessine **en vraie grandeur**, en **millimètres** (UNITES). Chaque point est **tapé** en coordonnées (absolues pour le premier, **relatives @x,y** ou **polaires @longueur<angle** ensuite) ou **accroché** à un objet existant (F3 : extrémité, milieu, intersection…). Le mode **ortho** (F8) garde les murs droits. On contrôle avec **DIST**, **AIRE** et **ID**.' },
-      { q: 'Les murs, les ouvertures et les arceaux, vite ?', r: 'Un **RECTANG** de 5 400 × 3 900, puis **DECALER** de 200 pour l’épaisseur des murs. Les jambages sont quatre petits traits (**LIGNE**) en x = 600 et 1500, puis y = 1350 et 2550, et **AJUSTER** ouvre les baies. La porte est un trait et un **ARC** (ou un **bloc**), retournée au besoin par **MIROIR**. Les arceaux : un **bloc** répété par **RESEAU** (6 colonnes à 700 mm).' },
-      { q: 'Un plan lisible et organisé ?', r: 'Six **calques** (MURS, HACHURES, MENUISERIES, MOBILIER, COTATION, TEXTES), avec des couleurs et des épaisseurs **DuCalque** : on cache le mobilier d’un clic. Des **HACHURES** dans les murs coupés, des cotes **COTLIN + COTCONT** dont la somme redonne la cote totale, un **TEXTMULT** pour le nom et la surface (17,50 m²), à **125 mm** de haut pour 2,5 mm imprimés au 1/50.' },
-      { q: 'Imprimer au 1/50 sur un A4 ?', r: 'Dans un onglet de **présentation** : mise en page **DWG To PDF.pc3**, **A4 paysage**, échelle **1:1** ; un **cartouche** ; une **fenêtre** réglée à **1:50** puis **verrouillée**. **TRACEUR** produit le PDF. Contrôle : 5 400 mm deviennent **108 mm** au réglet.' },
+      { q: 'Des cotes justes ?', r: 'On dessine **en vraie grandeur**, en **mètres à 2 décimales** (UNITES). Chaque point est **tapé** en coordonnées (absolues pour le premier, **relatives @x,y** ou **polaires @longueur<angle** ensuite) ou **accroché** à un objet existant (F3 : extrémité, milieu, intersection…). Le mode **ortho** (F8) garde les murs droits. On contrôle avec **DIST**, **AIRE** et **ID**.' },
+      { q: 'Les murs, les ouvertures et les arceaux, vite ?', r: 'Un **RECTANG** de 5.40 × 3.90, puis **DECALER** de 0.20 pour l’épaisseur des murs. Les jambages sont quatre petits traits (**LIGNE**) en x = 0.60 et 1.50, puis y = 1.35 et 2.55, et **AJUSTER** ouvre les baies. La porte est un trait et un **ARC** (ou un **bloc**), retournée au besoin par **MIROIR**. Les arceaux : un **bloc** répété par **RESEAU** (6 colonnes à 0,70 m).' },
+      { q: 'Un plan lisible et organisé ?', r: 'Six **calques** (MURS, HACHURES, MENUISERIES, MOBILIER, COTATION, TEXTES), avec des couleurs et des épaisseurs **DuCalque** : on cache le mobilier d’un clic. Des **HACHURES** dans les murs coupés, des cotes **COTLIN + COTCONT** dont la somme redonne la cote totale, un **TEXTMULT** pour le nom et la surface (17,50 m²), à **0.125** de haut (12,5 cm) pour 2,5 mm imprimés au 1/50.' },
+      { q: 'Imprimer au 1/50 sur un A4 ?', r: 'Dans un onglet de **présentation** : mise en page **DWG To PDF.pc3**, **A4 paysage**, échelle **1:1** ; un **cartouche** ; une **fenêtre** réglée à **1:50** (**ZOOM 20XP**) puis **verrouillée**. **TRACEUR** produit le PDF. Contrôle : 5,40 m deviennent **108 mm** au réglet.' },
     ],
   },
 
   quiz: [
-    { atelier: 2, question: 'Dans ce parcours, 1 unité de dessin AutoCAD vaut…', options: ['1 mètre', '1 centimètre', '1 millimètre', '1 pixel'], bonne: 2,
-      explication: 'On dessine en millimètres : un mur de 5,40 m se tape 5400.' },
-    { atelier: 3, question: 'Le dernier point est en (1000, 1000). Vous tapez @2000,1500. Le nouveau point est en…', options: ['(2000, 1500)', '(3000, 2500)', '(1000, 1000)', '(2500, 3000)'], bonne: 1,
-      explication: 'Le @ ajoute 2000 en x et 1500 en y au dernier point : (3000, 2500).' },
-    { atelier: 3, question: 'Que trace la saisie @1200<90 ?', options: ['1200 mm vers la droite', '1200 mm vers le haut', '90 mm à 1200°', '1200 mm vers le bas'], bonne: 1,
-      explication: 'Polaire : longueur 1200, angle 90°. Les angles partent de la droite et tournent dans le sens inverse des aiguilles d’une montre.' },
+    { atelier: 2, question: 'Dans ce parcours, 1 unité de dessin AutoCAD vaut…', options: ['1 mètre', '1 centimètre', '1 millimètre', '1 pixel'], bonne: 0,
+      explication: 'On dessine en mètres : un mur de 5,40 m se tape 5.40.' },
+    { atelier: 3, question: 'Le dernier point est en (1.00, 1.00). Vous tapez @2.00,1.50. Le nouveau point est en…', options: ['(2.00, 1.50)', '(3.00, 2.50)', '(1.00, 1.00)', '(2.50, 3.00)'], bonne: 1,
+      explication: 'Le @ ajoute 2.00 en x et 1.50 en y au dernier point : (3.00, 2.50).' },
+    { atelier: 3, question: 'Que trace la saisie @1.20<90 ?', options: ['1,20 m vers la droite', '1,20 m vers le haut', '90 m à 1,2°', '1,20 m vers le bas'], bonne: 1,
+      explication: 'Polaire : longueur 1.20, angle 90°. Les angles partent de la droite et tournent dans le sens inverse des aiguilles d’une montre.' },
     { atelier: 3, question: 'Quelle touche active ou désactive les accrochages aux objets ?', options: ['F3', 'F8', 'F10', 'F12'], bonne: 0,
       explication: 'F3 : accrochages. F8 : ortho. F10 : polaire. F12 : saisie dynamique.' },
-    { atelier: 4, question: 'Pour dessiner l’épaisseur d’un mur de 200 mm à partir de son nu extérieur, on utilise…', options: ['COPIER', 'DECALER', 'ECHELLE', 'ETIRER'], bonne: 1,
-      explication: 'DECALER, distance 200, côté intérieur.' },
-    { atelier: 4, question: 'Un RESEAU de 8 objets à 500 mm d’espacement s’étend, d’axe en axe, sur…', options: ['4 000 mm', '3 500 mm', '4 500 mm', '500 mm'], bonne: 1,
-      explication: '8 objets = 7 intervalles : 7 × 500 = 3 500 mm.' },
+    { atelier: 4, question: 'Pour dessiner l’épaisseur d’un mur de 0,20 m à partir de son nu extérieur, on utilise…', options: ['COPIER', 'DECALER', 'ECHELLE', 'ETIRER'], bonne: 1,
+      explication: 'DECALER, distance 0.20, côté intérieur.' },
+    { atelier: 4, question: 'Un RESEAU de 8 objets à 0,50 m d’espacement s’étend, d’axe en axe, sur…', options: ['4,00 m', '3,50 m', '4,50 m', '0,50 m'], bonne: 1,
+      explication: '8 objets = 7 intervalles : 7 × 0,50 = 3,50 m.' },
     { atelier: 5, question: 'La couleur d’un objet doit être réglée sur…', options: ['Rouge, pour qu’on la voie', 'DuCalque', 'DuBloc', 'la couleur du calque 0'], bonne: 1,
       explication: 'DuCalque : c’est le calque qui décide, et on change toute une famille d’objets en un geste.' },
     { atelier: 5, question: 'Vous modifiez la définition d’un bloc inséré 12 fois. Combien de copies changent ?', options: ['Aucune', '1', '12', 'Celles qui sont sélectionnées'], bonne: 2,
       explication: 'Toutes les références du bloc suivent sa définition.' },
-    { atelier: 6, question: 'Au 1/100, quelle hauteur donner dans le dessin à un texte qui doit mesurer 2,5 mm sur le papier ?', options: ['2,5 mm', '25 mm', '250 mm', '2 500 mm'], bonne: 2,
-      explication: '2,5 × 100 = 250 mm dans l’espace objet.' },
+    { atelier: 6, question: 'Le dessin est en mètres. Au 1/100, quelle hauteur donner à un texte qui doit mesurer 2,5 mm sur le papier ?', options: ['0,0025 m', '0,025 m', '0,25 m', '2,50 m'], bonne: 2,
+      explication: '2,5 mm × 100 = 250 mm, soit 0,25 m dans l’espace objet.' },
     { atelier: 7, question: 'Où règle-t-on l’échelle 1/50 d’un plan imprimé ?', options: ['Dans UNITES', 'Dans la fenêtre de l’onglet de présentation', 'En dessinant 50 fois plus petit', 'Dans le calque COTATION'], bonne: 1,
       explication: 'On dessine en vraie grandeur ; la fenêtre de présentation applique l’échelle 1:50, et la mise en page s’imprime à 1:1.' },
   ],
@@ -2632,9 +2638,9 @@ function planSurfaces(R) {
 
 /* =====================================================================
    PAGE « DESSINER AVEC AUTOCAD : LES BASES »
-   Le local vélos (5 400 × 3 900 mm hors tout, murs de 200 mm) est dessiné
-   à partir de ses vraies cotes, en millimètres, l'axe y vers le haut comme
-   dans AutoCAD. L'écran d'AutoCAD est un croquis de principe.
+   Le local vélos (5,40 × 3,90 m hors tout, murs de 0,20 m) est dessiné
+   à partir de ses vraies cotes (en mm dans le code, affichées en mètres),
+   l'axe y vers le haut comme dans AutoCAD. L'écran d'AutoCAD est un croquis de principe.
    ===================================================================== */
 Object.assign(PICTO, {
   souris: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/>',
@@ -2645,7 +2651,7 @@ Object.assign(PICTO, {
 const LOC = {
   ext: [0, 0, 5400, 3900], int: [200, 200, 5200, 3700],
   porte: [600, 1500], fen: [1350, 2550],
-  arceaux: [1000, 1700, 2400, 3100, 3800, 4500],
+  arceaux: [1025, 1725, 2425, 3125, 3825, 4525],   // les axes : le premier arceau commence à x = 1,00
 };
 // le repère : 1 mm = S px ; (ox, oy) = position du point 0,0 ; y vers le haut, comme dans AutoCAD
 const repereCAO = (S, ox, oy) => ({ S, X: x => ox + x * S, Y: y => oy - y * S });
@@ -2670,7 +2676,7 @@ const arceaux = R => LOC.arceaux.map(x => arceau(R, x)).join('');
 // une cote AutoCAD : lignes d'attache, ligne de cote, obliques, texte au-dessus
 function coteCAO(R, x1, y1, x2, y2, d, c = 'tr', ct = 't-r', k = 0, texte) {
   const hor = y1 === y2 || Math.abs(y1 - y2) < Math.abs(x1 - x2);
-  let s = '', t = texte ?? String(Math.round(hor ? Math.abs(x2 - x1) : Math.abs(y2 - y1)));
+  let s = '', t = texte ?? ((hor ? Math.abs(x2 - x1) : Math.abs(y2 - y1)) / 1000).toFixed(2).replace('.', ',');   // cotes en mètres, style ISO-25
   if (hor) {
     const yc = R.Y(y1 + d), g = d < 0 ? -1 : 1;
     s += P(seg(R.X(x1), R.Y(y1) - g * 3, R.X(x1), yc - g * 5) + seg(R.X(x2), R.Y(y2) - g * 3, R.X(x2), yc - g * 5), 't2', k);
@@ -2692,20 +2698,20 @@ const scu = (x, y, k = 0) => P(fleche(x, y, x + 34, y, 6), 'tr', k) + P(fleche(x
 /* ---------- l'accueil : le local vélos en quatre états ---------- */
 const R_HERO = repereCAO(.07, 118, 328);
 function baseHero() {
-  return scu(28, 372, 0) + T(552, 392, 'local vélos · 5 400 × 3 900 mm · 1 unité = 1 mm', 'p2-surf t-g', 1, 'end');
+  return scu(28, 372, 0) + T(552, 392, 'local vélos · 5,40 × 3,90 m · 1 unité = 1 m', 'p2-surf t-g', 1, 'end');
 }
 function vueHero(id) {
   const R = R_HERO;
   if (id === 'trace') {
     return P(R2(R, ...LOC.ext), 'ac-mur', 1) + P(R2(R, ...LOC.int), 'ac-mur2', 3)
       + A(rond(R.X(0), R.Y(0), 4), 'f-r', 2) + T(R.X(0) - 6, R.Y(0) + 16, '0,0', 'petit t-r', 2, 'end')
-      + A(rond(R.X(5400), R.Y(3900), 4), 'f-r', 2) + T(R.X(5400), R.Y(3900) - 9, '@5400,3900', 'petit t-r', 2, 'end')
-      + P(fleche(R.X(2700), R.Y(3900) - 2, R.X(2700), R.Y(3700) + 2, 5), 'tb', 4) + T(R.X(2700) + 8, R.Y(3800) + 30, 'DECALER 200', 'petit t-b', 4, 'start')
-      + leg(150, 358, [['ac-mur', 'RECTANG : le nu extérieur'], ['ac-mur2', 'DECALER 200 : le nu intérieur']]);
+      + A(rond(R.X(5400), R.Y(3900), 4), 'f-r', 2) + T(R.X(5400), R.Y(3900) - 9, '@5.40,3.90', 'petit t-r', 2, 'end')
+      + P(fleche(R.X(2700), R.Y(3900) - 2, R.X(2700), R.Y(3700) + 2, 5), 'tb', 4) + T(R.X(2700) + 8, R.Y(3800) + 30, 'DECALER 0.20', 'petit t-b', 4, 'start')
+      + leg(150, 358, [['ac-mur', 'RECTANG : le nu extérieur'], ['ac-mur2', 'DECALER 0.20 : le nu intérieur']]);
   }
   if (id === 'modifier') {
     return P(mursOuverts(R), 'ac-mur', 1) + P(fenetre(R), 'tb', 2) + P(porte(R), 'tb', 3) + P(arceaux(R), 'tb', 4)
-      + F(L(R, 1000, 3480, 4500, 3480), 'tb', '4 3', 5) + T(R.X(2750), R.Y(3480) - 6, 'RESEAU · 6 × 700', 'petit t-b', 5)
+      + F(L(R, 1025, 3480, 4525, 3480), 'tb', '4 3', 5) + T(R.X(2775), R.Y(3480) - 6, 'RESEAU · 6 × 0.70', 'petit t-b', 5)
       + T(R.X(1050), R.Y(1250), 'AJUSTER', 'petit t-b', 5) + T(R.X(4600), R.Y(1950), 'AJUSTER', 'petit t-b', 5);
   }
   if (id === 'calques') {
@@ -2722,9 +2728,9 @@ const R_CO = repereCAO(.1, 70, 330);
 SCENES.coords = el => sceneChoix(el, {
   viewBox: '0 0 560 360', aria: 'Choisir une façon de donner le point B', depart: 'rel',
   items: [
-    { id: 'abs', nom: 'Absolue', couleur: 'var(--rouge)', texte: 'On tape **3000,2500** : x = 3000 et y = 2500 **depuis l’origine 0,0**. Avec la saisie dynamique (F12), tapez **#3000,2500**.' },
-    { id: 'rel', nom: 'Relative', couleur: 'var(--bleu)', texte: 'On tape **@2000,1500** : 2000 vers la droite et 1500 vers le haut **depuis le dernier point A**. On n’a pas besoin de connaître la position de A.' },
-    { id: 'pol', nom: 'Polaire', couleur: 'var(--vert)', texte: 'On tape **@2500<36.87** : 2500 de long, à 36,87° de l’horizontale, depuis A. (2000, 1500, 2500 : le triangle 3-4-5 du maçon !)' },
+    { id: 'abs', nom: 'Absolue', couleur: 'var(--rouge)', texte: 'On tape **3.00,2.50** : x = 3.00 et y = 2.50 **depuis l’origine 0,0**. Avec la saisie dynamique (F12), tapez **#3.00,2.50**.' },
+    { id: 'rel', nom: 'Relative', couleur: 'var(--bleu)', texte: 'On tape **@2.00,1.50** : 2.00 vers la droite et 1.50 vers le haut **depuis le dernier point A**. On n’a pas besoin de connaître la position de A.' },
+    { id: 'pol', nom: 'Polaire', couleur: 'var(--vert)', texte: 'On tape **@2.50<36.87** : 2.50 de long, à 36,87° de l’horizontale, depuis A. (2,00 · 1,50 · 2,50 : le triangle 3-4-5 du maçon !)' },
   ],
   base: () => {
     const R = R_CO; let g = '';
@@ -2733,9 +2739,9 @@ SCENES.coords = el => sceneChoix(el, {
     g += P(fleche(R.X(0), R.Y(0), R.X(4700), R.Y(0), 7), 'tr', 1) + P(fleche(R.X(0), R.Y(0), R.X(0), R.Y(3100), 7), 'tv', 1);
     g += T(R.X(4700), R.Y(0) + 18, 'X', 'petit t-r', 1) + T(R.X(0) - 14, R.Y(3100), 'Y', 'petit t-v', 1);
     g += T(R.X(0) - 4, R.Y(0) + 18, '0,0', 'petit', 1, 'end');
-    [1000, 2000, 3000, 4000].forEach(x => { g += T(R.X(x), R.Y(0) + 18, String(x), 'petit t-g', 1); });
-    [1000, 2000, 3000].forEach(y => { g += T(R.X(0) - 8, R.Y(y) + 4, String(y), 'petit t-g', 1, 'end'); });
-    g += A(rond(R.X(1000), R.Y(1000), 5), 'f-n', 2) + T(R.X(1000) + 4, R.Y(1000) + 20, 'A (1000, 1000)', 'petit', 2, 'start');
+    [1000, 2000, 3000, 4000].forEach(x => { g += T(R.X(x), R.Y(0) + 18, (x / 1000).toFixed(2), 'petit t-g', 1); });
+    [1000, 2000, 3000].forEach(y => { g += T(R.X(0) - 8, R.Y(y) + 4, (y / 1000).toFixed(2), 'petit t-g', 1, 'end'); });
+    g += A(rond(R.X(1000), R.Y(1000), 5), 'f-n', 2) + T(R.X(1000) + 4, R.Y(1000) + 20, 'A (1.00, 1.00)', 'petit', 2, 'start');
     g += A(rond(R.X(3000), R.Y(2500), 5), 'f-n', 2) + T(R.X(3000) + 10, R.Y(2500) - 8, 'B ?', 'fort', 2, 'start');
     return g;
   },
@@ -2744,11 +2750,11 @@ SCENES.coords = el => sceneChoix(el, {
     const R = R_CO, ax = R.X(1000), ay = R.Y(1000), bx = R.X(3000), by = R.Y(2500);
     const boite = (t, c) => A(poly(rect(330, 300, 540, 330)), 'f-p', 3) + P(poly(rect(330, 300, 540, 330)), c, 3) + T(342, 320, 'Point suivant : ' + t, 'petit', 4, 'start');
     if (id === 'abs') return P(fleche(R.X(0), R.Y(0), bx, by, 9), 'tr', 0) + F(seg(bx, by, bx, R.Y(0)) + seg(bx, by, R.X(0), by), 'tr', '5 4', 1)
-      + T(bx, R.Y(0) - 8, 'x = 3000', 'petit halo t-r', 2) + T(R.X(0) + 8, by - 8, 'y = 2500', 'petit halo t-r', 2, 'start') + boite('#3000,2500', 'tr');
+      + T(bx, R.Y(0) - 8, 'x = 3.00', 'petit halo t-r', 2) + T(R.X(0) + 8, by - 8, 'y = 2.50', 'petit halo t-r', 2, 'start') + boite('#3.00,2.50', 'tr');
     if (id === 'rel') return P(fleche(ax, ay, bx, ay, 9), 'tb', 0) + P(fleche(bx, ay, bx, by, 9), 'tb', 1) + F(seg(ax, ay, bx, by), 't2', '4 4', 1)
-      + T((ax + bx) / 2, ay + 18, '+2000 en x', 'petit halo t-b', 2) + T(bx + 8, (ay + by) / 2, '+1500 en y', 'petit halo t-b', 2, 'start') + boite('@2000,1500', 'tb');
+      + T((ax + bx) / 2, ay - 9, '+2.00 en x', 'petit halo t-b', 2) + T(bx + 8, (ay + by) / 2, '+1.50 en y', 'petit halo t-b', 2, 'start') + boite('@2.00,1.50', 'tb');
     return P(fleche(ax, ay, bx, by, 9), 'tv', 0) + F(seg(ax, ay, ax + 260, ay), 't2', '4 4', 1) + P(arc(ax, ay, 70, -36.87, 0).replace(/A70 70 0 0 1/, 'A70 70 0 0 1'), 'tv', 1)
-      + T(ax + 82, ay - 18, '36,87°', 'petit halo t-v', 2, 'start') + T((ax + bx) / 2 - 12, (ay + by) / 2 - 8, '2500', 'petit halo t-v', 2, 'end') + boite('@2500&lt;36.87', 'tv');
+      + T(ax + 82, ay - 18, '36,87°', 'petit halo t-v', 2, 'start') + T((ax + bx) / 2 - 12, (ay + by) / 2 - 8, '2.50', 'petit halo t-v', 2, 'end') + boite('@2.50&lt;36.87', 'tv');
   },
 });
 
@@ -2796,12 +2802,12 @@ SCENES.construction = el => sceneEtapes(el, {
   viewBox: '0 0 600 400', aria: 'Étapes de la construction du plan', cumul: true,
   noms: ['1', '2', '3', '4', '5', '6'],
   legendes: [
-    '<b>1 · RECTANG</b> : premier coin 0,0, autre coin @5400,3900. Le nu extérieur des murs.',
-    '<b>2 · DECALER</b> 200, côté intérieur : le nu intérieur. Les murs ont leur épaisseur.',
-    '<b>3 · LIGNE</b> : quatre jambages de 200 en travers des murs, en x = 600 et 1500, puis y = 1350 et 2550.',
+    '<b>1 · RECTANG</b> : premier coin 0,0, autre coin @5.40,3.90. Le nu extérieur des murs.',
+    '<b>2 · DECALER</b> 0.20, côté intérieur : le nu intérieur. Les murs ont leur épaisseur.',
+    '<b>3 · LIGNE</b> : quatre jambages de 0,20 m en travers des murs, en x = 0.60 et 1.50, puis y = 1.35 et 2.55.',
     '<b>4 · AJUSTER</b> : on clique les morceaux de mur entre les jambages : les baies s’ouvrent.',
-    '<b>5 · LIGNE et ARC</b> : le vantail de 900 et son arc d’ouverture ; deux traits pour la fenêtre.',
-    '<b>6 · RECTANG puis RESEAU</b> : un arceau de 50 × 800, répété 6 fois tous les 700 mm.',
+    '<b>5 · LIGNE et ARC</b> : le vantail de 0,90 m et son arc d’ouverture ; deux traits pour la fenêtre.',
+    '<b>6 · RECTANG puis RESEAU</b> : un arceau de 0,05 × 0,80 m, répété 6 fois tous les 0,70 m.',
   ],
   duree: () => 3.8,
   segs: () => {
@@ -2810,15 +2816,15 @@ SCENES.construction = el => sceneEtapes(el, {
       { s: 0, jusqua: 2, h: P(R2(R, ...LOC.ext), 'ac-mur', 0) },
       { s: 0, h: A(rond(R.X(0), R.Y(0), 4), 'f-r', 0) + T(R.X(0) - 4, R.Y(0) + 16, '0,0', 'petit t-r', 1, 'end') },
       { s: 1, jusqua: 2, h: P(R2(R, ...LOC.int), 'ac-mur', 0) },
-      { s: 1, jusqua: 1, h: P(fleche(R.X(2700), R.Y(3900), R.X(2700), R.Y(3700), 5), 'tb', 1) + T(R.X(2700) + 8, R.Y(3600), 'DECALER 200', 'petit t-b', 1, 'start') },
+      { s: 1, jusqua: 1, h: P(fleche(R.X(2700), R.Y(3900), R.X(2700), R.Y(3700), 5), 'tb', 1) + T(R.X(2700) + 8, R.Y(3600), 'DECALER 0.20', 'petit t-b', 1, 'start') },
       { s: 2, jusqua: 2, h: P(L(R, 600, 0, 600, 200) + L(R, 1500, 0, 1500, 200) + L(R, 5200, 1350, 5400, 1350) + L(R, 5200, 2550, 5400, 2550), 'tb', 0) },
-      { s: 2, jusqua: 3, h: T(R.X(600), R.Y(0) + 16, '600', 'petit t-b', 1) + T(R.X(1500), R.Y(0) + 16, '1500', 'petit t-b', 1) + T(R.X(5400) + 6, R.Y(1350) + 4, '1350', 'petit t-b', 1, 'start') + T(R.X(5400) + 6, R.Y(2550) + 4, '2550', 'petit t-b', 1, 'start') },
+      { s: 2, jusqua: 3, h: T(R.X(600), R.Y(0) + 16, '0.60', 'petit t-b', 1) + T(R.X(1500), R.Y(0) + 16, '1.50', 'petit t-b', 1) + T(R.X(5400) + 6, R.Y(1350) + 4, '1.35', 'petit t-b', 1, 'start') + T(R.X(5400) + 6, R.Y(2550) + 4, '2.55', 'petit t-b', 1, 'start') },
       { s: 3, h: P(mursOuverts(R), 'ac-mur', 0) },
       { s: 3, jusqua: 3, h: P(R2(R, 640, -60, 1460, 260) + R2(R, 5140, 1390, 5460, 2510), 'tr', 1) + T(R.X(1050), R.Y(-60) + 16, 'AJUSTER', 'petit t-r', 2) },
-      { s: 4, h: P(porte(R) + fenetre(R), 'tb', 0) + T(R.X(1600), R.Y(700), '900', 'petit t-b', 1, 'start') },
-      { s: 5, h: P(arceau(R, 1000), 'tv', 0) },
+      { s: 4, h: P(porte(R) + fenetre(R), 'tb', 0) + T(R.X(1600), R.Y(700), '0.90', 'petit t-b', 1, 'start') },
+      { s: 5, h: P(arceau(R, LOC.arceaux[0]), 'tv', 0) },
       ...LOC.arceaux.slice(1).map((x, i) => ({ s: 5, d: 250 + i * 220, h: P(arceau(R, x), 'tv', 0) })),
-      { s: 5, d: 1500, h: F(L(R, 1000, 3480, 4500, 3480), 'tv', '4 3', 0) + T(R.X(2750), R.Y(3480) - 6, '5 × 700 = 3500', 'petit t-v', 1) },
+      { s: 5, d: 1500, h: F(L(R, 1025, 3480, 4525, 3480), 'tv', '4 3', 0) + T(R.X(2775), R.Y(3480) - 6, '5 × 0.70 = 3.50', 'petit t-v', 1) },
     ];
   },
 });
@@ -2850,15 +2856,15 @@ const PARTIES_COTE = [
   { id: 'ligne', nom: 'Ligne de cote', texte: 'Le trait **parallèle** à ce qu’on mesure, entre les deux extrémités.' },
   { id: 'attache', nom: 'Lignes d’attache', texte: 'Les petits traits qui **relient** l’objet à la ligne de cote. Ils partent des points accrochés.' },
   { id: 'ext', nom: 'Extrémités', texte: 'En bâtiment, des **obliques** (traits à 45°) plutôt que des flèches. Style de cote › Symboles et flèches › **Oblique**.' },
-  { id: 'texte', nom: 'Texte de cote', texte: 'La **valeur mesurée** (5400), au-dessus de la ligne, en **mm**, sans unité. Hauteur : **2,5 mm** sur le papier.' },
+  { id: 'texte', nom: 'Texte de cote', texte: 'La **valeur mesurée** (5,40), au-dessus de la ligne, en **mètres**, sans unité. Hauteur : **2,5 mm** sur le papier.' },
   { id: 'dec', nom: 'Décalage, dépassement', texte: 'Un petit **jour** entre l’objet et la ligne d’attache (décalage de l’origine), et la ligne d’attache qui **dépasse** un peu la ligne de cote.' },
 ];
 SCENES.cote = el => sceneChoix(el, {
   viewBox: '0 0 600 270', aria: 'Choisir une partie de la cote', depart: 'ligne',
   items: PARTIES_COTE,
-  base: () => bande(100, 70, 500, 110, 'h-beton', 't', 0) + T(300, 58, 'un mur de 5 400 mm', 'petit t-g', 0)
+  base: () => bande(100, 70, 500, 110, 'h-beton', 't', 0) + T(300, 58, 'un mur de 5,40 m', 'petit t-g', 0)
     + P(seg(100, 118, 100, 218) + seg(500, 118, 500, 218), 't2', 1) + P(seg(92, 200, 508, 200.5), 't', 2)
-    + P(seg(94, 206, 106, 194) + seg(494, 206, 506, 194), 't', 3) + T(300, 191, '5400', 'moyen', 3),
+    + P(seg(94, 206, 106, 194) + seg(494, 206, 506, 194), 't', 3) + T(300, 191, '5,40', 'moyen', 3),
   vue: id => {
     if (!id) return '';
     if (id === 'ligne') return P(seg(92, 200, 508, 200.5), 'tr ac-epais', 0);
@@ -2880,11 +2886,11 @@ SCENES.echtexte = el => sceneCurseur(el, {
     return T(110, 40, 'sur le papier', 'petit t-g', 0) + P(poly(rect(40, 60, 180, 215)), 't2', 0) + T(110, 150, 'Local', 'petit', 1) + T(110, 175, 'toujours 2,5 mm', 'petit t-g', 1)
       + T(455, 40, 'dans le dessin (espace objet)', 'petit t-g', 0)
       + P(L(R, 0, 0, 600, 0) + L(R, 600, 0, 600, 200) + L(R, 1500, 0, 1500, 200) + L(R, 1500, 0, 2100, 0), 'ac-mur', 0) + P(L(R, 1500, 200, 1500, 1100) + arc(R.X(1500), R.Y(200), 900 * s, 180, 270), 'tb', 1)
-      + T(R.X(1050), R.Y(1100) - 12, 'porte de 900 mm', 'petit t-b', 1)
+      + T(R.X(1050), R.Y(1100) - 12, 'porte de 0,90 m', 'petit t-b', 1)
       + `<text x="360" y="262" class="t-o" style="--k:2;font-size:${f1(Math.max(h, 1.2) / .7)}px" text-anchor="start">Local</text>`
-      + P(seg(350, 262, 350.5, 262 - Math.max(h, 1.2)), 'to', 2) + T(345, 262, nfr(2.5 * e, 0) + ' mm', 'petit t-o', 2, 'end');
+      + P(seg(350, 262, 350.5, 262 - Math.max(h, 1.2)), 'to', 2) + T(345, 262, nfr(2.5 * e / 1000, 3) + ' m', 'petit t-o', 2, 'end');
   },
-  texte: E => { const e = ECH_T[E.v]; return `<p>Au <b>1/${e}</b>, un texte de <b>2,5 mm</b> sur le papier mesure <b>2,5 × ${e} = ${nfr(2.5 * e, 0)} mm</b> dans le dessin. ${e === 50 ? 'C’est la hauteur à donner dans le local vélos.' : e > 50 ? 'Plus l’échelle est petite, plus le texte doit être grand dans le dessin.' : 'Grande échelle : le texte reste petit à côté de la porte.'}</p>`; },
+  texte: E => { const e = ECH_T[E.v]; return `<p>Au <b>1/${e}</b>, un texte de <b>2,5 mm</b> sur le papier mesure <b>2,5 mm × ${e} = ${nfr(2.5 * e, 0)} mm</b>, soit <b>${nfr(2.5 * e / 1000, 3)} m</b> dans un dessin en mètres. ${e === 50 ? 'C’est la hauteur à donner dans le local vélos.' : e > 50 ? 'Plus l’échelle est petite, plus le texte doit être grand dans le dessin.' : 'Grande échelle : le texte reste petit à côté de la porte.'}</p>`; },
 });
 
 /* ---------- séance 7 : quelle échelle pour un A4 ? ---------- */
@@ -3562,10 +3568,10 @@ const acCote = (P, x1, y1, x2, y2, d, t, c = CL.cot) => {
   const xc = P.x(x1 + d), g = d > 0 ? 4 : -4, ym = (P.y(y1) + P.y(y2)) / 2;
   return `<path d="M${P.x(x1)} ${P.y(y1)}H${xc + g}M${P.x(x2)} ${P.y(y2)}H${xc + g}M${xc} ${P.y(y1) + 3}V${P.y(y2) - 3}M${xc - 3.5} ${P.y(y1) + 3.5}l7-7M${xc - 3.5} ${P.y(y2) + 3.5}l7-7" stroke="${c}" stroke-width=".9" fill="none"/><text x="${xc - 3}" y="${ym}" fill="${c}" font-size="9" text-anchor="middle" transform="rotate(-90 ${xc - 3} ${ym})">${t}</text>`;
 };
-const acChaine = P => acCote(P, 0, 0, 600, 0, -300, '600') + acCote(P, 600, 0, 1500, 0, -300, '900') + acCote(P, 1500, 0, 5400, 0, -300, '3900');
-const acDroite = P => acCote(P, 5400, 0, 5400, 1350, 300, '1350') + acCote(P, 5400, 1350, 5400, 2550, 300, '1200') + acCote(P, 5400, 2550, 5400, 3900, 300, '1350');
-const acInt = P => acCote(P, 200, 3700, 5200, 3700, -1500, '5000') + acCote(P, 200, 200, 200, 3700, 300, '3500');
-const acToutesCotes = P => acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5400') + acDroite(P) + acCote(P, 5400, 0, 5400, 3900, 600, '3900') + acInt(P);
+const acChaine = P => acCote(P, 0, 0, 600, 0, -300, '0,60') + acCote(P, 600, 0, 1500, 0, -300, '0,90') + acCote(P, 1500, 0, 5400, 0, -300, '3,90');
+const acDroite = P => acCote(P, 5400, 0, 5400, 1350, 300, '1,35') + acCote(P, 5400, 1350, 5400, 2550, 300, '1,20') + acCote(P, 5400, 2550, 5400, 3900, 300, '1,35');
+const acInt = P => acCote(P, 200, 3700, 5200, 3700, -1500, '5,00') + acCote(P, 200, 200, 200, 3700, 300, '3,50');
+const acToutesCotes = P => acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5,40') + acDroite(P) + acCote(P, 5400, 0, 5400, 3900, 600, '3,90') + acInt(P);
 const acPlanComplet = P => acHach(P) + acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acToutesCotes(P) + acNom(P);
 
 /* --- le curseur, les repères --- */
@@ -3591,7 +3597,7 @@ const acCoche = (lib, on, ici) => `<div class="acd-coche${ici ? ' ici' : ''}"><i
 const acRadio = (lib, on, ici) => `<div class="acd-radio${ici ? ' ici' : ''}"><i class="${on ? 'on' : ''}"></i><span>${lib}</span></div>`;
 const acCadre = (titre, x) => `<fieldset><legend>${titre}</legend>${x}</fieldset>`;
 const acVolets = (actif, ici) => `<div class="acd-volets">${['Lignes', 'Symboles et flèches', 'Texte', 'Ajuster', 'Unités principales', 'Unités alternatives', 'Tolérances'].map(t => `<span class="${t === actif ? 'on' : ''}${t === ici ? ' ici' : ''}">${t}</span>`).join('')}</div>`;
-const acApercuCote = (ob = 1) => `<div class="acd-apercu"><svg viewBox="0 0 150 70"><path d="M20 55V18M130 55V18M16 26H134${ob ? 'M15 31l10-10M125 31l10-10' : 'M20 26l9-3v6zM130 26l-9-3v6z'}" stroke="#222" stroke-width="1" fill="${ob ? 'none' : '#222'}"/><path d="M20 55H130" stroke="#222" stroke-width="2"/><text x="75" y="22" font-size="10" text-anchor="middle">5400</text></svg></div>`;
+const acApercuCote = (ob = 1) => `<div class="acd-apercu"><svg viewBox="0 0 150 70"><path d="M20 55V18M130 55V18M16 26H134${ob ? 'M15 31l10-10M125 31l10-10' : 'M20 26l9-3v6zM130 26l-9-3v6z'}" stroke="#222" stroke-width="1" fill="${ob ? 'none' : '#222'}"/><path d="M20 55H130" stroke="#222" stroke-width="2"/><text x="75" y="22" font-size="10" text-anchor="middle">5,40</text></svg></div>`;
 const acDialStyle = (volet, corps) => acBureau(acDlg('Modifier le style de cote : ISO-25', `${acVolets(volet, volet)}<div class="acd-deux"><div class="acd-pile">${corps}</div>${acApercuCote(1)}</div>`, [['OK', 'prim'], ['Annuler'], ['Aide']], 480));
 
 /* --- le gestionnaire des calques --- */
@@ -3603,8 +3609,8 @@ const acGest = (o = {}) => `<div class="acd-gest"><div class="acd-gtt"><span>Ges
    ===================================================================== */
 const AX = {
   /* ----- séance 2 ----- */
-  gabarit: () => axEcran('la liste des gabarits, acadiso.dwt choisi', acBureau(acDlg('Sélectionner un gabarit', `<div class="acd-liste"><div>acad -Named Plot Styles.dwt</div><div>acad.dwt</div><div>acadiso -Named Plot Styles.dwt</div><div class="on ici">acadiso.dwt</div><div>Tutorial-iArch.dwt</div><div>Tutorial-mArch.dwt</div></div>${acLig('Nom de fichier :', 'acadiso', { combo: 1 })}`, [['Ouvrir', 'prim'], ['Annuler']], 380)), '**acadiso** : le « iso » veut dire **millimètres**. **acad.dwt** est en pouces.', 'acd-clair'),
-  unites: () => axEcran('la boîte Unités de dessin : longueur décimale, précision 0, insertion en millimètres', acBureau(acDlg('Unités de dessin', `<div class="acd-deux">${acCadre('Longueur', acLig('Type :', 'Décimal', { combo: 1 }) + acLig('Précision :', '0', { combo: 1, ici: 1 }))}${acCadre('Angle', acLig('Type :', 'Degrés décimaux', { combo: 1 }) + acLig('Précision :', '0', { combo: 1 }) + acCoche('Sens horaire', 0))}</div>${acCadre('Echelle d’insertion', '<div>Unités pour la mise à l’échelle du contenu inséré :</div><span class="acd-in combo ici">Millimètres</span>')}`, [['OK', 'prim'], ['Annuler'], ['Direction…']], 480)), null, 'acd-clair'),
+  gabarit: () => axEcran('la liste des gabarits, acadiso.dwt choisi', acBureau(acDlg('Sélectionner un gabarit', `<div class="acd-liste"><div>acad -Named Plot Styles.dwt</div><div>acad.dwt</div><div>acadiso -Named Plot Styles.dwt</div><div class="on ici">acadiso.dwt</div><div>Tutorial-iArch.dwt</div><div>Tutorial-mArch.dwt</div></div>${acLig('Nom de fichier :', 'acadiso', { combo: 1 })}`, [['Ouvrir', 'prim'], ['Annuler']], 380)), '**acadiso** : le gabarit **métrique** (« iso ») ; on le passera en **mètres**. **acad.dwt** est en pouces.', 'acd-clair'),
+  unites: () => axEcran('la boîte Unités de dessin : longueur décimale, précision 0.00, insertion en mètres', acBureau(acDlg('Unités de dessin', `<div class="acd-deux">${acCadre('Longueur', acLig('Type :', 'Décimal', { combo: 1 }) + acLig('Précision :', '0.00', { combo: 1, ici: 1 }))}${acCadre('Angle', acLig('Type :', 'Degrés décimaux', { combo: 1 }) + acLig('Précision :', '0', { combo: 1 }) + acCoche('Sens horaire', 0))}</div>${acCadre('Echelle d’insertion', '<div>Unités pour la mise à l’échelle du contenu inséré :</div><span class="acd-in combo ici">Mètres</span>')}`, [['OK', 'prim'], ['Annuler'], ['Direction…']], 480)), null, 'acd-clair'),
   enregistrer: () => axEcran('Enregistrer sous : le nom et le type .dwg', acBureau(acDlg('Enregistrer le dessin sous', `${acLig('Enregistrer dans :', 'Classe 2EMNB', { combo: 1 })}<div class="acd-liste" style="height:46px"></div>${acLig('Nom de fichier :', 'NOM-Prenom-local-velos', { ici: 1 })}${acLig('Fichiers de type :', 'Dessin AutoCAD 2018 (*.dwg)', { combo: 1 })}`, [['Enregistrer', 'prim'], ['Annuler']], 420)), null, 'acd-clair'),
   statut: () => axEcran('la barre d’état : saisie dynamique et accrochage aux objets activés, ortho et polaire coupés', `<div class="acd-statbig">${[['dyn', 'Saisie dynamique', 'F12', 1], ['ortho', 'Mode Ortho', 'F8', 0], ['polaire', 'Repérage polaire', 'F10', 0], ['accobj', 'Accrochage aux objets', 'F3', 1]].map(([ic, n, k, on]) => `<span class="${on ? 'a' : ''}">${acIc('s_' + ic)}<b>${n}</b><i>${k} · ${on ? 'activé' : 'coupé'}</i></span>`).join('')}</div>`, 'En bas à droite d’AutoCAD : un bouton **bleu** est activé. Survolez-le pour lire son nom.'),
   accroMenu: () => axEcran('le menu du bouton d’accrochage aux objets, avec les modes cochés', `<div class="acd-menu">${[['Extrémité', 1, '□'], ['Milieu', 1, '△'], ['Centre', 1, '○'], ['Quadrant', 0, '◇'], ['Intersection', 1, '✕'], ['Insertion', 1, '⧉'], ['Perpendiculaire', 1, '⊥'], ['Tangente', 0, '◯'], ['Proche', 0, '⧖']].map(([n, on, g]) => `<div><i>${on ? '✓' : ''}</i><b>${g}</b>${n}</div>`).join('')}<hr><div><i></i><b></b>Paramètres d’accrochage aux objets…</div></div>${acBas({ ici: 'accobj' })}`, 'Clic droit sur le bouton : cochez les points qui doivent **accrocher**.'),
@@ -3613,27 +3619,27 @@ const AX = {
   /* ----- séance 3 ----- */
   ligneTape: () => { const P = acPlan(.04, 190, 170); return acDessin('LIG tapé : AutoCAD propose la commande LIGNE', acSCU(60, 160) + acCroix(300, 90), `<div class="acd-sugg"><div class="on">LIGNE</div><div>…</div></div>${acCmd([], 'LIG')}`, 'Inutile de taper le mot entier : [[Entrée]] valide la proposition en bleu.'); },
   ligne0: () => { const P = acPlan(.04, 170, 165); return acDessin('LIGNE : le premier point 0,0 tapé au clavier', acSCU(P.x(0), P.y(0)) + acCroix(P.x(0), P.y(0)) + acDyn(P.x(0) + 22, P.y(0) - 52, 'Spécifiez le premier point', '0,0'), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>0,0</b>')); },
-  ligne1: () => { const P = acPlan(.04, 170, 165); return acDessin('LIGNE : le mur du bas, puis @0,3900 pour monter', acSCU(P.x(0), P.y(0)) + acLg(P, 0, 0, 5400, 0) + acLg(P, 5400, 0, 5400, 3900, { d: '4 3' }) + acCroix(P.x(5400), P.y(3900)) + acDyn(P.x(5400) + 14, P.y(1900), 'Point suivant', '@0,3900') + acTx(P.x(2700), P.y(0) - 6, '@5400,0 → 5400', { c: CL.sel }), acCmd(['Spécifiez le point suivant : @5400,0'], 'Spécifiez le point suivant ou [annUler] : <b>@0,3900</b>')); },
-  ligne3: () => { const P = acPlan(.04, 190, 165); return acDessin('trois côtés tracés, puis C pour clore', acSCU(P.x(0), P.y(0)) + acLg(P, 0, 0, 5400, 0) + acLg(P, 5400, 0, 5400, 3900) + acLg(P, 5400, 3900, 0, 3900) + acLg(P, 0, 3900, 0, 0, { d: '4 3', c: CL.sel }) + acCroix(P.x(0), P.y(3900)) + acTx(P.x(2700), P.y(3900) + 14, '@-5400,0', { c: CL.sel }) + acTx(P.x(0) + 10, P.y(1900), 'C : fermer', { c: '#ff6257', a: 'start', g: 1 }), acCmd(['Spécifiez le point suivant : @-5400,0'], 'Spécifiez le point suivant ou [Clore/annUler] : <b>C</b>')); },
-  rectFait: () => { const P = acPlan(.04, 190, 186); return acDessin('le contour de 5 400 × 3 900, vu en zoom étendu', acRc(P, 0, 0, 5400, 3900) + acSCU(P.x(0), P.y(0)) + acTx(P.x(2700), P.y(3900) - 5, '5400', { c: CL.gris }) + acTx(P.x(5400) + 6, P.y(1950), '3900', { c: CL.gris, a: 'start' }), acCmd(['Commande : *zoom étendu*'], '')); },
+  ligne1: () => { const P = acPlan(.04, 170, 165); return acDessin('LIGNE : le mur du bas, puis @0,3.90 pour monter', acSCU(P.x(0), P.y(0)) + acLg(P, 0, 0, 5400, 0) + acLg(P, 5400, 0, 5400, 3900, { d: '4 3' }) + acCroix(P.x(5400), P.y(3900)) + acDyn(P.x(5400) + 14, P.y(1900), 'Point suivant', '@0,3.90') + acTx(P.x(2700), P.y(0) - 6, '@5.40,0 → 5,40', { c: CL.sel }), acCmd(['Spécifiez le point suivant : @5.40,0'], 'Spécifiez le point suivant ou [annUler] : <b>@0,3.90</b>')); },
+  ligne3: () => { const P = acPlan(.04, 190, 165); return acDessin('trois côtés tracés, puis C pour clore', acSCU(P.x(0), P.y(0)) + acLg(P, 0, 0, 5400, 0) + acLg(P, 5400, 0, 5400, 3900) + acLg(P, 5400, 3900, 0, 3900) + acLg(P, 0, 3900, 0, 0, { d: '4 3', c: CL.sel }) + acCroix(P.x(0), P.y(3900)) + acTx(P.x(2700), P.y(3900) + 14, '@-5.40,0', { c: CL.sel }) + acTx(P.x(0) + 10, P.y(1900), 'C : fermer', { c: '#ff6257', a: 'start', g: 1 }), acCmd(['Spécifiez le point suivant : @-5.40,0'], 'Spécifiez le point suivant ou [Clore/annUler] : <b>C</b>')); },
+  rectFait: () => { const P = acPlan(.04, 190, 186); return acDessin('le contour de 5,40 × 3,90 m, vu en zoom étendu', acRc(P, 0, 0, 5400, 3900) + acSCU(P.x(0), P.y(0)) + acTx(P.x(2700), P.y(3900) - 5, '5,40', { c: CL.gris }) + acTx(P.x(5400) + 6, P.y(1950), '3,90', { c: CL.gris, a: 'start' }), acCmd(['Commande : *zoom étendu*'], '')); },
   effacer: () => { const P = acPlan(.04, 190, 165); return acDessin('les quatre traits sélectionnés, en bleu, puis Suppr', [[0, 0, 5400, 0], [5400, 0, 5400, 3900], [5400, 3900, 0, 3900], [0, 3900, 0, 0]].map(l => acLg(P, l[0], l[1], l[2], l[3], { c: CL.sel, w: 2.4 })).join('') + acPoignees(P, [[0, 0], [5400, 0], [5400, 3900], [0, 3900], [2700, 0], [5400, 1950], [2700, 3900], [0, 1950]]) + acTx(P.x(2700), P.y(1950), 'Suppr', { c: '#ff6257', sz: 15, g: 1 }), acCmd([], 'Tapez une commande')); },
-  rectang: () => { const P = acPlan(.04, 160, 165); return acDessin('RECTANG : premier coin 0,0, autre coin @5400,3900', acSCU(P.x(0), P.y(0)) + acRc(P, 0, 0, 5400, 3900, { d: '5 3' }) + acCroix(P.x(5400), P.y(3900)) + acNum(P.x(0) - 12, P.y(0) - 12, 1) + acNum(P.x(5400) + 14, P.y(3900) + 14, 2) + acDyn(P.x(5400) - 230, P.y(3900) + 26, 'Spécifiez le coin opposé', '@5400,3900'), acCmd(['Commande : RECTANG', 'Spécifiez le premier coin : 0,0'], 'Spécifiez le coin opposé : <b>@5400,3900</b>')); },
-  proprietes: () => { const P = acPlan(.033, 300, 165); const lig = (k, v, c) => `<div class="${c || ''}"><span>${k}</span><span>${v}</span></div>`; return axEcran('la palette Propriétés du rectangle : aire 21 060 000, longueur 18 600', `<div class="acd-corps"><div class="acd-pal"><div class="acd-paltt"><span>Propriétés</span><span>×</span></div><div class="acd-type">Polyligne ▾</div><div class="acd-sec">Général</div>${lig('Couleur', 'DuCalque')}${lig('Calque', '0')}<div class="acd-sec">Géométrie</div>${lig('Fermée', 'Oui')}${lig('Aire', '21060000', 'ici')}${lig('Longueur', '18600', 'ici')}</div><div style="flex:1">${acVue(acRc(P, 0, 0, 5400, 3900, { c: CL.sel, w: 2 }) + acPoignees(P, [[0, 0], [5400, 0], [5400, 3900], [0, 3900]]), { cube: false })}</div></div>${acBas()}`, '[[Ctrl]]+[[1]] ouvre et ferme la palette.'); },
+  rectang: () => { const P = acPlan(.04, 160, 165); return acDessin('RECTANG : premier coin 0,0, autre coin @5.40,3.90', acSCU(P.x(0), P.y(0)) + acRc(P, 0, 0, 5400, 3900, { d: '5 3' }) + acCroix(P.x(5400), P.y(3900)) + acNum(P.x(0) - 12, P.y(0) - 12, 1) + acNum(P.x(5400) + 14, P.y(3900) + 14, 2) + acDyn(P.x(5400) - 230, P.y(3900) + 26, 'Spécifiez le coin opposé', '@5.40,3.90'), acCmd(['Commande : RECTANG', 'Spécifiez le premier coin : 0,0'], 'Spécifiez le coin opposé : <b>@5.40,3.90</b>')); },
+  proprietes: () => { const P = acPlan(.033, 300, 165); const lig = (k, v, c) => `<div class="${c || ''}"><span>${k}</span><span>${v}</span></div>`; return axEcran('la palette Propriétés du rectangle : aire 21,06 m², longueur 18,60 m', `<div class="acd-corps"><div class="acd-pal"><div class="acd-paltt"><span>Propriétés</span><span>×</span></div><div class="acd-type">Polyligne ▾</div><div class="acd-sec">Général</div>${lig('Couleur', 'DuCalque')}${lig('Calque', '0')}<div class="acd-sec">Géométrie</div>${lig('Fermée', 'Oui')}${lig('Aire', '21.06', 'ici')}${lig('Longueur', '18.60', 'ici')}</div><div style="flex:1">${acVue(acRc(P, 0, 0, 5400, 3900, { c: CL.sel, w: 2 }) + acPoignees(P, [[0, 0], [5400, 0], [5400, 3900], [0, 3900]]), { cube: false })}</div></div>${acBas()}`, '[[Ctrl]]+[[1]] ouvre et ferme la palette.'); },
 
   /* ----- séance 4 ----- */
-  decalerBtn: () => { const P = acPlan(.03, 215, 134); return axEcran('le bouton Décaler du groupe Modifier, puis la distance 200', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('Début')}${RUB.debut('decaler')}${acVue(acRc(P, 0, 0, 5400, 3900), { h: 176, cmd: acCmd(['Commande : DECALER'], 'Spécifiez la distance de décalage : <b>200</b>'), cube: false })}${acBas()}`, 'L’icône **Décaler** n’a pas de texte : survolez les petites icônes pour lire leur nom.'); },
+  decalerBtn: () => { const P = acPlan(.03, 215, 134); return axEcran('le bouton Décaler du groupe Modifier, puis la distance 0.20', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('Début')}${RUB.debut('decaler')}${acVue(acRc(P, 0, 0, 5400, 3900), { h: 176, cmd: acCmd(['Commande : DECALER'], 'Spécifiez la distance de décalage : <b>0.20</b>'), cube: false })}${acBas()}`, 'L’icône **Décaler** n’a pas de texte : survolez les petites icônes pour lire leur nom.'); },
   decalerClic: () => { const P = acPlan(.042, 185, 178); return acDessin('le rectangle choisi, un clic à l’intérieur', acRc(P, 0, 0, 5400, 3900, { c: CL.sel, w: 2, d: '6 3' }) + acRc(P, 200, 200, 5200, 3700, { c: CL.gris }) + acCroix(P.x(2500), P.y(1800)) + acNum(P.x(0) - 14, P.y(2500), 1) + acNum(P.x(2500) + 16, P.y(1800) - 16, 2), acCmd(['Sélectionnez l’objet à décaler :'], 'Spécifiez un point sur le côté à décaler :')); },
-  decalerFait: () => { const P = acPlan(.042, 185, 178); return acDessin('deux rectangles : l’extérieur et l’intérieur à 200 mm', acContour(P) + acCote(P, 0, 0, 200, 0, -420, '', CL.sel) + acTx(P.x(200) + 8, P.y(-420) + 3, '200', { c: CL.sel, a: 'start' }) + acTx(P.x(2700), P.y(1950), '5000 × 3500', { c: CL.gris, sz: 11 }), acCmd([], 'Tapez une commande')); },
-  jambBas: () => { const P = acPlan(.2, 70, 120); return acDessin('le mur du bas de près : deux jambages à 600 et 1500', acLg(P, 0, 0, 2300, 0) + acLg(P, 200, 200, 2300, 200) + acLg(P, 0, 0, 0, 500) + acLg(P, 200, 200, 200, 500) + acJambages(P, CL.sel, 2) + acNum(P.x(600), P.y(0) + 16, 1) + acNum(P.x(1500), P.y(0) + 16, 2) + acTx(P.x(600), P.y(200) - 8, '600,0 · @0,200', { c: CL.sel }) + acTx(P.x(1500), P.y(200) - 8, '1500,0 · @0,200', { c: CL.sel }), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>600,0</b>')); },
-  jambDroit: () => { const P = acPlan(.1, -250, 300); return acDessin('le mur de droite de près : deux jambages à 1350 et 2550', acLg(P, 5200, 1000, 5200, 2900) + acLg(P, 5400, 1000, 5400, 2900) + acLg(P, 5200, 1350, 5400, 1350, { c: CL.sel }) + acLg(P, 5200, 2550, 5400, 2550, { c: CL.sel }) + acTx(P.x(5200) - 8, P.y(1350) + 4, '5200,1350 · @200,0', { c: CL.sel, a: 'end' }) + acTx(P.x(5200) - 8, P.y(2550) + 4, '5200,2550 · @200,0', { c: CL.sel, a: 'end' }), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>5200,1350</b>'), null, { h: 260 }); },
+  decalerFait: () => { const P = acPlan(.042, 185, 178); return acDessin('deux rectangles : l’extérieur et l’intérieur à 0,20 m', acContour(P) + acCote(P, 0, 0, 200, 0, -420, '', CL.sel) + acTx(P.x(200) + 8, P.y(-420) + 3, '0,20', { c: CL.sel, a: 'start' }) + acTx(P.x(2700), P.y(1950), '5,00 × 3,50', { c: CL.gris, sz: 11 }), acCmd([], 'Tapez une commande')); },
+  jambBas: () => { const P = acPlan(.2, 70, 120); return acDessin('le mur du bas de près : deux jambages à 0,60 et 1,50 m', acLg(P, 0, 0, 2300, 0) + acLg(P, 200, 200, 2300, 200) + acLg(P, 0, 0, 0, 500) + acLg(P, 200, 200, 200, 500) + acJambages(P, CL.sel, 2) + acNum(P.x(600), P.y(0) + 16, 1) + acNum(P.x(1500), P.y(0) + 16, 2) + acTx(P.x(600), P.y(200) - 8, '0.60,0 · @0,0.20', { c: CL.sel }) + acTx(P.x(1500), P.y(200) - 8, '1.50,0 · @0,0.20', { c: CL.sel }), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>0.60,0</b>')); },
+  jambDroit: () => { const P = acPlan(.1, -250, 300); return acDessin('le mur de droite de près : deux jambages à 1,35 et 2,55 m', acLg(P, 5200, 1000, 5200, 2900) + acLg(P, 5400, 1000, 5400, 2900) + acLg(P, 5200, 1350, 5400, 1350, { c: CL.sel }) + acLg(P, 5200, 2550, 5400, 2550, { c: CL.sel }) + acTx(P.x(5200) - 8, P.y(1350) + 4, '5.20,1.35 · @0.20,0', { c: CL.sel, a: 'end' }) + acTx(P.x(5200) - 8, P.y(2550) + 4, '5.20,2.55 · @0.20,0', { c: CL.sel, a: 'end' }), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>5.20,1.35</b>'), null, { h: 260 }); },
   ajuster: () => { const P = acPlan(.045, 178, 184); const x = (a, b) => `<path d="M${a - 3.5} ${b - 3.5}l7 7M${a + 3.5} ${b - 3.5}l-7 7" stroke="#ff6257" stroke-width="2"/>`; return acDessin('AJUSTER : cliquer les morceaux de mur entre les jambages', acContour(P) + acJambages(P) + acLg(P, 600, 0, 1500, 0, { c: CL.gris, w: 3 }) + acLg(P, 600, 200, 1500, 200, { c: CL.gris, w: 3 }) + acLg(P, 5400, 1350, 5400, 2550, { c: CL.gris, w: 3 }) + acLg(P, 5200, 1350, 5200, 2550, { c: CL.gris, w: 3 }) + x(P.x(1050), P.y(0)) + x(P.x(1050), P.y(200)) + x(P.x(5200), P.y(1950)) + x(P.x(5400), P.y(1950)), acCmd(['Commande : AJUSTER'], 'Sélectionnez l’objet à ajuster :'), 'Les quatre morceaux à cliquer sont en gris, marqués d’une croix.'); },
-  baiesFaites: () => { const P = acPlan(.042, 185, 172); return acDessin('les deux baies ouvertes', acMurs(P, CL.blanc) + acTx(P.x(1050), P.y(0) + 14, '900', { c: CL.sel }) + acTx(P.x(5400) + 8, P.y(1950), '1200', { c: CL.sel, a: 'start' }), acCmd([], 'Tapez une commande')); },
-  vantail: () => { const P = acPlan(.13, 110, 168); return acDessin('le vantail de 900 depuis le jambage droit de la porte', acLg(P, 0, 0, 600, 0) + acLg(P, 1500, 0, 2600, 0) + acLg(P, 200, 200, 600, 200) + acLg(P, 1500, 200, 2600, 200) + acLg(P, 0, 0, 0, 1300) + acLg(P, 200, 200, 200, 1300) + acJambages(P, CL.blanc, 2) + acLg(P, 1500, 200, 1500, 1100, { c: CL.sel, w: 2 }) + acSnap(P.x(1500), P.y(200), 'car', 'Extrémité') + acTx(P.x(1500) + 8, P.y(700), '@0,900', { c: CL.sel, a: 'start' }), acCmd(['Commande : LIGNE'], 'Spécifiez le point suivant : <b>@0,900</b>')); },
+  baiesFaites: () => { const P = acPlan(.042, 185, 172); return acDessin('les deux baies ouvertes', acMurs(P, CL.blanc) + acTx(P.x(1050), P.y(0) + 14, '0,90', { c: CL.sel }) + acTx(P.x(5400) + 8, P.y(1950), '1,20', { c: CL.sel, a: 'start' }), acCmd([], 'Tapez une commande')); },
+  vantail: () => { const P = acPlan(.13, 110, 168); return acDessin('le vantail de 0,90 m depuis le jambage droit de la porte', acLg(P, 0, 0, 600, 0) + acLg(P, 1500, 0, 2600, 0) + acLg(P, 200, 200, 600, 200) + acLg(P, 1500, 200, 2600, 200) + acLg(P, 0, 0, 0, 1300) + acLg(P, 200, 200, 200, 1300) + acJambages(P, CL.blanc, 2) + acLg(P, 1500, 200, 1500, 1100, { c: CL.sel, w: 2 }) + acSnap(P.x(1500), P.y(200), 'car', 'Extrémité') + acTx(P.x(1500) + 8, P.y(700), '@0,0.90', { c: CL.sel, a: 'start' }), acCmd(['Commande : LIGNE'], 'Spécifiez le point suivant : <b>@0,0.90</b>')); },
   arcPorte: () => { const P = acPlan(.13, 110, 168); return acDessin('ARC par le centre : 1 la charnière, 2 le bout du vantail, 3 l’autre jambage', acLg(P, 0, 0, 600, 0) + acLg(P, 1500, 0, 2600, 0) + acLg(P, 200, 200, 600, 200) + acLg(P, 1500, 200, 2600, 200) + acLg(P, 0, 0, 0, 1300) + acLg(P, 200, 200, 200, 1300) + acJambages(P, CL.blanc, 2) + acLg(P, 1500, 200, 1500, 1100) + acArcP(P, CL.sel) + acNum(P.x(1500) + 14, P.y(200) - 12, 1) + acNum(P.x(1500) + 14, P.y(1100), 2) + acNum(P.x(600) - 14, P.y(200) - 12, 3) + acTx(P.x(1500) + 28, P.y(200) - 8, 'centre', { a: 'start' }) + acTx(P.x(1500) + 28, P.y(1100) + 4, 'départ', { a: 'start' }) + acTx(P.x(600) - 26, P.y(200) - 8, 'fin', { a: 'end' }), acCmd(['Commande : ARC', 'Spécifiez le point de départ ou [Centre] : C'], 'Spécifiez le centre de l’arc :')); },
-  fenetreLignes: () => { const P = acPlan(.1, -240, 290); return acDessin('les deux traits du vitrage dans la baie de la fenêtre', acLg(P, 5200, 1000, 5200, 1350) + acLg(P, 5400, 1000, 5400, 1350) + acLg(P, 5200, 2550, 5200, 2900) + acLg(P, 5400, 2550, 5400, 2900) + acLg(P, 5200, 1350, 5400, 1350) + acLg(P, 5200, 2550, 5400, 2550) + acLg(P, 5280, 1350, 5280, 2550, { c: CL.sel }) + acLg(P, 5320, 1350, 5320, 2550, { c: CL.sel }) + acTx(P.x(5200) - 8, P.y(1950), '5280 et 5320, de 1350 à 2550', { c: CL.sel, a: 'end' }), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>5280,1350</b>'), null, { h: 250 }); },
-  arceauRect: () => { const P = acPlan(.042, 185, 172); return acDessin('le premier arceau, un rectangle de 50 × 800', acMurs(P, CL.blanc) + acPorte(P) + acFen(P) + acRc(P, 975, 2600, 1025, 3400, { c: CL.sel, w: 1.8 }) + acTx(P.x(1000), P.y(2600) + 12, '975,2600', { c: CL.sel }) + acTx(P.x(1025) + 8, P.y(3400) + 6, '@50,800', { c: CL.sel, a: 'start' }), acCmd(['Commande : RECTANG', 'Spécifiez le premier coin : 975,2600'], 'Spécifiez le coin opposé : <b>@50,800</b>')); },
-  reseauOnglet: () => { const P = acPlan(.03, 215, 128); const ch = (l, v, ici) => `<span class="acd-champ${ici ? ' ici' : ''}"><i>${l}</i><b>${v}</b></span>`; return axEcran('l’onglet Création de réseau : 6 colonnes tous les 700, 1 rangée', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('', { ctx: 'Création de réseau' })}${acRuban(acGrp('Type', acBtn('reseau', 'Rectangulaire', 'actif')), acGrp('Colonnes', acCol(ch('Colonnes', '6', 1), ch('Entre', '700', 1), ch('Total', '3500'))), acGrp('Rangées ▾', acCol(ch('Rangées', '1', 1), ch('Entre', '1200'), ch('Total', '0'))), acGrp('Niveaux', acCol(ch('Niveaux', '1'))), acGrp('Fermer', acBtn('ajuster', 'Fermer<br>le réseau', 'ici')))}${acVue(acMurs(P, CL.blanc) + acArceaux(P, CL.sel), { h: 170, cube: false, cmd: acCmd([], 'Sélectionnez une poignée pour modifier le réseau :') })}${acBas()}`); },
-  reseauFait: () => { const P = acPlan(.042, 185, 172); return acDessin('les six arceaux tous les 700 mm', acMurs(P, CL.blanc) + acPorte(P) + acFen(P) + acArceaux(P) + acCote(P, 1000, 2600, 4500, 2600, -350, '3500', CL.sel), acCmd([], 'Tapez une commande')); },
+  fenetreLignes: () => { const P = acPlan(.1, -240, 290); return acDessin('les deux traits du vitrage dans la baie de la fenêtre', acLg(P, 5200, 1000, 5200, 1350) + acLg(P, 5400, 1000, 5400, 1350) + acLg(P, 5200, 2550, 5200, 2900) + acLg(P, 5400, 2550, 5400, 2900) + acLg(P, 5200, 1350, 5400, 1350) + acLg(P, 5200, 2550, 5400, 2550) + acLg(P, 5280, 1350, 5280, 2550, { c: CL.sel }) + acLg(P, 5320, 1350, 5320, 2550, { c: CL.sel }) + acTx(P.x(5200) - 8, P.y(1950), '5.28 et 5.32, de 1.35 à 2.55', { c: CL.sel, a: 'end' }), acCmd(['Commande : LIGNE'], 'Spécifiez le premier point : <b>5.28,1.35</b>'), null, { h: 250 }); },
+  arceauRect: () => { const P = acPlan(.042, 185, 172); return acDessin('le premier arceau, un rectangle de 0,05 × 0,80 m', acMurs(P, CL.blanc) + acPorte(P) + acFen(P) + acRc(P, 1000, 2600, 1050, 3400, { c: CL.sel, w: 1.8 }) + acTx(P.x(1025), P.y(2600) + 12, '1.00,2.60', { c: CL.sel }) + acTx(P.x(1050) + 8, P.y(3400) + 6, '@0.05,0.80', { c: CL.sel, a: 'start' }), acCmd(['Commande : RECTANG', 'Spécifiez le premier coin : 1.00,2.60'], 'Spécifiez le coin opposé : <b>@0.05,0.80</b>')); },
+  reseauOnglet: () => { const P = acPlan(.03, 215, 128); const ch = (l, v, ici) => `<span class="acd-champ${ici ? ' ici' : ''}"><i>${l}</i><b>${v}</b></span>`; return axEcran('l’onglet Création de réseau : 6 colonnes tous les 0,70 m, 1 rangée', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('', { ctx: 'Création de réseau' })}${acRuban(acGrp('Type', acBtn('reseau', 'Rectangulaire', 'actif')), acGrp('Colonnes', acCol(ch('Colonnes', '6', 1), ch('Entre', '0.70', 1), ch('Total', '3.50'))), acGrp('Rangées ▾', acCol(ch('Rangées', '1', 1), ch('Entre', '1.20'), ch('Total', '0.00'))), acGrp('Niveaux', acCol(ch('Niveaux', '1'))), acGrp('Fermer', acBtn('ajuster', 'Fermer<br>le réseau', 'ici')))}${acVue(acMurs(P, CL.blanc) + acArceaux(P, CL.sel), { h: 170, cube: false, cmd: acCmd([], 'Sélectionnez une poignée pour modifier le réseau :') })}${acBas()}`); },
+  reseauFait: () => { const P = acPlan(.042, 185, 172); return acDessin('les six arceaux tous les 0,70 m', acMurs(P, CL.blanc) + acPorte(P) + acFen(P) + acArceaux(P) + acCote(P, 1000, 2600, 4500, 2600, -350, '3,50', CL.sel), acCmd([], 'Tapez une commande')); },
 
   /* ----- séance 5 ----- */
   gestCalques: () => axEcran('le gestionnaire des propriétés des calques, avec le seul calque 0', acGest({ n: 1 }), 'La commande [[CALQUE]] ouvre cette palette.', 'acd-clair'),
@@ -3643,22 +3649,23 @@ const AX = {
   calqueObjets: () => { const P = acPlan(.03, 215, 128); return axEcran('les murs sélectionnés, puis MURS choisi dans la liste des calques', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('Début')}${RUB.calques(acCombo('0', '#fff', 1, 1))}<div class="acd-clist" style="left:300px;top:84px">${CALQUES.map(([n, c]) => `<div class="${n === 'MURS' ? 'on ici' : ''}">${acAmp(1)}${acPast(c)}<span>${n}</span></div>`).join('')}</div>${acVue(MURS_OUVERTS.map(m => acLg(P, m[0], m[1], m[2], m[3], { c: CL.sel, w: 2.2 })).join('') + acPorte(P) + acFen(P) + acArceaux(P), { h: 160, cube: false })}${acBas()}`, 'Sélection en bleu : le choix dans la liste **déplace** les objets sur ce calque.'); },
   calqueMenu: () => { const P = acPlan(.042, 185, 172); return acDessin('trois familles, trois couleurs : murs blancs, menuiseries cyan, mobilier vert', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acTx(P.x(5700), P.y(3600), 'MURS', { a: 'start' }) + acTx(P.x(5700), P.y(3000), 'MENUISERIES', { c: CL.menu, a: 'start' }) + acTx(P.x(5700), P.y(2400), 'MOBILIER', { c: CL.mob, a: 'start' }), acCmd([], 'Tapez une commande')); },
   eteindre: () => { const P = acPlan(.03, 215, 128); return axEcran('MOBILIER éteint : les arceaux disparaissent', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('Début')}${RUB.calques(acCombo('MOBILIER', '#00d000', 0, 1))}${acVue(acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu), { h: 160, cube: false })}${acBas({ ici: 'epais' })}`, 'Ampoule **grise** : le calque est éteint. Ses objets existent toujours.'); },
-  arceauSeul: () => { const P = acPlan(.042, 185, 172); return acDessin('un seul arceau vert, redessiné sur le calque MOBILIER', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acRc(P, 975, 2600, 1025, 3400, { c: CL.mob, w: 1.8 }), acCmd(['Commande : RECTANG', 'Spécifiez le premier coin : 975,2600'], 'Spécifiez le coin opposé : <b>@50,800</b>')); },
-  blocDef: () => axEcran('la boîte Définition de bloc : nom ARCEAU, point de base, objets, convertir en bloc', acBureau(acDlg('Définition de bloc', `${acLig('Nom :', 'ARCEAU', { ici: 1 })}<div class="acd-deux">${acCadre('Point de base', '<span class="acd-db ici" style="white-space:normal">Choisir le point de base d’insertion</span>' + acLig('X :', '1000') + acLig('Y :', '2600'))}${acCadre('Objets', '<span class="acd-db ici">Choix des objets</span>' + acRadio('Conserver', 0) + acRadio('Convertir en bloc', 1, 1) + acRadio('Supprimer', 0))}</div>`, [['OK', 'prim'], ['Annuler']], 440)), null, 'acd-clair'),
+  arceauSeul: () => { const P = acPlan(.042, 185, 172); return acDessin('un seul arceau vert, redessiné sur le calque MOBILIER', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acRc(P, 1000, 2600, 1050, 3400, { c: CL.mob, w: 1.8 }), acCmd(['Commande : RECTANG', 'Spécifiez le premier coin : 1.00,2.60'], 'Spécifiez le coin opposé : <b>@0.05,0.80</b>')); },
+  blocDef: () => axEcran('la boîte Définition de bloc : nom ARCEAU, point de base, objets, convertir en bloc', acBureau(acDlg('Définition de bloc', `${acLig('Nom :', 'ARCEAU', { ici: 1 })}<div class="acd-deux">${acCadre('Point de base', '<span class="acd-db ici" style="white-space:normal">Choisir le point de base d’insertion</span>' + acLig('X :', '1.00') + acLig('Y :', '2.60'))}${acCadre('Objets', '<span class="acd-db ici">Choix des objets</span>' + acRadio('Conserver', 0) + acRadio('Convertir en bloc', 1, 1) + acRadio('Supprimer', 0))}</div>`, [['OK', 'prim'], ['Annuler']], 440)), null, 'acd-clair'),
   reseauBloc: () => { const P = acPlan(.042, 185, 172); return acDessin('six références du bloc ARCEAU', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acPoignees(P, [[1000, 2600]]) + acTx(P.x(2750), P.y(2600) + 14, 'bloc ARCEAU × 6', { c: CL.mob }), acCmd([], 'Tapez une commande')); },
-  modifbloc: () => { const P = acPlan(.18, 250, 172); return axEcran('l’éditeur de blocs : on modifie l’arceau, puis Fermer l’éditeur de blocs', `${acOnglets('', { ctx: 'Editeur de blocs' })}${acRuban(acGrp('Ouvrir/Enregistrer', acBtn('inserer', 'Enregistrer<br>le bloc')), acGrp('Fermer', acBtn('ajuster', 'Fermer l’éditeur<br>de blocs', 'ici')))}<div class="acd-bloc">${acVue(acRc(P, -25, 0, 25, 800, { c: CL.mob, w: 1.8 }) + `<circle cx="${P.x(0)}" cy="${P.y(825)}" r="${25 * P.s}" fill="none" stroke="${CL.mob}" stroke-width="1.8"/>` + acSCU(P.x(0), P.y(0)) + acTx(P.x(0) + 44, P.y(0) - 6, 'point de base', { a: 'start', c: CL.gris }), { h: 210, cube: false, cmd: acCmd([], 'Modifiez le dessin du bloc') })}</div>`); },
+  modifbloc: () => { const P = acPlan(.18, 250, 172); return axEcran('l’éditeur de blocs : on modifie l’arceau, puis Fermer l’éditeur de blocs', `${acOnglets('', { ctx: 'Editeur de blocs' })}${acRuban(acGrp('Ouvrir/Enregistrer', acBtn('inserer', 'Enregistrer<br>le bloc')), acGrp('Fermer', acBtn('ajuster', 'Fermer l’éditeur<br>de blocs', 'ici')))}<div class="acd-bloc">${acVue(acRc(P, 0, 0, 50, 800, { c: CL.mob, w: 1.8 }) + `<circle cx="${P.x(25)}" cy="${P.y(825)}" r="${25 * P.s}" fill="none" stroke="${CL.mob}" stroke-width="1.8"/>` + acSCU(P.x(0), P.y(0)) + acTx(P.x(0) + 44, P.y(0) - 6, 'point de base', { a: 'start', c: CL.gris }), { h: 210, cube: false, cmd: acCmd([], 'Modifiez le dessin du bloc') })}</div>`); },
 
   /* ----- séance 6 ----- */
   cotstyle: () => axEcran('le gestionnaire des styles de cote : ISO-25, puis Modifier', acBureau(acDlg('Gestionnaire des styles de cote', `<div>Style de cote courant : ISO-25</div><div class="acd-deux" style="grid-template-columns:1fr 1.2fr auto"><div class="acd-liste"><div>Annotative</div><div class="on">ISO-25</div><div>Standard</div></div>${acApercuCote(0)}<div class="acd-pile"><span class="acd-db">Définir courant</span><span class="acd-db">Nouveau…</span><span class="acd-db ici">Modifier…</span><span class="acd-db">Remplacer…</span></div></div>`, [['Fermer', 'prim'], ['Aide']], 470)), null, 'acd-clair'),
   styleSym: () => axEcran('onglet Symboles et flèches : première et seconde extrémités Oblique', acDialStyle('Symboles et flèches', acCadre('Pointes de flèches', acLig('Première :', 'Oblique', { combo: 1, ici: 1 }) + acLig('Seconde :', 'Oblique', { combo: 1, ici: 1 }) + acLig('Taille :', '2.5'))), null, 'acd-clair'),
   styleTexte: () => axEcran('onglet Texte : hauteur du texte 2.5', acDialStyle('Texte', acCadre('Apparence du texte', acLig('Style :', 'Standard', { combo: 1 }) + acLig('Hauteur du texte :', '2.5', { ici: 1 }))), null, 'acd-clair'),
-  styleAjuster: () => axEcran('onglet Ajuster : échelle globale 50', acDialStyle('Ajuster', acCadre('Echelle des objets de cote', acCoche('Annotatif', 0) + acRadio('Utiliser l’échelle globale de :', 1, 1) + '<span class="acd-in ici">50</span>')), 'Puis l’onglet **Unités principales** : précision **0**.', 'acd-clair'),
-  cotChaine: () => { const P = acPlan(.04, 190, 180); return acDessin('la chaîne du bas : 600, 900, 3900', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acChaine(P) + acSnap(P.x(5400), P.y(0), 'car'), acCmd(['Commande : COTCONT'], 'Spécifiez l’origine de la ligne d’attache suivante :'), null, { h: 262, bas: { actifs: ['dyn', 'accobj', 'ortho'] } }); },
-  cotlin: () => { const P = acPlan(.04, 190, 176); return acDessin('la cote totale 5400, 600 mm sous le mur', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5400') + acNum(P.x(0) - 14, P.y(0) - 12, 1) + acNum(P.x(5400) + 14, P.y(0) - 12, 2), acCmd(['Commande : COTLIN'], 'Spécifiez l’emplacement de la ligne de cote : <b>600</b>'), null, { h: 262, bas: { actifs: ['dyn', 'accobj', 'ortho'], ici: 'ortho' } }); },
-  cotDroite: () => { const P = acPlan(.04, 175, 180); return acDessin('à droite : la chaîne 1350, 1200, 1350 et la totale 3900', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5400') + acDroite(P) + acCote(P, 5400, 0, 5400, 3900, 600, '3900'), acCmd([], 'Tapez une commande'), null, { h: 250, bas: { actifs: ['dyn', 'accobj', 'ortho'] } }); },
-  cotInt: () => { const P = acPlan(.04, 175, 180); return acDessin('les cotes intérieures 5000 et 3500', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5400') + acDroite(P) + acCote(P, 5400, 0, 5400, 3900, 600, '3900') + acInt(P), acCmd([], 'Tapez une commande'), null, { h: 250 }); },
-  hachures: () => { const P = acPlan(.03, 215, 128); const mot = (n, ici) => `<span class="acd-motif ${n === 'ANSI31' ? 'ansi31' : n === 'SOLID' ? 'plein' : 'ansi32'}${ici ? ' ici' : ''}"><i></i><b>${n}</b></span>`; return axEcran('l’onglet Création de hachures : motif ANSI31, échelle 20, un clic dans le mur', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('', { ctx: 'Création de hachures' })}${acRuban(acGrp('Contours', acBtn('hach', 'Choisir<br>des points', 'ici'), acBtn('rect', 'Sélectionner')), acGrp('Motif', mot('SOLID'), mot('ANSI31', 1), mot('ANSI32')), acGrp('Propriétés ▾', acCol(`<span class="acd-champ"><i>Angle</i><b>0</b></span>`, `<span class="acd-champ ici"><i>Echelle</i><b>20</b></span>`)), acGrp('Fermer', acBtn('ajuster', 'Fermer la création<br>de hachures')))}${acVue(acHach(P) + acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acCroix(P.x(100), P.y(2500)), { h: 170, cube: false, cmd: acCmd([], 'Choisissez un point interne :') })}${acBas()}`); },
-  texte: () => { const P = acPlan(.03, 215, 128); const ch = (l, v, ici) => `<span class="acd-champ${ici ? ' ici' : ''}"><i>${l}</i><b>${v}</b></span>`; return axEcran('l’éditeur de texte : hauteur 125, LOCAL VÉLOS et 17,50 m²', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('', { ctx: 'Editeur de texte' })}${acRuban(acGrp('Style', acCol(ch('Style', 'Standard'), ch('Hauteur du texte', '125', 1))), acGrp('Mise en forme', acBtn('texte', 'Gras'), acBtn('texte', 'Italique')), acGrp('Paragraphe', acBtn('calques', 'Justifier ▾')), acGrp('Fermer', acBtn('ajuster', 'Fermer<br>l’éditeur de texte', 'ici')))}${acVue(acHach(P) + acMurs(P, CL.blanc) + acArceaux(P, CL.mob) + `<rect x="${P.x(1500)}" y="${P.y(2100)}" width="${2400 * P.s}" height="${1000 * P.s}" fill="#fff"/>` + acTx(P.x(2700), P.y(1700), 'LOCAL VÉLOS', { c: '#111', g: 1 }) + acTx(P.x(2700), P.y(1250), '17,50 m²|', { c: '#111' }), { h: 170, cube: false })}${acBas()}`); },
+  styleAjuster: () => axEcran('onglet Ajuster : échelle globale 0.05', acDialStyle('Ajuster', acCadre('Echelle des objets de cote', acCoche('Annotatif', 0) + acRadio('Utiliser l’échelle globale de :', 1, 1) + '<span class="acd-in ici">0.05</span>')), 'Dessin en mètres : au 1/50, 1 mm de papier vaut **0.05** m.', 'acd-clair'),
+  styleUnites: () => axEcran('onglet Unités principales : précision 0.00, séparateur virgule, zéros de fin conservés', acDialStyle('Unités principales', acCadre('Cotes linéaires', acLig('Précision :', '0.00', { combo: 1, ici: 1 }) + acLig('Séparateur décimal :', "',' (Virgule)", { combo: 1, ici: 1 })) + acCadre('Suppression des zéros', acCoche('De début', 0) + acCoche('De fin', 0, 1))), 'La case **De fin** reste **décochée** : la cote garde ses deux décimales, **5,40**.', 'acd-clair'),
+  cotChaine: () => { const P = acPlan(.04, 190, 180); return acDessin('la chaîne du bas : 0,60, 0,90, 3,90', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acChaine(P) + acSnap(P.x(5400), P.y(0), 'car'), acCmd(['Commande : COTCONT'], 'Spécifiez l’origine de la ligne d’attache suivante :'), null, { h: 262, bas: { actifs: ['dyn', 'accobj', 'ortho'] } }); },
+  cotlin: () => { const P = acPlan(.04, 190, 176); return acDessin('la cote totale 5,40, 0,60 m sous le mur', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5,40') + acNum(P.x(0) - 14, P.y(0) - 12, 1) + acNum(P.x(5400) + 14, P.y(0) - 12, 2), acCmd(['Commande : COTLIN'], 'Spécifiez l’emplacement de la ligne de cote : <b>0.60</b>'), null, { h: 262, bas: { actifs: ['dyn', 'accobj', 'ortho'], ici: 'ortho' } }); },
+  cotDroite: () => { const P = acPlan(.04, 175, 180); return acDessin('à droite : la chaîne 1,35, 1,20, 1,35 et la totale 3,90', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5,40') + acDroite(P) + acCote(P, 5400, 0, 5400, 3900, 600, '3,90'), acCmd([], 'Tapez une commande'), null, { h: 250, bas: { actifs: ['dyn', 'accobj', 'ortho'] } }); },
+  cotInt: () => { const P = acPlan(.04, 175, 180); return acDessin('les cotes intérieures 5,00 et 3,50', acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acChaine(P) + acCote(P, 0, 0, 5400, 0, -600, '5,40') + acDroite(P) + acCote(P, 5400, 0, 5400, 3900, 600, '3,90') + acInt(P), acCmd([], 'Tapez une commande'), null, { h: 250 }); },
+  hachures: () => { const P = acPlan(.03, 215, 128); const mot = (n, ici) => `<span class="acd-motif ${n === 'ANSI31' ? 'ansi31' : n === 'SOLID' ? 'plein' : 'ansi32'}${ici ? ' ici' : ''}"><i></i><b>${n}</b></span>`; return axEcran('l’onglet Création de hachures : motif ANSI31, échelle 0.02, un clic dans le mur', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('', { ctx: 'Création de hachures' })}${acRuban(acGrp('Contours', acBtn('hach', 'Choisir<br>des points', 'ici'), acBtn('rect', 'Sélectionner')), acGrp('Motif', mot('SOLID'), mot('ANSI31', 1), mot('ANSI32')), acGrp('Propriétés ▾', acCol(`<span class="acd-champ"><i>Angle</i><b>0</b></span>`, `<span class="acd-champ ici"><i>Echelle</i><b>0.02</b></span>`)), acGrp('Fermer', acBtn('ajuster', 'Fermer la création<br>de hachures')))}${acVue(acHach(P) + acMurs(P, CL.blanc) + acPorte(P, CL.menu) + acFen(P, CL.menu) + acArceaux(P, CL.mob) + acCroix(P.x(100), P.y(2500)), { h: 170, cube: false, cmd: acCmd([], 'Choisissez un point interne :') })}${acBas()}`); },
+  texte: () => { const P = acPlan(.03, 215, 128); const ch = (l, v, ici) => `<span class="acd-champ${ici ? ' ici' : ''}"><i>${l}</i><b>${v}</b></span>`; return axEcran('l’éditeur de texte : hauteur 0.125, LOCAL VÉLOS et 17,50 m²', `${acTitre('NOM-Prenom-local-velos.dwg')}${acOnglets('', { ctx: 'Editeur de texte' })}${acRuban(acGrp('Style', acCol(ch('Style', 'Standard'), ch('Hauteur du texte', '0.125', 1))), acGrp('Mise en forme', acBtn('texte', 'Gras'), acBtn('texte', 'Italique')), acGrp('Paragraphe', acBtn('calques', 'Justifier ▾')), acGrp('Fermer', acBtn('ajuster', 'Fermer<br>l’éditeur de texte', 'ici')))}${acVue(acHach(P) + acMurs(P, CL.blanc) + acArceaux(P, CL.mob) + `<rect x="${P.x(1500)}" y="${P.y(2100)}" width="${2400 * P.s}" height="${1000 * P.s}" fill="#fff"/>` + acTx(P.x(2700), P.y(1700), 'LOCAL VÉLOS', { c: '#111', g: 1 }) + acTx(P.x(2700), P.y(1250), '17,50 m²|', { c: '#111' }), { h: 170, cube: false })}${acBas()}`); },
   planFini: () => { const P = acPlan(.04, 175, 180); return acDessin('le plan complet : murs hachurés, porte, fenêtre, arceaux, cotes et textes', acPlanComplet(P), acCmd([], 'Tapez une commande'), null, { h: 250 }); },
 
   /* ----- séance 7 ----- */
@@ -3666,8 +3673,8 @@ const AX = {
   miseEnPage: () => axEcran('la mise en page : DWG To PDF, A4, échelle 1:1, paysage', acBureau(acDlg('Mise en page - Présentation1', `<div class="acd-deux">${acCadre('Imprimante/traceur', acLig('Nom :', 'DWG To PDF.pc3', { combo: 1, ici: 1 }))}${acCadre('Echelle du tracé', acLig('Echelle :', '1:1', { combo: 1, ici: 1 }))}</div>${acCadre('Format de papier', '<span class="acd-in combo ici">ISO full bleed A4 (297.00 x 210.00 MM)</span>')}<div class="acd-deux">${acCadre('Zone du tracé', acLig('Tracer :', 'Présentation', { combo: 1 }))}${acCadre('Orientation du dessin', acRadio('Portrait', 0) + acRadio('Paysage', 1, 1))}</div>`, [['OK', 'prim'], ['Annuler'], ['Aperçu…']], 500)), null, 'acd-clair'),
   cartouche: () => { const F = acPlan(1.15, 128, 256); return axEcran('la feuille A4 avec son cadre et son cartouche en bas à droite', `<div class="acd-vue papier">${acFeuille(F, acCartouche(F))}</div>${acBas({ tab: 'Présentation1' })}`, 'Coordonnées en **millimètres de papier** : (0,0) est le coin bas gauche de la feuille.'); },
   fenetreCreer: () => { const F = acPlan(1.15, 128, 256); return axEcran('la nouvelle fenêtre de 15,45 à 282,195, le plan encore hors échelle', `<div class="acd-vue papier">${acFeuille(F, `${acCartouche(F)}${acRc(F, 15, 45, 282, 195, { c: '#222', w: 1.2 })}${acMini50(acPlan(F.s / 30, F.x(48.5), F.y(65)))}${acNum(F.x(15), F.y(45), 1)}${acNum(F.x(282), F.y(195), 2)}`)}${acCmd(['Commande : FMULT'], 'Spécifiez le coin opposé : <b>282,195</b>', 'g')}</div>${acBas({ tab: 'Présentation1' })}`); },
-  echelleFenetre: () => { const F = acPlan(1.15, 128, 256); return axEcran('la fenêtre active, bord épais, et l’échelle 1:50 choisie en bas à droite', `<div class="acd-vue papier">${acFeuille(F, `${acCartouche(F)}${acRc(F, 15, 45, 282, 195, { c: '#111', w: 3.4 })}${acMini50(acPlan(F.s / 50, F.x(87.5), F.y(87.5)))}`)}</div>${acBas({ tab: 'Présentation1', ech: '1:50', ici: 'ech', cadenas: 1 })}`); },
-  verrouiller: () => { const F = acPlan(1.15, 128, 256); return axEcran('le cadenas fermé : la fenêtre est verrouillée', `<div class="acd-vue papier">${acFeuille(F, `${acCartouche(F)}${acRc(F, 15, 45, 282, 195, { c: '#222', w: 1.2 })}${acMini50(acPlan(F.s / 50, F.x(87.5), F.y(87.5)))}`)}</div>${acBas({ tab: 'Présentation1', ech: '1:50', ici: 'cadenas', cadenas: 1, actifs: ['cadenas', 'dyn', 'accobj'] })}`); },
+  echelleFenetre: () => { const F = acPlan(1.15, 128, 256); return axEcran('la fenêtre active, bord épais, et ZOOM puis 20XP tapés à la ligne de commande', `<div class="acd-vue papier">${acFeuille(F, `${acCartouche(F)}${acRc(F, 15, 45, 282, 195, { c: '#111', w: 3.4 })}${acMini50(acPlan(F.s / 50, F.x(87.5), F.y(87.5)))}`)}${acCmd(['Commande : ZOOM', 'Entrez un facteur d’échelle (nX ou nXP) :'], '<b>20XP</b>', 'g')}</div>${acBas({ tab: 'Présentation1', cadenas: 1 })}`); },
+  verrouiller: () => { const F = acPlan(1.15, 128, 256); return axEcran('le cadenas fermé : la fenêtre est verrouillée', `<div class="acd-vue papier">${acFeuille(F, `${acCartouche(F)}${acRc(F, 15, 45, 282, 195, { c: '#222', w: 1.2 })}${acMini50(acPlan(F.s / 50, F.x(87.5), F.y(87.5)))}`)}</div>${acBas({ tab: 'Présentation1', ici: 'cadenas', cadenas: 1, actifs: ['cadenas', 'dyn', 'accobj'] })}`); },
   traceur: () => axEcran('la boîte Tracé : DWG To PDF, A4, présentation, 1:1, puis Aperçu', acBureau(acDlg('Tracé - Présentation1', `<div class="acd-deux">${acCadre('Imprimante/traceur', acLig('Nom :', 'DWG To PDF.pc3', { combo: 1 }))}${acCadre('Format de papier', '<span class="acd-in combo">ISO full bleed A4</span>')}${acCadre('Zone du tracé', acLig('Tracer :', 'Présentation', { combo: 1 }))}${acCadre('Echelle du tracé', acLig('Echelle :', '1:1', { combo: 1 }))}</div>`, [['Aperçu…', 'ici'], ['OK', 'prim'], ['Annuler']], 500)), null, 'acd-clair'),
   pdfEnreg: () => axEcran('le nom du fichier PDF', acBureau(acDlg('Rechercher un fichier de tracé', `${acLig('Enregistrer dans :', 'Classe 2EMNB', { combo: 1 })}<div class="acd-liste" style="height:46px"></div>${acLig('Nom de fichier :', 'NOM-Prenom-local-velos', { ici: 1 })}${acLig('Fichiers de type :', 'PDF (*.pdf)', { combo: 1 })}`, [['Enregistrer', 'prim'], ['Annuler']], 420)), null, 'acd-clair'),
 };
@@ -3683,7 +3690,7 @@ function acCartouche(F) {
 function acMini50(P) {
   const n = '#111';
   return acHach(P, '#777') + MURS_OUVERTS.map(m => acLg(P, m[0], m[1], m[2], m[3], { c: n, w: .9 })).join('') + acPorte(P, n) + acFen(P, n) + acArceaux(P, n)
-    + acCote(P, 0, 0, 5400, 0, -600, '5400', '#444') + acCote(P, 5400, 0, 5400, 3900, 600, '3900', '#444');
+    + acCote(P, 0, 0, 5400, 0, -600, '5,40', '#444') + acCote(P, 5400, 0, 5400, 3900, 600, '3,90', '#444');
 }
 
 /* =====================================================================
