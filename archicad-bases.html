@@ -983,7 +983,7 @@ a:hover .fleche-ronde{transform:rotate(-12deg) scale(1.08)}
 @media (max-width:980px){.wc-tables,.duo-rep{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.exo{padding-left:20px!important;padding-top:52px!important}.exo::before{top:14px}.tri__tete{display:none}.tri__ligne{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tri__t{grid-column:1/-1;font-weight:700}.tri__v{grid-column:1/-1;text-align:left}}
 @media print{
-  body.impression-fiche .nav,body.impression-fiche .hero,body.impression-fiche #tables,body.impression-fiche .pied,body.impression-fiche #quiz,body.impression-fiche #conclusion,body.impression-fiche .section.atelier:not(#atelier-7),body.impression-fiche .atelier__pied,body.impression-fiche .imprimer,body.impression-fiche .trace,body.impression-fiche .progres{display:none!important}
+  body.impression-fiche .nav,body.impression-fiche .hero,body.impression-fiche #tables,body.impression-fiche .pied,body.impression-fiche #quiz,body.impression-fiche #conclusion,body.impression-fiche .section.atelier:not(#atelier-9),body.impression-fiche .atelier__pied,body.impression-fiche .imprimer,body.impression-fiche .trace,body.impression-fiche .progres{display:none!important}
   .champ{border:1px solid #999}
 }
 
@@ -1026,6 +1026,181 @@ kbd.cmd{display:inline-block;padding:0 .38em;margin:0 .05em;border:1.4px solid c
 .table-wc .tampon-fait{top:8px;right:8px;font-size:12px}
 .tables{gap:18px;margin-top:26px}
 @media (min-width:981px){.tables[data-n="9"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ===== les écrans d'Archicad, redessinés d'après l'aide officielle (600 px, réduits à la place) ===== */
+.ax{margin:12px 0 0;max-width:600px;overflow-x:auto;overflow-y:hidden}
+.ax figcaption{margin:6px 0 0;font:400 15px/1.35 var(--main);color:var(--gr2)}
+.ax-c{width:600px;box-sizing:border-box;background:#f0f0f0;border:1px solid #8d8d8d;border-radius:4px;overflow:hidden;font:12.5px/1.3 "Segoe UI",system-ui,-apple-system,sans-serif;color:#1c1c1c;text-align:left;box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
+.ax-c *{box-sizing:border-box}
+.ax-c p{margin:0}
+.ax-c svg text{font-family:"Segoe UI",system-ui,sans-serif}
+.ax .ici{outline:2.5px solid #d8342c;outline-offset:1px;border-radius:3px}
+.ax-ic{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border:1px solid transparent;border-radius:3px}
+.ax-ic svg{width:20px;height:20px;fill:none;stroke:#333;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ax-ic.actif{background:#cce4ff;border-color:#5b9be0}
+.ax .gris{padding:5px 10px}
+.ax .gris i{display:block;height:6px;border-radius:3px;background:#dadada}
+.ax-menus{display:flex;padding:2px 4px;background:#fbfbfb;border-bottom:1px solid #d5d5d5}
+.ax-menus span{padding:3px 7px;white-space:nowrap}
+.ax-menus span.ouvert{background:#cce4ff}
+.ax-deroule{display:flex;align-items:flex-start;padding-bottom:8px}
+.ax-liste{flex:none;width:184px;padding:3px 0;background:#fff;border:1px solid #a9a9a9;box-shadow:3px 4px 8px -4px rgba(0,0,0,.35)}
+.ax-liste>div{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:23px;padding:3px 9px}
+.ax-liste>div.on{background:#cce4ff}
+.ax-bureau{display:grid;place-items:center;padding:14px;background:#b9bec6}
+.ax-dlg{max-width:100%;background:#f3f3f3;border:1px solid #7a7a7a;border-radius:6px;overflow:hidden;box-shadow:0 10px 22px -8px rgba(0,0,0,.45)}
+.ax-tt{display:flex;align-items:center;gap:7px;padding:5px 9px;background:#fff;border-bottom:1px solid #ddd}
+.ax-logo{flex:none;width:12px;height:12px;border-radius:2px;background:#2b4c8c}
+.ax-ferm{margin-left:auto;color:#777;letter-spacing:.14em}
+.ax-corps{display:grid;gap:7px;padding:10px 12px}
+.ax-pied{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid #ddd}
+.ax-compo>.ax-pied{grid-column:1/-1}
+.ax-btn{display:inline-block;min-width:74px;padding:3px 12px;text-align:center;white-space:nowrap;background:#fdfdfd;border:1px solid #b4b4b4;border-radius:4px}
+.ax-btn.prim{background:#0f6cbd;border-color:#0f6cbd;color:#fff}
+.ax-lig{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:8px}
+.ax-champ{display:block;min-height:22px;padding:2px 8px;white-space:nowrap;overflow:hidden;background:#fff;border:1px solid #bdbdbd;border-radius:3px}
+.ax-champ.liste{position:relative;padding-right:20px}
+.ax-champ.liste::after{content:"▾";position:absolute;right:6px;top:2px;color:#555}
+.ax-coche{display:flex;align-items:center;gap:7px;justify-self:start;padding:2px 3px}
+.ax-coche i{position:relative;flex:none;width:13px;height:13px;background:#fff;border:1px solid #777;border-radius:2px}
+.ax-coche i.on{background:#0f6cbd;border-color:#0f6cbd}
+.ax-coche i.on::after{content:"";position:absolute;left:3.5px;top:1px;width:4px;height:7px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.ax-radio i{border-radius:50%}
+.ax-radio i.on::after{left:3px;top:3px;width:5px;height:5px;border:0;border-radius:50%;background:#fff;transform:none}
+.ax-rang{display:flex;flex-wrap:wrap;align-items:center;justify-self:start;gap:6px}
+.ax-volet{padding:4px 6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;background:#e4e4e4;border-radius:3px}
+.ax-sep{border-top:1px solid #ddd}
+.ax-gras{font-weight:700}
+.ax-ind{padding-left:20px}
+.ax-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ax-2col--g{grid-template-columns:165px minmax(0,1fr)}
+.ax-2col>div{display:grid;gap:7px;align-content:start}
+.ax-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #bbb}
+.ax-table th{padding:3px 8px;text-align:left;font-weight:600;background:#eee;border-bottom:1px solid #ccc}
+.ax-table td{height:24px;padding:2px 8px;border-bottom:1px solid #eee}
+.ax-table tr.on td{background:#cce4ff}
+.ax-table .ax-ic{width:22px;height:20px}
+.ax-couches i{display:block;width:16px;height:12px;border:1px solid #666}
+.ax-total{text-align:right}
+.ax-total b{padding:0 6px}
+.ax-gr{color:#8a8a8a}
+.ax-biblio{min-height:118px;padding:3px 0;background:#fff;border:1px solid #bbb;border-radius:3px}
+.ax-biblio>div{padding:3px 9px;white-space:nowrap}
+.ax-biblio>div.on{background:#cce4ff}
+.ax-compo .ax-lig{grid-template-columns:minmax(0,1fr) 190px}
+.ax-zi{display:flex;padding:3px 4px 5px;overflow:hidden;background:#f6f6f6;border-bottom:1px solid #d0d0d0}
+.ax-sec{min-width:0;padding:0 7px;border-right:1px solid #ddd}
+.ax-sec:last-child{border-right:0}
+.ax-sec small{display:block;font-size:10.5px;color:#666;white-space:nowrap}
+.ax-sec>div{display:flex;align-items:center;gap:3px;min-height:28px}
+.ax-pill{display:inline-block;padding:2px 8px;font-size:12px;white-space:nowrap;background:#fff;border:1px solid #bbb;border-radius:3px}
+.ax-etat{display:inline-block;padding:1px 3px;font-size:10.5px;line-height:1.2;white-space:nowrap}
+.ax-boite{flex:none;width:90px;padding:4px;background:#f6f6f6;border-right:1px solid #d0d0d0}
+.ax-outils{display:flex;flex-wrap:wrap;gap:1px}
+.ax-grp{margin:3px 0 1px;font-size:10px;font-weight:700;color:#555;white-space:nowrap}
+.ax-pop{display:inline-flex;gap:2px;margin:3px 0 8px;padding:3px;background:#fff;border:1px solid #999;box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+.ax-pet{position:absolute;display:flex;gap:2px;padding:3px 6px;background:#fff;border:1px solid #999;border-radius:16px;box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+.ax-flot{position:absolute}
+.ax-fen{position:relative;background:#fff}
+.ax-fen>svg{display:block;width:100%;height:auto}
+.ax-3d{background:#e9eef4}
+.ax-etiq{position:absolute;left:6px;top:6px;padding:1px 8px;font-size:11.5px;background:rgba(255,255,255,.92);border:1px solid #bbb;border-radius:3px}
+.ax-insp{position:absolute;display:grid;grid-template-columns:auto auto;gap:2px 8px;padding:5px 8px;font-size:12px;white-space:nowrap;background:#fff;border:1px solid #888;border-radius:4px;box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+.ax-insp b{min-width:56px;padding:0 6px;text-align:right;font-weight:400;background:#f2f2f2}
+.ax-insp b.sel{font-weight:700;background:#cce4ff;outline:2px solid #d8342c}
+.ax-duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#bbb}
+.ax-svg{display:block;width:100%;height:auto}
+.ax-pages{display:flex;justify-content:center;gap:14px;padding:6px}
+.ax-pages>div{display:grid;justify-items:center;gap:4px;padding:6px;border:1px solid transparent;border-radius:4px}
+.ax-pages>div.on{background:#cce4ff;border-color:#5b9be0}
+.ax-pages b{display:block;width:78px;height:56px;background:linear-gradient(#999,#999) 12px 14px/46px 1px no-repeat,linear-gradient(#999,#999) 30px 12px/1px 34px no-repeat,#fff;border:1px solid #888}
+.ax-appl2{display:flex;min-height:215px;background:#fff}
+.ax-appl2>.ax-vide,.ax-appl2>.ax-bureau{flex:1}
+.ax-appl3{display:grid;grid-template-columns:90px minmax(0,1fr) 132px}
+.ax-vide{background:#fff}
+.ax-nav{display:flex;flex-direction:column;flex:none;width:176px;font-size:11.5px;background:#fafafa;border-left:1px solid #c8c8c8}
+.ax-nav-t{display:flex;flex-wrap:wrap;gap:1px;padding:3px;border-bottom:1px solid #ddd}
+.ax-nav-t span{padding:1px 4px;font-size:10px;white-space:nowrap;color:#555;border-radius:3px}
+.ax-nav-t span.on{color:#111;background:#cce4ff}
+.ax-nav ul{flex:1;margin:0;padding:4px 0;list-style:none}
+.ax-nav li{padding-top:1px;padding-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-nav li.on{background:#cce4ff}
+.ax-nav-p{display:flex;justify-content:flex-end;padding:6px;border-top:1px solid #ddd}
+.ax-nom{display:grid;grid-template-columns:130px minmax(0,1fr);min-height:150px;background:#fff}
+.ax-nom-g{padding:6px 0;background:#f4f4f4;border-right:1px solid #ddd}
+.ax-nom table{align-self:start;width:100%;border-collapse:collapse}
+.ax-nom th,.ax-nom td{padding:5px 8px;text-align:left;border:1px solid #d5d5d5}
+.ax-nom th{font-weight:600;background:#eef2f7}
+.ax-onglets{display:flex;gap:2px;padding:3px 4px 0;font-size:11.5px;background:#e9e9e9;border-bottom:1px solid #ccc}
+.ax-onglets span{padding:3px 10px;white-space:nowrap;background:#dcdcdc;border-radius:4px 4px 0 0}
+.ax-onglets span.on{font-weight:600;background:#fff}
+.ax-rapides{display:flex;align-items:center;gap:3px;padding:3px 6px;overflow:hidden;font-size:11px;white-space:nowrap;background:#f3f3f3;border-top:1px solid #ccc}
+.ax-rapides span{padding:2px 7px;background:#fff;border:1px solid #ccc;border-radius:3px}
+.ax-rapides span.on{background:#cce4ff}
+.ax-barre{display:flex;gap:2px;padding:2px 6px;background:#f6f6f6;border-bottom:1px solid #d5d5d5}
+/* la scène « écran zone par zone » : plus grande, à zones cliquables */
+.ecran-zones{position:relative;margin:0;max-width:900px}
+.ecran-zones .ax{max-width:840px;margin:0 auto}
+.ax-appli .ax-zone{position:relative;min-width:0;cursor:pointer}
+.ax-appli .ax-zone::after{content:"";position:absolute;inset:0;border:3px solid transparent;border-radius:3px;pointer-events:none;transition:border-color .2s,background-color .2s}
+.ax-appli .ax-zone:hover::after{border-color:rgba(216,52,44,.45)}
+.ax-appli .ax-zone.on::after{border-color:#d8342c;background-color:rgba(216,52,44,.09)}
+.ax-appli .ax-zone:focus-visible{outline:2px dashed var(--bleu);outline-offset:-4px}
+.ax-zboite{background:#f6f6f6;border-right:1px solid #d0d0d0}
+.ax-zboite .ax-boite{width:auto;border-right:0}
+.ax-znav .ax-nav{width:auto;height:100%}
+
+/* ===== les tutoriels pas à pas ===== */
+.tut{display:grid;gap:18px}
+.tut__tete{padding:18px 22px 16px;background:var(--fiche);border-left:6px solid var(--ca,var(--bleu));box-shadow:var(--ombre)}
+.tut__sur{margin:0;font:400 15px var(--main);color:var(--ca,var(--bleu))}
+.tut__tete h3{margin:2px 0 6px;font:400 clamp(1.5rem,2.3vw,2rem)/1.12 var(--main)}
+.tut__but{margin:0;line-height:1.55}
+.tut__barre{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.tut__n{font:400 17px var(--main)}
+.tut__jauge{flex:1 1 130px;max-width:240px;height:11px;overflow:hidden;border:1.5px solid var(--gr);border-radius:6px 8px 5px 7px}
+.tut__jauge i{display:block;width:0;height:100%;background:var(--vert);transition:width .5s var(--e-out)}
+.pas-liste{display:grid;gap:20px;margin:0;padding:0;list-style:none}
+.pas{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 14px;align-items:start}
+.pas__n{position:relative;display:grid;place-items:center;width:40px;height:40px;margin-top:8px;cursor:pointer;font:400 20px var(--main);color:var(--ca,var(--bleu));background:var(--fiche);border:2px solid currentColor;border-radius:52% 48% 55% 45%/48% 55% 45% 52%;transition:background-color .3s,color .3s}
+.pas__n input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pas__n input:focus-visible+span{outline:2px dashed var(--bleu);outline-offset:9px}
+.pas.fait .pas__n{color:#fff;background:var(--vert);border-color:var(--vert)}
+.pas.fait .pas__n span{font-size:0}
+.pas.fait .pas__n span::after{content:"✓";font-size:22px}
+.pas__corps{min-width:0;padding:14px 18px;background:var(--fiche);box-shadow:var(--ombre)}
+.pas__corps h4,.pas--seul h4{margin:0 0 8px;font:400 22px/1.2 var(--main)}
+.pas__faire{display:grid;gap:6px;margin:0;padding:0;list-style:none;line-height:1.6}
+.pas__faire li{position:relative;padding-left:22px}
+.pas__faire li::before{content:"→";position:absolute;left:0;top:0;font-weight:700;color:var(--ca,var(--bleu))}
+.pas__voir{margin:12px 0 0;padding:8px 12px;line-height:1.55;background:rgba(61,154,95,.12);border-left:3px solid var(--vert)}
+.pas__voir b{color:#256b40}
+.pas__souci{margin:8px 0 0}
+.pas__souci summary{cursor:pointer;font:400 16.5px var(--main);color:var(--rouge)}
+.pas__souci ul{margin:6px 0 0;padding:8px 14px 8px 30px;line-height:1.55;background:var(--pr)}
+.chemin{padding:0 .3em;font-weight:700;color:#1d3f8f;background:rgba(47,111,214,.1);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.chemin i{font-style:normal;color:var(--bleu)}
+.depan{display:grid;gap:10px}
+.depan details{padding:11px 16px;background:var(--fiche);box-shadow:var(--ombre)}
+.depan summary{cursor:pointer;font:400 18.5px/1.3 var(--main)}
+.depan p{margin:8px 0 2px;line-height:1.6}
+
+/* ===== « suivre à côté d'Archicad » : une étape à la fois ===== */
+.pap{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;background-color:var(--papier)}
+.pap[hidden]{display:none}
+body.pap-ouvert{overflow:hidden}
+.pap__tete{display:flex;align-items:center;gap:8px 14px;padding:10px 16px;background:var(--fiche);border-bottom:1.5px dashed var(--gr3)}
+.pap__titre{flex:1;min-width:0;font:400 19px/1.2 var(--main)}
+.pap__n{white-space:nowrap;font:400 16px var(--main);color:var(--gr2)}
+.pap__x{width:38px;height:38px;font:400 30px/1 var(--main);color:var(--rouge)}
+.pap__astuce{margin:0;padding:6px 16px;font:400 14.5px var(--main);color:var(--bleu);background:rgba(216,231,255,.55)}
+.pap__corps{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 16px 24px}
+.pas--seul{display:block;max-width:640px;margin:0 auto}
+.pas--seul h4{font-size:clamp(1.4rem,3.6vw,1.9rem);color:var(--ca,var(--bleu))}
+.pap__pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:10px 16px 12px;background:var(--fiche);border-top:1.5px dashed var(--gr3)}
+.pap__pied .btn{padding:11px 16px;font-size:19px}
+.pap__pied .btn:disabled{opacity:.3;pointer-events:none}
+@media (max-width:700px){.pas{grid-template-columns:minmax(0,1fr);gap:0}.pas__n{z-index:1;width:32px;height:32px;margin:0 0 -8px 4px;font-size:17px}.pas.fait .pas__n span::after{font-size:18px}.pas__corps{padding:14px 12px 12px}.tut__tete{padding:14px 14px 12px}.pap__astuce{display:none}.pap__corps{padding:14px 12px 20px}.pap__pied{flex-wrap:nowrap;gap:8px;padding:8px 12px 10px}.pap__pied .btn{padding:10px 9px;font-size:16px}}
+@media print{.pap,.tut__suivre{display:none!important}.pas,.ax{break-inside:avoid}.js .rv{opacity:1!important;translate:none!important;transition:none!important}.js .mt{clip-path:none!important}.ax{max-width:none;overflow:visible}.ax-c{zoom:.82!important}}
 </style>
 </head>
 <body>
@@ -1179,12 +1354,13 @@ const DONNEES = {
   quizNom: 'QCM',
   fait: { marquer: 'Marquer comme faite', fait: 'Faite', tampon: 'faite ✓' },
   pied: 'Parcours « Modéliser avec Archicad : les bases » : d’un dossier de plans à la mise en page PDF, à travers un seul projet, un local technique de piscine.',
-  total: '<b>9 séances</b> (environ 13 h), puis le <b>QCM</b> (10 questions) et le <b>retour à la mission</b>. Gardez Archicad et le <b>dossier de plans</b> ouverts à côté de ce carnet&nbsp;: chaque encadré bleu «&nbsp;Dans Archicad&nbsp;» se fait pas à pas.',
+  total: '<b>9 séances</b> (environ 15 h), puis le <b>QCM</b> (10 questions) et le <b>retour à la mission</b>. Gardez <b>Archicad</b> et le <b>dossier de plans</b> ouverts à côté de ce carnet&nbsp;: chaque <b>tutoriel pas à pas</b> se suit étape par étape, avec les écrans redessinés.',
   quizChapo: '10 questions sur tout le parcours. Une seule bonne réponse par question, et une explication après la validation.',
   objectifs: { titre: 'Ce que vous saurez faire',
     intro: 'Vous partez d’un **vrai dossier de plans** d’architecte et vous construisez dans **Archicad** (Graphisoft) le projet virtuel d’une petite construction : un **local technique de piscine** de 13,25 m². Des **éléments** (murs, dalle, toit, porte, fenêtre, zone) posés à leurs cotes : le plan, la coupe, la 3D et les listes viennent **tous du même projet**.',
     liste: ['**Lire** un plan, une coupe et une façade, et en tirer les cotes à saisir.',
       '**Se repérer** dans Archicad : Boîte à outils, Zone Informations, Inspecteur, Navigateur, plan et 3D.',
+      '**Créer** un projet et placer le **plan PDF** de l’architecte en calque, à la bonne taille.',
       '**Modéliser** des murs à plusieurs couches avec leur ligne de référence.',
       '**Placer** une porte et une fenêtre à la cote.',
       '**Modéliser** une dalle et un toit à deux pans à 80 %, et raccorder les murs au toit.',
@@ -1202,9 +1378,9 @@ const DONNEES = {
   ateliers: [
     { id: 1, court: 'Mission', type: 'Lancer', titre: 'La mission : le local technique d’une piscine', sousTitre: 'Un dossier de plans d’architecte, quatre questions, un projet et un PDF à rendre', couleur: 'var(--rouge)', papier: 'var(--pr)', duree: 20,
       problematique: 'Comment transformer un dossier de plans en un projet virtuel d’où sortent seuls le plan, la coupe, la 3D et les quantités ?' },
-    { id: 2, court: 'Projet et repères', type: 'Découvrir', titre: 'Créer le projet et se repérer dans Archicad', sousTitre: 'Gabarit, unités, étage, niveaux ; Boîte à outils, Zone Informations, Navigateur, Inspecteur', couleur: 'var(--et-wc)', papier: '#e7ebd3', duree: 75,
+    { id: 2, court: 'Projet et repères', type: 'Découvrir', titre: 'Créer le projet et se repérer dans Archicad', sousTitre: 'Nouveau projet, unités, étage, plan PDF en calque ; les repères de l’écran', couleur: 'var(--et-wc)', papier: '#e7ebd3', duree: 90,
       problematique: 'Quels réglages faire avant le premier mur, et où les trouve-t-on ?' },
-    { id: 3, court: 'Murs', type: 'Modéliser', titre: 'Les murs : ossature bois et pierre + blocs', sousTitre: 'Structures composites, ligne de référence, rectangle de murs, saisie au clavier', couleur: 'var(--bleu)', papier: 'var(--pb)', duree: 120,
+    { id: 3, court: 'Murs', type: 'Modéliser', titre: 'Les murs : ossature bois et pierre + blocs', sousTitre: 'Structures composites, ligne de référence, rectangle de murs, saisie au clavier', couleur: 'var(--bleu)', papier: 'var(--pb)', duree: 135,
       problematique: 'Comment obtenir 2,65 × 5,00 m à l’intérieur avec des murs d’épaisseurs différentes, sans calculer chaque cote ?' },
     { id: 4, court: 'Porte et fenêtre', type: 'Équiper', titre: 'La porte M17 et la fenêtre M18', sousTitre: 'Bibliothèque, dimensions, hauteur d’appui, pose à la cote', couleur: 'var(--et-td)', papier: '#f6dde6', duree: 90,
       problematique: 'Comment poser une porte et une fenêtre exactement là où le plan les indique ?' },
@@ -1212,7 +1388,7 @@ const DONNEES = {
       problematique: 'Comment fermer le local et garantir le faîtage à +3,00 sans le dessiner à la main ?' },
     { id: 6, court: 'Zone et quantités', type: 'Quantifier', titre: 'La zone et les nomenclatures', sousTitre: 'La surface calculée par le projet, les tableaux de quantités', couleur: '#c77a1e', papier: 'var(--po)', duree: 75,
       problematique: 'Faut-il encore calculer les surfaces et compter les ouvertures à la main ?' },
-    { id: 7, court: 'Coupe et PDF', type: 'Publier', titre: 'La coupe C, les cotes, la mise en page et le PDF', sousTitre: 'Outil Coupe, cotation linéaire, échelle, carnet de mise en page, publication', couleur: '#7b55c7', papier: '#e9e1f5', duree: 120,
+    { id: 7, court: 'Coupe et PDF', type: 'Publier', titre: 'La coupe C, les cotes, la mise en page et le PDF', sousTitre: 'Outil Coupe, cotation linéaire, échelle, carnet de mise en page, publication', couleur: '#7b55c7', papier: '#e9e1f5', duree: 135,
       problematique: 'Comment passer du projet virtuel à un dossier de plans imprimé ?' },
     { id: 8, court: 'Projet', type: 'Réaliser', titre: 'Projet : le local complet en autonomie', sousTitre: 'Tout le local d’après le seul dossier de plans, puis les contrôles', couleur: 'var(--rouge)', papier: 'var(--pr)', duree: 180,
       problematique: 'Savez-vous refaire seul le projet à partir des plans, et prouver qu’il est juste ?' },
@@ -1243,32 +1419,37 @@ const DONNEES = {
         { titre: 'Archicad · le projet virtuel (BIM)', picto: 'boite', texte: 'On pose des **éléments** : un mur **sait** qu’il est un mur, avec ses couches, son épaisseur, sa hauteur.', points: ['+Plan, coupe, 3D et nomenclatures viennent du même projet', '+Une modification se répercute partout', '!Il faut penser « construction », pas « dessin »', '•Fichier .pln ; échange en .ifc'] },
       ] },
       { type: 'etapes', titre: 'Le chemin du parcours', items: [
-        { titre: 'Préparer', texte: 'Séance 2 : le **projet**, les **unités**, l’**écran**.' },
+        { titre: 'Préparer', texte: 'Séance 2 : le **projet**, les **unités**, le **plan PDF** en calque.' },
         { titre: 'Modéliser', texte: 'Séances 3 à 5 : **murs**, **porte et fenêtre**, **dalle et toit**.' },
         { titre: 'Quantifier et publier', texte: 'Séances 6 et 7 : **zone**, **nomenclatures**, **coupe**, **mise en page** et **PDF**.' },
         { titre: 'Prouver', texte: 'Séance 8 : le **projet refait seul** et contrôlé.' },
       ] },
-      { type: 'note', texte: 'Vos réponses et vos résultats sont gardés **sur cet ordinateur seulement** (aucune donnée n’est envoyée). Enregistrez votre fichier **.pln** à la fin de chaque séance. Ce parcours suit l’aide officielle **Archicad 30** en français ; sur une autre version, quelques intitulés changent. Graphisoft propose une licence **Éducation** aux élèves et aux étudiants : renseignez-vous auprès de votre professeur.' },
+      { type: 'phrase', titre: 'Comment suivre les tutoriels', texte: 'Chaque séance a ses **tutoriels pas à pas** : un geste par étape, ce que vous **devez voir**, et quoi faire si **ça ne marche pas**. Cochez chaque étape faite. Le bouton **Suivre à côté d’Archicad** n’affiche qu’**une étape à la fois** : placez la fenêtre à côté du logiciel.' },
+      { type: 'note', texte: 'Vos réponses et vos résultats sont gardés **sur cet ordinateur seulement** (aucune donnée n’est envoyée). Enregistrez votre fichier **.pln** à la fin de chaque séance. Ce parcours suit l’aide officielle **Archicad 30** en français. Les écrans sont **redessinés** d’après cette aide : ce ne sont pas des captures, et sur une autre version ou un autre modèle quelques intitulés changent. Graphisoft propose une licence **Éducation** aux élèves et aux étudiants : renseignez-vous auprès de votre professeur.' },
     ],
 
     // ---------- séance 2 : le projet et les repères ----------
     2: [
-      { type: 'phrase', titre: 'En une phrase', texte: '**Archicad** est un logiciel de **maquette numérique** (BIM) : on construit un **projet virtuel** avec des **éléments** posés à leurs cotes, et chaque **vue** (plan, coupe, 3D, nomenclature) est une **façon de regarder** ce projet unique. Avant de construire, on règle le **projet** : unités, étage, niveaux.' },
-      { type: 'scene', id: 'interface', titre: 'L’écran d’Archicad, zone par zone', hint: 'Cliquez une zone de l’écran (ou un bouton dessous) : elle s’allume en rouge et sa fonction s’affiche. Croquis de principe : la disposition exacte dépend de l’espace de travail choisi.' },
-      { type: 'grille', titre: 'Les quatre repères à ne jamais perdre', items: [
-        { titre: 'Boîte à outils', picto: 'couches', texte: 'Un outil par **type d’élément** : Mur, Dalle, Toit, Porte, Fenêtre, Zone, Coupe, Cotation. **Clic** : l’outil est actif. **Double-clic** : tous ses réglages.' },
-        { titre: 'Zone Informations', picto: 'regle', texte: 'Les réglages **rapides** de l’outil actif (géométrie de construction, structure, hauteur, ligne de référence). On la lit **avant** de cliquer.' },
-        { titre: 'Navigateur', picto: 'grille', texte: 'La liste de **tous les points de vue** : étages, coupes, façades, 3D, nomenclatures, mises en page. Double-clic pour ouvrir.' },
-        { titre: 'Inspecteur', picto: 'chaine', texte: 'La petite palette qui suit le curseur : distances et angle. **Tapez un nombre**, [[Tab]] pour passer au champ suivant, [[Entrée]] pour valider. La touche [[N]] l’affiche.' },
+      { type: 'phrase', titre: 'En une phrase', texte: '**Archicad** est un logiciel de **maquette numérique** (BIM) : on construit un **projet virtuel** avec des **éléments** posés à leurs cotes, et chaque **vue** (plan, coupe, 3D, nomenclature) est une **façon de regarder** ce projet unique. Avant de construire, on règle le **projet** : unités, étage, affichage.' },
+      { type: 'ecran', titre: 'L’écran d’Archicad, zone par zone', hint: 'Cliquez une zone de l’écran (ou un bouton dessous) : elle s’allume en rouge et sa fonction s’affiche. Écran redessiné : la disposition exacte dépend de la version et du profil d’environnement de travail.' },
+      { type: 'alerte', titre: 'Le réflexe qui évite la moitié des erreurs', textes: ['Avant chaque réglage, lisez le coin gauche de la **Zone Informations**. « **Options par défaut** » : vous réglez le **prochain** élément posé. « **Sélectionné(s)** » : vous modifiez l’élément **sélectionné**. Pour sortir d’une sélection ou d’une saisie : [[Échap]].'] },
+      { type: 'tuto', cle: 't2a', titre: 'Créer le projet et régler Archicad', duree: 25, but: 'À la fin : un fichier **.pln** à votre nom, des longueurs en **centimètres**, un étage à **0** et les repères visibles.', pas: [
+        { t: 'Ouvrir un nouveau projet', faire: ['Lancez **Archicad**. Dans la boîte de démarrage, choisissez **Nouveau projet** (ou {{Fichier › Nouveau › Nouveau}}).', 'Sous « Créer un nouveau projet à partir de », gardez **Modèle** et le modèle proposé.', 'Gardez le **profil d’environnement de travail** proposé, puis **Nouveau**.'], ecran: 'nouveau', voir: 'une fenêtre de **plan** vide, la **Boîte à outils** à gauche, la **Zone Informations** en haut.', souci: ['Un autre écran d’accueil s’affiche : cherchez le bouton **Nouveau projet**.', 'La Boîte à outils a disparu : {{Fenêtres › Palettes › Boîte à outils}}.'] },
+        { t: 'Enregistrer tout de suite', faire: ['{{Fichier › Enregistrer sous…}}', 'Nom : **NOM-Prenom-local-technique** ; type : **Projet Archicad** (.pln).', 'Choisissez **votre** dossier, puis **Enregistrer**.'], ecran: 'enregistrer', voir: 'votre nom dans la barre de titre. Ensuite : [[Ctrl]]+[[S]] toutes les 10 minutes.', souci: ['Le type proposé est un **modèle** (.tpl) : choisissez **Projet Archicad**.'] },
+        { t: 'Travailler en centimètres', faire: ['{{Options › Préférences du projet › Unités de travail…}}', 'Unités : **centimètre**. Unité de surface : **mètre carré**, 2 décimales.', 'Unité angulaire : **degré décimal**, 2 décimales. **OK**.'], ecran: 'unites', voir: 'rien ne change à l’écran, mais vous saisirez désormais des **cm** : 265 et non 2,65.', souci: ['Les **cotes** ont leur propre réglage : {{Options › Préférences du projet › Cotations…}} ; mettez aussi les cotations linéaires en centimètres.'] },
+        { t: 'Repérer le rez-de-chaussée', faire: ['{{Dessin › Définir étage…}}', 'Gardez un étage à l’altitude **0** : c’est le rez-de-chaussée, au niveau de la **terrasse**.', 'Les autres étages sont vides : laissez-les, ou retirez-les avec **Supprimer Etage**. **OK**.'], ecran: 'etage', voir: 'dans le **Navigateur**, l’étage à l’altitude 0 : double-cliquez-le, on travaille dessus.', souci: ['Supprimer un étage **supprime tous ses éléments** et vide la liste d’annulation : vérifiez deux fois.'] },
+        { t: 'Afficher les lignes de référence et l’Inspecteur', faire: ['{{Vue › Options vue écran › Lignes de référence de murs et poteaux}} : la ligne doit être cochée.', 'Appuyez sur [[N]] si l’**Inspecteur** n’est pas affiché.'], ecran: 'vueRef', voir: 'à la séance 3, un trait et une flèche sur chaque mur : sa **ligne de référence** et sa **direction**.' },
+        { t: 'Se déplacer sans se perdre', faire: ['**Molette** : zoomer. Molette **enfoncée** : faire glisser la vue. **Double-clic** sur la molette : tout voir.', '[[F3]] : la fenêtre **3D** ; [[F2]] : retour au **plan**.', 'En 3D, [[Maj]] + molette enfoncée : **tourner** autour du projet.', '[[Ctrl]]+[[Z]] : annuler. [[Échap]] : abandonner la saisie en cours.'], voir: 'vous passez du plan à la 3D et vous revenez sans hésiter.', souci: ['Vous êtes perdu dans le vide : double-cliquez la molette.', 'Un raccourci ne répond pas : une saisie est peut-être en cours ; appuyez sur [[Échap]].'] },
+      ] },
+      { type: 'tuto', cle: 't2b', titre: 'Placer le plan de l’architecte sous le modèle', duree: 20, but: 'Le plan PDF remis par le professeur sert de **calque de contrôle**, à la bonne taille et verrouillé. On saisit toujours les **cotes** : le PDF sert à **vérifier**.', pas: [
+        { t: 'Créer un calque pour le PDF', faire: ['[[Ctrl]]+[[K]] ouvre le dialogue **Calques**.', '**Nouveau…** : nommez-le **PDF - plan**, puis validez.'], ecran: 'calques', voir: 'le calque **PDF - plan** dans la liste, visible (œil) et non verrouillé.' },
+        { t: 'Placer le PDF dans le plan', faire: ['En plan : {{Fichier › Contenu externe › Placer dessin externe…}}', 'Choisissez le PDF, puis la **page** du plan du local, et **Placer**.', 'Cliquez dans la fenêtre pour le poser.'], ecran: 'placerPdf', voir: 'le plan du local dans la fenêtre : sa taille est sans doute **fausse** pour l’instant.', souci: ['Autre méthode : **glissez-déposez** le fichier PDF dans la fenêtre de plan.'] },
+        { t: 'Le ranger sur son calque', faire: ['Outil **Flèche** : cliquez le dessin pour le sélectionner.', 'Dans la **Zone Informations**, sous **Calque**, choisissez **PDF - plan**.'], voir: '« **Sélectionné(s) : 1** » dans la Zone Informations : vous modifiez bien le dessin.' },
+        { t: 'Le mettre à la bonne taille', faire: ['Le dessin restant sélectionné : {{Édition › Modifier › Redimensionner…}}', 'Cochez **Définir graphiquement**, puis **OK**.', 'Cliquez les deux extrémités d’une longueur connue : l’intérieur nord-sud, **5,00 m**.', 'Tapez la vraie longueur, **500**, puis [[Entrée]].'], ecran: 'redim', voir: 'le plan grandit ou rétrécit : ce segment mesure maintenant 500 cm.', souci: ['La taille reste fausse : [[Ctrl]]+[[Z]], zoomez davantage et recommencez.'] },
+        { t: 'Contrôler, puis verrouiller', faire: ['Touche [[M]] (**Mesure**) : l’intérieur est-ouest doit faire **265**.', '[[Ctrl]]+[[K]] : cliquez le **cadenas** du calque **PDF - plan**.'], ecran: 'verrou', voir: 'le cadenas fermé : le plan ne bouge plus quand vous cliquez dessus.', souci: ['Pour le cacher un moment, cliquez l’**œil** du calque.'] },
       ] },
       { type: 'scene', id: 'niveaux', titre: 'Les niveaux du local', hint: 'Choisissez un niveau sur la coupe : lisez ce qu’il représente et la valeur à saisir dans Archicad.' },
       { type: 'alerte', titre: 'Un étage n’est pas un niveau de toiture', textes: ['Un **étage** est un **plan horizontal** du projet qui porte les éléments. Ici, **un seul étage** suffit : **RDC à ±0,00** (la terrasse). Le sol fini (−0,14), les rives et le faîtage sont des **décalages** ou des **altitudes** saisis dans les réglages des éléments. **Attention** : supprimer un étage supprime tous les éléments qui y sont implantés.'] },
-      { type: 'acad', titre: 'Dans Archicad · créer le projet', etapes: [
-        'Écran de démarrage : **Nouveau projet**, choisissez le **gabarit** (modèle) d’architecture et le **profil d’environnement** proposés. **Fichier › Enregistrer sous** : **NOM-Prenom-local-technique.pln**.',
-        '**Options › Préférences du projet › Unités de travail** : longueur en **centimètres** (le plan est coté en cm), surface en **m²**. Les unités des cotes se règlent à part, sous **Cotations**.',
-        '**Dessin › Définir étage** : gardez un étage **RDC** à l’altitude **0**. Vous pouvez supprimer les étages inutiles (ils sont vides : rien n’est perdu).',
-        'Dans le **Navigateur**, double-cliquez l’étage **RDC**. Touche [[F3]] : la **fenêtre 3D** (vide) ; [[F2]] : retour au plan.'],
-        retour: 'De retour ici : répondez aux questions, puis cochez les contrôles.' },
       { type: 'exos', cle: 'ex2', items: [
         { id: 'r1', q: 'Où voyez-vous les réglages rapides (hauteur, structure, ligne de référence) de l’outil Mur ?', choix: ['Dans la barre de menus', 'Dans la Zone Informations', 'Dans le Navigateur', 'Dans l’Inspecteur'], rep: 1,
           corr: 'Dans la **Zone Informations**. Pour tout régler, **double-cliquez** l’outil dans la Boîte à outils.' },
@@ -1284,6 +1465,7 @@ const DONNEES = {
       { type: 'controle', cle: 'c2', titre: 'Je vérifie mon projet', items: [
         'Le projet est enregistré en **.pln** avec mon nom.',
         'Unités de travail en **cm**, surface en **m²**.',
+        'Le **plan PDF** est à la bonne taille, sur son calque, **verrouillé**.',
         'Un étage **RDC** à 0, et je suis bien dessus.',
         'Je retrouve la **Boîte à outils**, la **Zone Informations**, le **Navigateur** et l’**Inspecteur**, et je passe du plan à la 3D.'] },
     ],
@@ -1296,22 +1478,23 @@ const DONNEES = {
         ['**MOB 20** (nord, est, sud)', 'Bardage mélèze 2,5 · lame d’air 4 · ossature + laine de verre 12 · panneau OSB 1,5', '20 cm'],
         ['**Pierre + blocs 35** (ouest)', 'Habillage en pierre 15 · blocs béton 20 (enduit intérieur négligé)', '35 cm'],
       ] },
-      { type: 'note', texte: 'Ces couches sont **simplifiées** pour débuter : le plan indique en plus des liteaux, un pare-pluie et un enduit intérieur. Choisissez dans le gabarit les matériaux les plus proches (bois, lame d’air, isolant, panneau, pierre, béton).' },
-      { type: 'acad', titre: 'Dans Archicad · créer les deux composites', etapes: [
-        '**Options › Attributs élément › Composites** : créez un composite **MOB 20** et cochez son usage **Mur**.',
-        '**Insérez les couches** dans l’ordre du tableau (la première listée est la face extérieure), avec leurs épaisseurs. Vérifiez le total : **20 cm**.',
-        'Créez de même **Pierre + blocs 35** (15 + 20), total **35 cm**.',
-        'Validez.'],
-        retour: 'Les composites sont prêts : ils apparaissent dans la liste des structures du mur.' },
+      { type: 'note', texte: 'Ces couches sont **simplifiées** pour débuter : le plan indique en plus des liteaux, un pare-pluie et un enduit intérieur. Dans la liste des **matériaux de construction**, choisissez les plus proches (bois, lame d’air, isolant, panneau, pierre, bloc béton) : leurs noms changent d’un modèle à l’autre.' },
+      { type: 'tuto', cle: 't3a', titre: 'Créer les deux composites', duree: 20, but: 'Deux structures de mur prêtes à l’emploi : **MOB 20** et **Pierre + blocs 35**.', pas: [
+        { t: 'Ouvrir les structures composites', faire: ['{{Options › Attributs élément › Structures composites…}}'], ecran: 'menuCompo', voir: 'le dialogue **Composites** : la liste à gauche, les couches à droite.' },
+        { t: 'Créer MOB 20', faire: ['**Nouveau…**, et nommez la structure **MOB 20**.', 'Sous **Utiliser avec**, gardez l’icône **Mur** allumée.'], ecran: 'compoNom', voir: '**MOB 20** dans la liste.', souci: ['Vérifiez que vous créez un **nouveau** composite : ne modifiez pas ceux du modèle.'] },
+        { t: 'Empiler les quatre couches', faire: ['**Insérer couche** autant de fois qu’il faut, **Effacer couche** pour les lignes en trop.', 'De haut en bas : bardage **2,5** · lame d’air **4** · ossature avec isolant **12** · OSB **1,5**.', 'Sur chaque ligne, choisissez le **matériau de construction** et tapez l’**épaisseur**.'], ecran: 'compoMob', voir: '**Épaisseur totale : 20** cm.', souci: ['La **première** ligne est la face **extérieure** : le bardage doit être en haut.', 'Total différent de 20 : une couche en trop est restée.'] },
+        { t: 'Créer Pierre + blocs 35', faire: ['**Nouveau…** : **Pierre + blocs 35**, pour **Mur**.', 'Deux couches : pierre **15**, bloc béton **20**. **OK** pour fermer.'], ecran: 'compoPierre', voir: 'un total de **35** cm ; les deux composites sont proposés dans la structure du mur.' },
+      ] },
       { type: 'scene', id: 'justif', titre: 'La ligne de référence', hint: 'Choisissez une ligne de référence : le trait cliqué (en rouge), 2,65 × 5,00 m, reste au même endroit, et le mur MOB de 20 cm se place autour. Regardez ce que devient la dimension intérieure.' },
-      { type: 'acad', titre: 'Dans Archicad · les quatre murs, puis le mur ouest', etapes: [
-        'Étage **RDC** en plan. Double-cliquez l’outil **Mur** : structure **composite MOB 20**, **décalage à l’étage d’implantation −14**, hauteur **340** (les murs seront coupés par le toit à la séance 5). Validez.',
-        '**Zone Informations** : géométrie **rectangle** (petite flèche à côté du bouton « mur droit »), ligne de référence sur la **face intérieure** (touche [[C]] pour la faire changer).',
-        'Cliquez un premier coin, déplacez le curseur vers le haut et la droite ; dans l’**Inspecteur**, tapez **265** puis [[Tab]] puis **500**, puis [[Entrée]].',
-        'Vérifiez que le bardage est à l’**extérieur**. S’il est à l’intérieur : **Édition › Ligne et plan de référence**, intervertissez la direction des murs.',
-        'Sélectionnez **le mur ouest seul** : dans la Zone Informations, remplacez sa structure par **Pierre + blocs 35**. La ligne de référence reste sur la face intérieure, le mur s’épaissit **vers l’extérieur**.',
-        '[[F3]] : la **fenêtre 3D** montre vos murs. [[F2]] : retour au plan.'],
-        retour: 'De retour ici : vérifiez les cotes extérieures avec les exercices.' },
+      { type: 'tuto', cle: 't3b', titre: 'Tracer les quatre murs du local', duree: 40, but: 'Un intérieur de **265 × 500** exactement, le bardage à l’extérieur, la **pierre** à l’ouest.', pas: [
+        { t: 'Prendre l’outil Mur, sans sélection', faire: ['[[Échap]] pour tout désélectionner.', 'Dans la **Boîte à outils**, groupe **Conception**, cliquez l’outil **Mur**.'], ecran: 'outilMur', voir: '« **Options par défaut** » à gauche de la Zone Informations : vous réglez les murs **à venir**.', souci: ['Vous lisez « **Sélectionné(s)** » : appuyez sur [[Échap]].'] },
+        { t: 'Régler le mur avant de le poser', faire: ['**Double-cliquez** l’outil Mur : le dialogue **Options Mur** s’ouvre.', 'Volet **Géométrie et position** : sommet de mur **non lié**, hauteur **340**, décalage à l’étage d’implantation **−14**.', 'Structure **composite MOB 20** ; ligne de référence **Face intérieure** (celle du mur, pas de l’âme). **OK**.'], ecran: 'murDlg', voir: 'dans la Zone Informations : **MOB 20** et **Face intérieure**.', souci: ['Les murs montent jusqu’à l’étage au-dessus : leur sommet est **lié**. Choisissez **Non lié**.'] },
+        { t: 'Choisir le tracé en rectangle', faire: ['Dans la **Zone Informations**, sous **Option de géométrie**, cliquez la **petite flèche noire** du bouton « Mur droit ».', 'Choisissez le **rectangle** (pas le rectangle pivoté).'], ecran: 'rectZI', voir: 'l’icône du rectangle allumée.' },
+        { t: 'Tracer 265 × 500', faire: ['Cliquez près de l’**angle intérieur sud-ouest** du plan PDF.', 'Allez vers le nord-est **sans cliquer** : l’**Inspecteur** suit le curseur.', 'Tapez **265**, [[Tab]], **500**, puis [[Entrée]].'], ecran: 'tracer', voir: 'quatre murs d’un coup, avec un trait de référence et une flèche sur chacun.', souci: ['Les nombres vont dans le mauvais champ : bougez d’abord le curseur, puis lisez le nom du champ avant de taper.', 'Tracé raté : [[Échap]] ou [[Ctrl]]+[[Z]], puis recommencez.'] },
+        { t: 'Contrôler : le bardage est-il dehors ?', faire: ['Zoomez sur un angle : la couche de **bardage** doit être du côté **extérieur**.', 'Touche [[M]] : l’intérieur mesure **265** et **500**.'], ecran: 'verif', voir: 'bardage dehors, OSB dedans, intérieur 265 × 500.', souci: ['Bardage à l’intérieur ou cotes fausses : sélectionnez les 4 murs, {{Édition › Ligne et plan de référence › Intervertir direction du mur}}, puis revérifiez **les deux**. Sinon, annulez et retracez le rectangle.'] },
+        { t: 'Passer le mur ouest en pierre', faire: ['[[Échap]], puis cliquez **le mur ouest seul**.', 'Dans la Zone Informations (**Sélectionné(s) : 1**), choisissez la structure **Pierre + blocs 35**.'], ecran: 'murOuest', voir: 'le mur ouest s’épaissit **vers l’extérieur** : sa ligne de référence n’a pas bougé, l’intérieur reste à 265.', souci: ['Plusieurs murs changent : ils étaient tous sélectionnés. [[Ctrl]]+[[Z]], puis [[Échap]].'] },
+        { t: 'Regarder en 3D', faire: ['[[F3]], puis tournez autour avec [[Maj]] + molette enfoncée.', '[[F2]] pour revenir au plan, puis [[Ctrl]]+[[S]].'], ecran: 'vue3dMurs', voir: 'quatre murs de 3,40 m : la pierre à l’ouest, le bois ailleurs. Le toit les coupera à la séance 5.', souci: ['Une partie seulement s’affiche : [[Ctrl]]+[[F5]] (**Afficher tout** en 3D).'] },
+      ] },
       { type: 'grille', titre: 'Les outils de modification (menu Édition)', items: [
         { titre: 'Translation', picto: 'puzzle', texte: '[[Ctrl]]+[[D]] : déplacer par un point de départ et une distance tapée dans l’**Inspecteur**. [[Ctrl]] maintenu : **copie**.' },
         { titre: 'Rotation · Symétrie', picto: 'espace', texte: 'Tourner un élément autour d’un point, ou le retourner par rapport à un axe.' },
@@ -1346,18 +1529,20 @@ const DONNEES = {
       ] },
       { type: 'note', texte: 'La hauteur d’appui de la fenêtre n’est pas cotée sur le plan : **130 cm** est une valeur lue sur la **façade sud**. Sur un chantier, on la ferait confirmer par l’architecte.' },
       { type: 'scene', id: 'allege', titre: 'La fenêtre dans le pignon sud', hint: 'Faites glisser la hauteur d’appui : la fenêtre monte dans le pignon. Cherchez à partir de quelle valeur elle touche le toit.' },
-      { type: 'acad', titre: 'Dans Archicad · la porte M17', etapes: [
-        'Outil **Porte** : double-clic, choisissez une porte **extérieure à un vantail** dans la bibliothèque. Largeur **100**, hauteur **200**, hauteur d’appui **0** « à base du mur ».',
-        'Survolez le **mur nord** : le **soleil** indique le côté de l’ébrasure. Cliquez, [[Tab]] change de côté. Choisissez ensuite le sens d’ouverture : **vers l’extérieur**, paumelles à l’ouest.',
-        'Cliquez pour poser à peu près, puis ajustez : sélectionnez la porte, [[Ctrl]]+[[D]], cliquez un point de départ, glissez le long du mur et tapez la distance dans l’**Inspecteur**.',
-        'Contrôlez avec l’outil **Cotation linéaire** : **27 | 100 | 138**.'],
-        retour: 'De retour ici : vérifiez la position avec les exercices.' },
-      { type: 'acad', titre: 'Dans Archicad · la fenêtre M18', etapes: [
-        'Outil **Fenêtre** : double-clic, une fenêtre **un vantail**. Largeur **60**, hauteur **85**, appui à **130** « à base du mur ».',
-        'Posez-la dans le **mur sud**, ouvrant **vers l’intérieur**.',
-        'Ajustez avec [[Ctrl]]+[[D]] jusqu’à la chaîne **97 | 60 | 108**.',
-        '[[F3]] : vérifiez en 3D que la porte et la fenêtre **percent** les murs.'],
-        retour: 'De retour ici : répondez aux exercices.' },
+      { type: 'tuto', cle: 't4a', titre: 'Poser la porte M17 à 27 cm', duree: 30, but: 'Une porte **100 × 200** dans le mur nord, à **27 cm** du mur ouest, qui ouvre vers l’**extérieur**.', pas: [
+        { t: 'Régler la porte', faire: ['[[Échap]], puis **double-cliquez** l’outil **Porte**.', 'Choisissez une porte **extérieure à un vantail** dans la bibliothèque.', 'Largeur **100**, hauteur **200**, seuil **0** mesuré **à la base du mur**. **OK**.'], ecran: 'porteDlg', voir: '« Options par défaut » dans la Zone Informations : la prochaine porte posée aura ces dimensions.' },
+        { t: 'Survoler le mur nord par l’extérieur', faire: ['En plan, amenez le curseur sur le **mur nord**, un peu du côté **dehors**.', 'Le **soleil** et le **trait épais** montrent le côté extérieur (l’ébrasure).', 'Cliquez à peu près à l’emplacement de la porte : c’est le **premier clic**.'], ecran: 'porteSoleil', voir: 'un aperçu de la porte qui suit le mur, le soleil **dehors**.', souci: ['Soleil dedans : passez le curseur de l’autre côté du mur ; après le premier clic, [[Tab]] change de côté.', 'Rien ne se pose : une porte ne se pose que **dans un mur**.'] },
+        { t: 'Choisir le sens d’ouverture', faire: ['Promenez le curseur dans les **quatre positions** : l’aperçu montre l’ouverture.', 'Cliquez quand le vantail s’ouvre **vers l’extérieur**, paumelles à l’**ouest** : **deuxième clic**.'], ecran: 'porteSens', voir: 'la porte posée, son arc d’ouverture dehors.', souci: ['Sens à corriger après coup : sélectionnez la porte, puis le bouton **Basculer** dans la Zone Informations.'] },
+        { t: 'Caler la porte contre le mur ouest', faire: ['Sélectionnez la porte, puis [[Ctrl]]+[[D]] (**Translation**).', 'Cliquez le **côté ouest de la baie** (1), puis l’**angle intérieur** nord-ouest (2).'], ecran: 'porteCoin', voir: 'la baie commence exactement à l’angle : distance **0**.', souci: ['L’accroche ne prend pas : zoomez, et attendez que le curseur change de forme sur l’angle.'] },
+        { t: 'La décaler de 27 cm', faire: ['La porte toujours sélectionnée : [[Ctrl]]+[[D]], cliquez un point, partez vers l’**est**.', 'Tenez [[Maj]] pour bloquer la direction, tapez **27**, puis [[Entrée]].'], ecran: 'porte27', voir: 'la porte à 27 cm de l’angle.' },
+        { t: 'Contrôler à la cotation', faire: ['Outil **Cotation linéaire** : cliquez l’angle ouest, les deux côtés de la baie, l’angle est.', '**Double-cliquez**, puis posez la chaîne avec le **marteau**.'], ecran: 'porteCotes', voir: '**27 | 100 | 138**.', souci: ['Une autre chaîne : refaites les deux translations. Les cotes se mettent à jour toutes seules.'] },
+      ] },
+      { type: 'tuto', cle: 't4b', titre: 'Poser la fenêtre M18 à 97 cm', duree: 20, but: 'Une fenêtre **60 × 85**, appui à **130**, dans le mur sud, à **97 cm** du mur ouest.', pas: [
+        { t: 'Régler la fenêtre', faire: ['[[Échap]], puis **double-cliquez** l’outil **Fenêtre** : une fenêtre **un vantail**.', 'Largeur **60**, hauteur **85**, **appui 130** mesuré à la base du mur. **OK**.'], ecran: 'fenetreDlg', voir: 'le linteau sera à 215 (130 + 85).' },
+        { t: 'La poser dans le mur sud', faire: ['Survolez le **mur sud** par l’**extérieur** (soleil dehors), puis cliquez.', 'Choisissez l’ouverture **vers l’intérieur**, puis cliquez.'], voir: 'la fenêtre dans le mur sud, son arc d’ouverture à l’intérieur.' },
+        { t: 'La placer à 97 cm', faire: ['Comme pour la porte : calez-la d’abord sur l’angle intérieur **sud-ouest** ([[Ctrl]]+[[D]]), puis décalez-la de **97** vers l’est.', 'Cotez pour contrôler.'], ecran: 'fenetreCotes', voir: '**97 | 60 | 108**.' },
+        { t: 'Vérifier en 3D', faire: ['[[F3]], et tournez autour du local.'], ecran: 'vue3dOuv', voir: 'la porte et la fenêtre **percent** les murs.', souci: ['Une ouverture manque : affichez tout ([[Ctrl]]+[[F5]]) et vérifiez l’étage.'] },
+      ] },
       { type: 'exos', cle: 'ex4', items: [
         { id: 'p1', q: 'Intérieur 265, porte de 100 posée à 27 du mur ouest. Quelle distance reste-t-il jusqu’au mur est ?', unite: 'cm', rep: 138, tol: .1,
           corr: '265 − 27 − 100 = **138 cm**.' },
@@ -1367,8 +1552,8 @@ const DONNEES = {
           corr: '130 + 85 = **215 cm**, 15 cm plus haut que le haut de la porte (200).' },
         { id: 'p4', q: 'La porte mesure 2,00 m de haut depuis le sol fini (−0,14). À quelle **altitude** du projet est son haut ?', unite: 'cm', rep: 186, tol: .1,
           corr: '−14 + 200 = **186 cm**, soit +1,86 m au-dessus du niveau de la terrasse.' },
-        { id: 'p5', q: 'Vous survolez un mur avec l’outil Porte et l’ébrasure est du mauvais côté. Quelle touche l’inverse ?', choix: ['Tab', 'C', 'Espace', 'Échap'], rep: 0,
-          corr: '[[Tab]] fait alterner le côté de l’ébrasure.' },
+        { id: 'p5', q: 'Avec l’outil Porte, le soleil est du mauvais côté du mur. Que faites-vous avant de cliquer ?', choix: ['Je passe le curseur de l’autre côté du mur', 'Je supprime le mur', 'J’appuie sur Espace', 'Je change d’étage'], rep: 0,
+          corr: 'Le **soleil** suit le côté où l’on tient le curseur. Après le premier clic, c’est [[Tab]] qui change de côté.' },
         { id: 'p6', q: 'Vous déplacez le mur nord de 50 cm vers le nord. Que devient la porte ?', choix: ['Elle reste en place, hors du mur', 'Elle suit le mur : elle y est posée', 'Elle est supprimée', 'Elle devient une baie vide'], rep: 1,
           corr: 'Elle **suit son mur** : une porte n’existe que dans un mur.' },
       ] },
@@ -1384,25 +1569,24 @@ const DONNEES = {
       { type: 'scene', id: 'toit', titre: 'La pente, le faîtage et la couverture', hint: 'Faites glisser la pente (la coupe C) : le faîtage monte, l’angle et la surface de couverture changent. Cherchez la valeur qui donne le faîtage à +3,00.' },
       { type: 'tableau', titre: 'Les réglages du toit', entetes: ['Réglage', 'Valeur', 'D’où elle vient'], lignes: [
         ['Forme', 'Pans multiples, **pignon rectangulaire**', 'Toit à deux pans, pignons au nord et au sud'],
-        ['Pente', '**80 %** (soit 38,66°)', 'Coupe C et façades'],
+        ['Pente', '**38,66°** (soit 80 %)', 'Coupe C et façades'],
         ['Épaisseur', '20 cm (simplifié)', 'Ardoises, liteaux, isolant, OSB'],
         ['Altitude de référence', '**+146** (à Zéro du Projet)', 'Calculée : le faîtage doit être à +3,00'],
         ['Débords', 'Ouest **35** · est **60** · pignons **20**', 'Coupe C (35 et 60) et plan de toiture'],
       ] },
       { type: 'note', texte: 'Pourquoi **+146** ? Faîtage = altitude de référence + demi-largeur × pente + épaisseur verticale du toit = **146 + 160 × 0,80 + 25,6 ≈ 300 cm**. La demi-largeur est 160 (3,20 ÷ 2) ; l’épaisseur verticale vaut 20 ÷ cos(38,66°) ≈ 25,6.' },
-      { type: 'acad', titre: 'Dans Archicad · la dalle', etapes: [
-        'Étage **RDC**. Outil **Dalle** : double-clic, épaisseur **12**, matériau béton, **plan de référence en face supérieure**, altitude **−14** par rapport à l’étage.',
-        '**Zone Informations** : géométrie polygonale. Cliquez **à l’intérieur** du local avec la **baguette magique** ([[Espace]]) : la dalle suit les faces intérieures des murs.',
-        'Vérifiez en 3D que la dalle ne dépasse pas les murs.'],
-        retour: 'Sélectionnez la dalle : lisez sa surface dans les réglages.' },
-      { type: 'acad', titre: 'Dans Archicad · le toit à deux pans', etapes: [
-        'Outil **Toit** : double-clic, méthode **pans multiples**. **Pente** : la petite flèche à côté du champ permet de choisir l’unité **pourcentage** ; tapez **80**. Épaisseur **20**.',
-        '**Altitude absolue de ligne de référence (à Zéro du Projet)** : **146**. Validez.',
-        '**Zone Informations** : option **pignon rectangulaire**. Cliquez le **coin extérieur sud-ouest** (la pierre), puis le **coin extérieur nord-est** (le bardage) : le rectangle de référence mesure 320 × 540.',
-        'Vérifiez que les pignons sont au **nord et au sud**. Sinon, cliquez la ligne de référence d’un pan, **Options personnalisées de pan** dans la palette contextuelle, et choisissez **Pignon**.',
-        'Réglez les débords pan par pan (même dialogue) : **35** à l’ouest, **60** à l’est, **20** aux pignons.',
-        'Sélectionnez les **4 murs** et le **toit** : **Dessin › Connecter › Raccorder éléments à toit/coque**, puis **Raccorder**.'],
-        retour: 'Ouvrez la 3D : les pignons suivent la pente et rien ne dépasse au-dessus du toit.' },
+      { type: 'tuto', cle: 't5a', titre: 'Couler la dalle', duree: 15, but: 'Une dalle de **12 cm** dont le dessus est à **−14**, entre les murs : **13,25 m²**.', pas: [
+        { t: 'Régler la dalle', faire: ['[[Échap]], puis **double-cliquez** l’outil **Dalle**.', 'Structure béton, épaisseur **12**, plan de référence **face supérieure**, décalage à l’étage d’implantation **−14**. **OK**.'], ecran: 'dalleDlg', voir: 'le dessus de la dalle sera au niveau du sol fini.' },
+        { t: 'La tracer avec la baguette magique', faire: ['En plan, outil Dalle actif, géométrie **polygonale**.', 'Tenez la barre d’[[Espace]] et cliquez **au milieu** du local.'], ecran: 'baguette', voir: 'le contour suit les faces intérieures des murs ; la surface de la dalle : **13,25 m²**.', souci: ['Surface différente : le clic était sur un mur. [[Ctrl]]+[[Z]], et recommencez au centre.', 'Autre chemin : {{Dessin › Contour de polygone avec Baguette magique}}.'] },
+      ] },
+      { type: 'tuto', cle: 't5b', titre: 'Poser le toit et raccorder les murs', duree: 40, but: 'Un toit à **deux pans** à **80 %** (38,66°), faîtage à **+3,00**, débords **35 / 60 / 20**, murs coupés sous le toit.', pas: [
+        { t: 'Régler le toit', faire: ['[[Échap]], puis **double-cliquez** l’outil **Toit** ; méthode **Pans multiples**.', 'Pente **38,66°**, épaisseur **20**, altitude de la ligne de référence **146**, débord **20**. **OK**.'], ecran: 'toitDlg', voir: 'Archicad affiche la pente en degrés : 38,66° et 80 % sont la même pente.', souci: ['Le champ affiche des **%** : tapez **80**.', '**146** se compte depuis l’étage d’implantation (le rez-de-chaussée, à 0).'] },
+        { t: 'Choisir un toit à pignons', faire: ['Dans la **Zone Informations**, sous **Option de géométrie**, ouvrez la petite flèche à côté de **Croupe**.', 'Choisissez **Pignon** (toit rectangulaire à deux pignons).'], ecran: 'pignonZI', voir: 'l’icône du pignon allumée.', souci: ['Selon la version, l’option s’appelle **Pignon rectangulaire**.'] },
+        { t: 'Tracer le rectangle de référence', faire: ['Cliquez l’**angle extérieur sud-ouest**, côté pierre (1).', 'Cliquez l’**angle extérieur nord-est**, côté bardage (2).'], ecran: 'toitContour', voir: 'un toit à deux pans au faîtage nord-sud ; le rectangle mesure **320 × 540**.', souci: ['Les pignons sont à l’est et à l’ouest : corrigez pan par pan avec l’étape suivante (type **Pignon** ou pente).'] },
+        { t: 'Régler les débords pan par pan', faire: ['Sélectionnez le toit, puis cliquez la **ligne de référence** d’un pan (le long du mur).', 'Dans la **palette contextuelle** : **Options personnalisées de pan**.', 'Débord **35** à l’ouest, **60** à l’est, **20** aux pignons.'], ecran: 'pan', voir: 'en plan, le toit dépasse de 35 cm à l’ouest et de 60 cm à l’est.', souci: ['Un pignon n’en est pas un : dans le même dialogue, choisissez le type **Pignon**.', 'Aux pignons, le débord peut s’appeler « Décalage débord pignon ».'] },
+        { t: 'Raccorder les murs au toit', faire: ['Sélectionnez les **quatre murs** et le **toit** ([[Maj]] + clic).', '{{Dessin › Connecter › Raccorder éléments à toit/coque}}', 'Gardez « Utiliser Toits/Coques de la sélection actuelle », puis **Raccorder**.'], ecran: 'raccord', voir: 'les murs coupés sous les pans.', souci: ['Rien ne change : le toit n’était pas sélectionné avec les murs.'] },
+        { t: 'Contrôler en 3D', faire: ['[[F3]], puis [[Ctrl]]+[[F5]] pour tout afficher.', 'Cherchez un mur qui dépasse ou un vide sous les pans.'], ecran: 'vue3dToit', voir: 'le local fermé. Le faîtage à **+3,00** se contrôlera sur la coupe C (séance 7).' },
+      ] },
       { type: 'alerte', titre: 'Raccorder ou couper ?', textes: ['La commande **Raccorder éléments à toit/coque** reste **associative** : si vous changez la pente, les murs se recoupent tout seuls. L’ancienne commande **Raccorder à toit à pan unique** coupe une fois pour toutes, sans suivre.'] },
       { type: 'exos', cle: 'ex5', items: [
         { id: 's1', q: 'Surface de la **dalle** posée sur les faces intérieures des murs ?', unite: 'm²', rep: 13.25, tol: .01,
@@ -1427,16 +1611,13 @@ const DONNEES = {
     6: [
       { type: 'phrase', titre: 'En une phrase', texte: 'Une **zone** est un élément qui remplit l’espace **délimité par les murs** : Archicad en calcule la **surface**. Une **nomenclature interactive** est un **tableau** d’éléments, à jour en permanence.' },
       { type: 'scene', id: 'vues', titre: 'Un élément, toutes les vues', hint: 'Choisissez une vue : la même porte s’allume en plan, en coupe, en 3D et dans la nomenclature. Modifier l’une, c’est modifier toutes les autres.' },
-      { type: 'acad', titre: 'Dans Archicad · la zone et son étiquette', etapes: [
-        'Étage **RDC**. Outil **Zone** : méthode **Arête intérieure** (Zone Informations). Dans les réglages, nommez la zone **LOCAL TECHNIQUE PISCINE**.',
-        'Cliquez **à l’intérieur** du local, puis posez l’étiquette avec le curseur en forme de **marteau**.',
-        'L’étiquette doit indiquer la surface **13,25 m²**. Si ce n’est pas le cas, vérifiez les angles des murs, puis **Dessin › Mettre à jour Zones**.'],
-        retour: 'De retour ici : lisez la surface et le périmètre.' },
-      { type: 'acad', titre: 'Dans Archicad · les nomenclatures', etapes: [
-        '**Documentation › Nomenclatures** (ou dossier Nomenclatures du Navigateur) : ouvrez la nomenclature des **portes** du gabarit.',
-        'Faites de même pour les **fenêtres**, puis pour les **zones**. Dans le volet de gauche, gardez les colonnes largeur, hauteur, surface.',
-        'Test : en plan, **copiez** la fenêtre (Translation avec [[Ctrl]] maintenu) sur le mur sud, rouvrez la nomenclature : une ligne de plus. **Annulez** ([[Ctrl]]+[[Z]]).'],
-        retour: 'De retour ici : les quantités ne se recopient plus à la main, elles se lisent.' },
+      { type: 'tuto', cle: 't6', titre: 'Poser la zone et lire les quantités', duree: 30, but: 'Une zone **LOCAL TECHNIQUE PISCINE** de **13,25 m²** et des nomenclatures à jour.', pas: [
+        { t: 'Nommer la zone', faire: ['[[Échap]], puis **double-cliquez** l’outil **Zone**.', 'Nom : **LOCAL TECHNIQUE PISCINE** ; numéro **1**. **OK**.'], ecran: 'zoneDlg', voir: 'le nom est prêt avant la pose.' },
+        { t: 'Choisir « Arête intérieure »', faire: ['Dans la **Zone Informations**, méthode de construction **Arête intérieure**.', 'Gardez l’option **Placer étiquette**.'], ecran: 'zoneZI', voir: 'la surface sera mesurée entre les faces intérieures des murs.' },
+        { t: 'Cliquer dans le local, puis poser l’étiquette', faire: ['Cliquez **à l’intérieur** du local.', 'Le curseur devient un **marteau** : cliquez là où écrire l’étiquette.'], ecran: 'zoneMarteau', voir: '**13,25 m²** sous le nom de la zone.', souci: ['La zone ne se crée pas : un angle est ouvert. Zoomez sur les quatre angles.', 'Surface fausse après une modification : {{Dessin › Mettre à jour Zones}}.'] },
+        { t: 'Ouvrir les nomenclatures', faire: ['{{Documentation › Nomenclatures}} (ou le dossier **Nomenclatures** du Navigateur) : ouvrez celle des **portes**.', 'Puis celles des **fenêtres** et des **zones**.'], ecran: 'nomen', voir: 'une porte **100 × 200**, une fenêtre **60 × 85**, une zone.', souci: ['La liste voulue n’existe pas dans le modèle : demandez à votre professeur.'] },
+        { t: 'Prouver qu’elles se mettent à jour', faire: ['En plan, sélectionnez la fenêtre : [[Ctrl]]+[[D]], et pressez [[Ctrl]] à l’arrivée pour la **copier** sur le mur sud.', 'Rouvrez la nomenclature des fenêtres, puis [[Ctrl]]+[[Z]].'], voir: 'une fenêtre de plus dans la liste, puis tout revient.' },
+      ] },
       { type: 'exos', cle: 'ex6', items: [
         { id: 'n1', q: 'Surface de la zone LOCAL TECHNIQUE PISCINE ?', unite: 'm²', rep: 13.25, tol: .01,
           corr: '**13,25 m²** : la zone se calcule entre les faces intérieures des murs.' },
@@ -1465,18 +1646,20 @@ const DONNEES = {
         ['Vue 3D', '[[F3]], puis orienter la vue', 'sans échelle'],
         ['Nomenclatures', 'Ouvertes à la séance 6', '—'],
       ] },
-      { type: 'acad', titre: 'Dans Archicad · la coupe C', etapes: [
-        'En plan **RDC**, outil **Coupe**, option « **Créer nouveau point de vue de type coupe** », méthode **simple**.',
-        'Cliquez à gauche du local, puis à droite, au milieu : le curseur en forme de **compas** apparaît ; cliquez **au-dessus** (vers le nord) pour le sens du regard.',
-        'Nommez-la **Coupe C** (Navigateur), double-cliquez pour l’ouvrir. Vérifiez : sol −0,14, faîtage +3,00, pierre à gauche, bardage à droite, porte au fond.'],
-        retour: 'Une coupe est générée par le projet : elle se met à jour toute seule.' },
-      { type: 'acad', titre: 'Dans Archicad · les cotes et la mise en page', etapes: [
-        'Réglez l’échelle du plan sur **1:50** (barre d’options rapides en bas de la fenêtre).',
-        'Outil **Cotation linéaire** : cliquez les points à coter, **double-cliquez** après le dernier, puis posez la chaîne avec le curseur **marteau**. Cotez l’intérieur **265** et **500**, l’extérieur **35 · 265 · 20** et **20 · 500 · 20**.',
-        'Dans le Navigateur, passez au **Plan des vues** : enregistrez le plan et la Coupe C comme **vues** (nom et échelle).',
-        'Passez au **Carnet de mise en page** : créez une **mise en page A3** (mise en page type avec cartouche), puis **glissez-déposez** les vues.',
-        'Publication (**Publier le projet**) : jeu de publication en **PDF**, avec **Fusionner en un fichier PDF unique** ; nom **NOM-Prenom-local-technique.pdf**.'],
-        retour: 'De retour ici : imprimez à 100 % et mesurez au réglet : le mur est (5,40 m) mesure 108 mm au 1/50.' },
+      { type: 'tuto', cle: 't7a', titre: 'Créer la coupe C', duree: 20, but: 'Une coupe **ouest → est** au milieu du local, regardant vers le **nord** : pierre à gauche, bardage à droite, porte au fond.', pas: [
+        { t: 'Prendre l’outil Coupe', faire: ['[[Échap]], puis dans la Boîte à outils, groupe **Point de vue** : **Coupe**.', 'Dans la **Zone Informations** : référence ID **C**, nom **Coupe C** ; « **Créer nouveau point de vue de type coupe** » ; méthode **simple**.'], ecran: 'coupeZI', voir: 'les réglages prêts, sous « Options par défaut ».' },
+        { t: 'Tracer la ligne de coupe', faire: ['En plan : cliquez **à gauche** du local, à mi-longueur (1).', 'Cliquez **à droite**, bien à l’horizontale avec [[Maj]] (2).'], ecran: 'coupeTrace', voir: 'la ligne de coupe ; le curseur devient un **compas**.' },
+        { t: 'Choisir le sens du regard', faire: ['Cliquez **au-dessus** du mur nord, au-delà du bâtiment (3).'], ecran: 'coupeCompas', voir: 'les flèches de la marque pointent vers le **nord**.', souci: ['Flèches vers le sud : supprimez la marque sélectionnée ([[Suppr]]) et recommencez.'] },
+        { t: 'Ouvrir la coupe et vérifier', faire: ['Dans le **Navigateur**, plan **Projet**, dossier **Coupes** : double-cliquez la coupe C.', 'Cotez le faîtage depuis le niveau 0 : **+3,00**, à 1 ou 2 cm près.'], ecran: 'coupeVue', voir: 'sol fini −0,14, porte de 2,00 m au fond, faîtage +3,00.', souci: ['Faîtage à une autre hauteur : vérifiez la pente (38,66°), l’altitude de référence (146) et l’épaisseur (20).'] },
+      ] },
+      { type: 'tuto', cle: 't7b', titre: 'Coter, mettre en page, publier le PDF', duree: 45, but: 'Une feuille **A3** avec le plan et la coupe au **1:50**, une vue 3D, un cartouche, et son **PDF**.', pas: [
+        { t: 'Régler l’échelle', faire: ['En plan, dans la barre **Options rapides** (en bas), choisissez l’échelle **1:50**.'], ecran: 'echelle', voir: '**1:50** affiché.', souci: ['La barre a disparu : {{Fenêtres › Afficher/Masquer barre Options rapides}}.'] },
+        { t: 'Coter le plan', faire: ['Outil **Cotation linéaire** : cliquez les points un par un.', '**Double-cliquez** après le dernier, puis posez la chaîne avec le **marteau**.', 'Chaînes à obtenir : **35 · 265 · 20** et **20 · 500 · 20**.'], ecran: 'cotation', voir: 'des cotes **attachées** aux murs : elles suivront les modifications.', souci: ['Pour l’extérieur, il existe aussi {{Documentation › Annotation › Cotation automatique › Cotation extérieure}}.'] },
+        { t: 'Enregistrer les vues', faire: ['Clic droit sur l’onglet du plan : **Enregistrer Vue actuelle** ; nommez-la « Plan RDC ».', 'Faites de même pour la **coupe C** et pour la **3D** bien orientée.'], ecran: 'enregVue', voir: 'les trois vues dans le **Plan de vues** du Navigateur.' },
+        { t: 'Créer une mise en page A3', faire: ['Navigateur, plan **Carnet de mise en page** : **Nouvelle mise en page**.', 'Choisissez une mise en page type **A3** avec cartouche ; nommez-la « Local technique ».'], ecran: 'navMep', voir: 'une feuille vide avec son cartouche.' },
+        { t: 'Glisser les vues sur la feuille', faire: ['Depuis le **Plan de vues**, **glissez-déposez** chaque vue sur la feuille.', 'Disposez le plan, la coupe et la 3D, puis remplissez le cartouche : nom, classe, titre, date.'], ecran: 'mep', voir: 'le plan et la coupe au 1:50, sans chevauchement.', souci: ['Une vue est trop grande : changez son **échelle** dans les réglages de la vue, ne l’étirez pas.'] },
+        { t: 'Publier en PDF', faire: ['Navigateur, plan **Publier** (ou {{Documentation › Publier}}).', 'Nouveau **jeu de publication** ; ajoutez-y la mise en page.', 'Méthode **Enregistrer les fichiers**, format PDF, « **Créer fichier unique** » ; puis **Publier**.'], ecran: 'publier', voir: 'le PDF dans votre dossier : ouvrez-le, imprimez à 100 % et mesurez au réglet **108 mm** pour 5,40 m.', souci: ['Des cotes manquent : la vue enregistrée n’était pas à jour. Enregistrez-la à nouveau.'] },
+      ] },
       { type: 'exos', cle: 'ex7', items: [
         { id: 'f1', q: 'Au 1/50, combien mesure sur le papier la longueur extérieure de 5,40 m ?', unite: 'mm', rep: 108, tol: .5,
           corr: '5 400 ÷ 50 = **108 mm**.' },
@@ -1499,7 +1682,7 @@ const DONNEES = {
     // ---------- séance 8 : le projet ----------
     8: [
       { type: 'texte', titre: 'Consigne', textes: [
-        '**Seul, sans revenir aux séances**, refaites tout le local technique dans un **nouveau projet**, à partir du **dossier de plans** : unités, composites, murs, porte, fenêtre, dalle, toit, zone, nomenclatures, coupe C, plan coté, mise en page et PDF. Durée conseillée : 2 h, puis 1 h de contrôles.',
+        '**Seul, sans revenir aux séances**, refaites tout le local technique dans un **nouveau projet**, à partir du **dossier de plans** : unités, plan en calque, composites, murs, porte, fenêtre, dalle, toit, zone, nomenclatures, coupe C, plan coté, mise en page et PDF. Durée conseillée : 2 h, puis 1 h de contrôles.',
         'Ensuite, **interrogez votre projet** (réglages, nomenclatures, cotes) et saisissez les valeurs : le carnet vous dit s’il est juste.'] },
       { type: 'exos', cle: 'tp', tp: true, items: [
         { id: 'q1', titre: 'Contrôle 1 · La zone', faire: ['Sélectionnez la zone et lisez sa **surface**.'],
@@ -1560,26 +1743,33 @@ const DONNEES = {
     9: [
       { type: 'phrase', titre: 'À retenir', texte: 'Dans Archicad, on **construit un projet virtuel** au lieu de dessiner des traits : des **éléments** typés (murs composites, dalle, toit, portes, fenêtres) posés à leurs cotes, des **zones** qui calculent les surfaces. Plan, coupe, 3D, **nomenclatures** et **mises en page** sont des **points de vue** de ce projet : on modifie une fois, tout suit.' },
       { type: 'tableau', titre: 'Les outils de base', entetes: ['Outil', 'Où', 'À retenir'], lignes: [
+        ['Nouveau · Enregistrer sous', 'Menu Fichier', 'Partir d’un modèle ; fichier .pln'],
+        ['Unités de travail', 'Options › Préférences du projet', 'Longueurs en cm, angles en degrés'],
         ['Définir étage', 'Menu Dessin', 'Supprimer un étage supprime ses éléments'],
-        ['Composites', 'Options › Attributs élément', 'La 1ʳᵉ couche listée est la face extérieure'],
+        ['Calques', 'Ctrl+K', 'L’œil pour cacher, le cadenas pour verrouiller'],
+        ['Structures composites', 'Options › Attributs élément', 'La 1ʳᵉ couche listée est la face extérieure'],
         ['Mur', 'Boîte à outils', 'Structure, ligne de référence (touche C), hauteur'],
-        ['Porte · Fenêtre', 'Boîte à outils', 'Dans un mur ; hauteur d’appui ; Tab change le côté'],
-        ['Dalle · Toit', 'Boîte à outils', 'Contour (Espace) ; pente en % ; altitude de référence'],
+        ['Porte · Fenêtre', 'Boîte à outils', 'Dans un mur ; le soleil marque le dehors ; bouton Basculer'],
+        ['Dalle · Toit', 'Boîte à outils', 'Baguette (Espace) ; pente en degrés (38,66° = 80 %)'],
         ['Raccorder à toit/coque', 'Dessin › Connecter', 'Les murs suivent le toit'],
-        ['Zone', 'Boîte à outils', 'Surface calculée'],
-        ['Translation', 'Ctrl+D', 'Distance tapée dans l’Inspecteur'],
-        ['Cotation · Coupe', 'Boîte à outils', 'Générées depuis le projet'],
+        ['Zone', 'Boîte à outils', 'Surface calculée, à l’arête intérieure'],
+        ['Cotation · Coupe', 'Boîte à outils', 'Attachées au projet : elles le suivent'],
         ['Nomenclatures', 'Documentation', 'Toujours à jour'],
-        ['Publier le projet', 'Navigateur', 'PDF des mises en page'],
+        ['Publier', 'Navigateur', 'PDF des mises en page'],
       ] },
       { type: 'tableau', titre: 'Les gestes à connaître', entetes: ['Geste', 'Effet'], lignes: [
-        ['Échap', 'Quitter l’outil ou la saisie en cours'],
+        ['Échap', 'Abandonner la saisie, désélectionner'],
         ['F2 · F3', 'Passer au plan · à la fenêtre 3D'],
-        ['Espace pendant un tracé', 'Baguette magique : suivre un contour existant'],
-        ['N, puis un nombre et Entrée', 'Dimension exacte (Inspecteur)'],
-        ['C pendant un mur', 'Changer la ligne de référence'],
-        ['Molette', 'Zoomer'],
+        ['Ctrl+F5', 'En 3D : tout afficher'],
+        ['Molette · double-clic molette', 'Zoomer · tout voir'],
         ['Maj + molette enfoncée (en 3D)', 'Tourner autour du projet'],
+        ['N, puis une valeur et Entrée', 'Dimension exacte (Inspecteur)'],
+        ['Tab', 'Champ suivant · élément superposé · autre côté d’une ébrasure'],
+        ['Espace pendant un tracé', 'Baguette magique : suivre un contour existant'],
+        ['C pendant un mur', 'Changer la ligne de référence'],
+        ['Ctrl+D (puis Ctrl à l’arrivée)', 'Translation (ou copie)'],
+        ['Alt + clic · Ctrl + Alt + clic', 'Pipette : reprendre les réglages · seringue : les injecter'],
+        ['Ctrl+K · Ctrl+S · Ctrl+Z', 'Calques · enregistrer · annuler'],
       ] },
       { type: 'grille', titre: 'Les six règles d’or', items: [
         { titre: 'Lire les plans d’abord', picto: 'regle', texte: 'Plan, coupe, façades : toutes les cotes se relèvent avant de modéliser.' },
@@ -1588,6 +1778,20 @@ const DONNEES = {
         { titre: 'Lire la Zone Informations', picto: 'couches', texte: 'Structure, hauteur, ligne de référence : on vérifie avant de cliquer.' },
         { titre: 'Les quantités se lisent', picto: 'grille', texte: 'Surfaces et nombres viennent des zones et des nomenclatures, jamais d’un calcul à part.' },
         { titre: 'Enregistrer souvent', picto: 'calendrier', texte: '[[Ctrl]]+[[S]] toutes les 10 minutes.' },
+      ] },
+      { type: 'depannage', titre: 'Ça bloque ? Les pannes les plus fréquentes', hint: 'Cliquez la phrase qui ressemble à votre problème.', items: [
+        { q: 'J’ai changé un réglage, mais le mur déjà posé n’a pas bougé.', r: 'La Zone Informations affichait « **Options par défaut** » : vous avez réglé les **prochains** murs. Sélectionnez d’abord le mur ([[Échap]], puis clic), puis changez le réglage.' },
+        { q: 'Je ne vois plus un élément que j’ai posé.', r: 'Vérifiez l’**étage** ouvert, puis son **calque** ([[Ctrl]]+[[K]] : l’œil). En 3D, [[Ctrl]]+[[F5]] affiche tout.' },
+        { q: 'La 3D ne montre qu’une partie du local.', r: 'Une sélection était active en ouvrant la 3D : {{Vue › Eléments dans vue 3D › Afficher tout}} ou [[Ctrl]]+[[F5]].' },
+        { q: 'Le bardage est à l’intérieur.', r: 'Sélectionnez les murs : {{Édition › Ligne et plan de référence › Intervertir direction du mur}}, puis contrôlez les dimensions intérieures.' },
+        { q: 'L’intérieur ne fait pas 265 × 500.', r: 'La **ligne de référence** n’était pas sur la **face intérieure**. Corrigez les murs, ou retracez le rectangle.' },
+        { q: 'La porte ou la fenêtre ne se pose pas.', r: 'Il faut cliquer **sur un mur** visible. Quand deux murs se croisent sous le curseur, [[Tab]] les met en surbrillance tour à tour.' },
+        { q: 'La zone refuse de se créer.', r: 'Le contour est **ouvert** : zoomez sur les angles et joignez les murs.' },
+        { q: 'Une cote ne suit pas le mur déplacé.', r: 'Elle n’était pas accrochée au mur : supprimez-la et recotez en cliquant les **points du mur** (le curseur change de forme).' },
+        { q: 'La pente s’affiche en degrés, on m’a dit 80 %.', r: '80 % = **38,66°** : c’est la même pente.' },
+        { q: 'Je n’arrive pas à sélectionner le plan PDF.', r: 'C’est voulu : son calque est **verrouillé**. [[Ctrl]]+[[K]], ouvrez le cadenas le temps de le modifier, puis refermez-le.' },
+        { q: 'Archicad semble attendre et ne répond pas à mes clics.', r: 'Une commande est en cours (translation, saisie…) : appuyez sur [[Échap]].' },
+        { q: 'Une palette ou la barre du bas a disparu.', r: '{{Fenêtres › Palettes}} pour les palettes ; {{Fenêtres › Afficher/Masquer barre Options rapides}} pour la barre du bas.' },
       ] },
       { type: 'imprimer', texte: 'Imprimez cette fiche (ou enregistrez-la en PDF) et gardez-la à côté du clavier.' },
     ],
@@ -1598,7 +1802,7 @@ const DONNEES = {
     reponses: [
       { q: 'Comment distinguer le mur ouest des murs en bois ?', r: 'Par deux **structures composites** : **MOB 20** (bardage, lame d’air, ossature avec isolant, OSB) pour le nord, l’est et le sud ; **Pierre + blocs 35** pour l’ouest. La première couche listée est la face extérieure.' },
       { q: '2,65 × 5,00 m et 13,25 m² à l’intérieur ?', r: 'Un **rectangle de murs** avec la **ligne de référence sur la face intérieure**, 265 puis 500 tapés dans l’**Inspecteur** ; vérification par la **cotation** et par la **zone** (13,25 m²).' },
-      { q: 'La toiture à 80 % et le faîtage à +3,00 ?', r: 'Un **toit à pans multiples** (pignon rectangulaire), pente **80 %**, altitude de référence **+146**, débords 35 / 60 / 20 ; puis **Raccorder éléments à toit/coque** pour que les murs suivent la pente. La **coupe** vérifie le faîtage.' },
+      { q: 'La toiture à 80 % et le faîtage à +3,00 ?', r: 'Un **toit à pans multiples** à pignons, pente **38,66°** (soit 80 %), altitude de référence **+146**, débords 35 / 60 / 20 ; puis **Raccorder éléments à toit/coque** pour que les murs suivent la pente. La **coupe** vérifie le faîtage.' },
       { q: 'Comment produire le PDF ?', r: 'Des **vues** réglées au **1:50** (plan coté, coupe C) et une **3D**, placées sur une **mise en page A3**, puis **Publier le projet** en PDF. Coupes et cotes sont générées depuis le projet : le dossier reste juste si le projet change.' },
     ],
   },
@@ -1606,14 +1810,14 @@ const DONNEES = {
   quiz: [
     { atelier: 2, question: 'Dans Archicad, la coupe est…', options: ['un dessin indépendant du plan', 'un point de vue généré depuis le projet', 'un fichier .dwg', 'une feuille à imprimer'], bonne: 1,
       explication: 'Plan, coupe, 3D et nomenclatures regardent le même projet.' },
-    { atelier: 2, question: 'On règle les unités de travail du projet dans…', options: ['le Navigateur', 'Options › Préférences du projet', 'la fenêtre 3D', 'la nomenclature'], bonne: 1,
-      explication: 'Dans les préférences du projet (les unités des cotes ont leur propre réglage, sous Cotations).' },
+    { atelier: 2, question: 'La Zone Informations affiche « Options par défaut ». Que réglez-vous ?', options: ['l’élément sélectionné', 'les éléments que vous allez poser', 'tous les éléments du projet', 'la mise en page'], bonne: 1,
+      explication: 'Ce sont les réglages du prochain élément. Pour modifier un élément existant, sélectionnez-le d’abord.' },
     { atelier: 3, question: 'Dans un composite, la face « extérieure » est…', options: ['la couche la plus épaisse', 'la couche listée en premier', 'la couche en béton', 'la dernière couche'], bonne: 1,
       explication: 'La couche listée en premier dans les réglages du composite.' },
     { atelier: 3, question: 'Un rectangle de 300 × 500 tracé avec la ligne de référence sur la face intérieure, murs de 20 : dimensions extérieures ?', options: ['300 × 500', '320 × 520', '340 × 540', '280 × 480'], bonne: 2,
       explication: 'On ajoute deux épaisseurs : 300 + 40 et 500 + 40.' },
-    { atelier: 4, question: 'La hauteur d’appui d’une fenêtre est…', options: ['sa largeur', 'la hauteur de son bas au-dessus de sa référence (ici le sol)', 'son épaisseur', 'son sens d’ouverture'], bonne: 1,
-      explication: 'Le linteau est son haut : appui + hauteur.' },
+    { atelier: 4, question: 'Pendant la pose d’une porte, le soleil près du curseur indique…', options: ['la lumière du rendu', 'le côté extérieur du mur (l’ébrasure)', 'la direction du nord', 'une erreur de pose'], bonne: 1,
+      explication: 'Soleil et trait épais : le dehors. On le met du bon côté avant le premier clic.' },
     { atelier: 4, question: 'Une porte posée dans un mur…', options: ['reste indépendante du mur', 'découpe sa baie dans le mur et le suit', 'n’apparaît qu’en 3D', 'supprime le mur voisin'], bonne: 1,
       explication: 'Elle découpe sa baie et suit son mur.' },
     { atelier: 5, question: 'Une pente de 100 % correspond à…', options: ['90°', '45°', '100°', '30°'], bonne: 1,
@@ -2310,42 +2514,6 @@ function vueHero(id) {
 }
 function initHero() { return vitrine({ items: DONNEES.vues, base: baseHero, vue: vueHero, duree: 7 }); }
 
-/* ---------- séance 2 : l'écran d'Archicad ---------- */
-const ZONES_ARC = [
-  { id: 'menus', nom: 'Barre de menus', r: [22, 22, 618, 44], texte: 'La **barre de menus** : **Fichier**, **Édition** (déplacer, ligne de référence), **Vue**, **Dessin** (étages, connecter), **Documentation** (coupes, nomenclatures, mise en page), **Options** (attributs, préférences), **Fenêtres**, **Aide**.' },
-  { id: 'infos', nom: 'Zone Informations', r: [22, 46, 618, 72], texte: 'La **Zone Informations** : les réglages **rapides** de l’**outil actif** (géométrie de construction, structure, hauteur, ligne de référence). Elle change avec l’outil : on la lit avant de cliquer.' },
-  { id: 'outils', nom: 'Boîte à outils', r: [22, 74, 92, 344], texte: 'La **Boîte à outils** : un outil par **type d’élément** (Mur, Dalle, Toit, Porte, Fenêtre, Zone, Coupe, Cotation…). **Clic** : actif. **Double-clic** : tous ses réglages.' },
-  { id: 'plan', nom: 'Fenêtre de plan', r: [94, 74, 470, 326], texte: 'La **fenêtre de plan** ([[F2]]) : on y travaille étage par étage. La **fenêtre 3D** ([[F3]]) montre le **même** projet : les deux se mettent à jour ensemble.' },
-  { id: 'inspecteur', nom: 'Inspecteur', r: [318, 88, 440, 128], texte: 'L’**Inspecteur** : une petite palette qui suit le curseur (distances, angle). On **tape un nombre**, [[Tab]] passe au champ suivant, [[Entrée]] valide. Touche [[N]] pour l’afficher.' },
-  { id: 'rapides', nom: 'Options rapides', r: [94, 328, 470, 344], texte: 'La **barre d’options rapides**, en bas de la fenêtre : **échelle** (1:50, 1:100), zoom, combinaison de calques, affichage.' },
-  { id: 'navigateur', nom: 'Navigateur', r: [474, 74, 618, 344], texte: 'Le **Navigateur** : **Plan du projet** (étages, coupes, façades, 3D, nomenclatures), **Plan des vues**, **Carnet de mise en page** et **Publier le projet**. Double-clic pour ouvrir.' },
-];
-function baseARC() {
-  let g = P(poly(rect(20, 20, 620, 360)), 't', 0);
-  [['Fichier', 30], ['Édition', 84], ['Vue', 140], ['Dessin', 180], ['Documentation', 236], ['Options', 344], ['Fenêtres', 402], ['Aide', 472]].forEach(([n, x]) => { g += T(x, 38, n, 'mini' + (x > 30 ? ' t-g' : ''), 1, 'start'); });
-  g += P(seg(22, 44, 618, 44.5), 't2', 1) + T(30, 63, 'Mur · rectangle · MOB 20 · réf. : face intérieure · haut. 340', 'mini t-g', 1, 'start') + P(seg(22, 72, 618, 72.5), 't', 1);
-  g += P(poly(rect(22, 74, 92, 344)), 't', 2);
-  ['Flèche', 'Mur', 'Porte', 'Fenêtre', 'Dalle', 'Toit', 'Zone', 'Coupe', 'Cote'].forEach((n, i) => { const y = 84 + i * 28; g += P(poly(rect(28, y, 42, y + 14)), 't2', 2) + T(47, y + 11, n, 'mini t-g', 2, 'start'); });
-  const R = repereCAO(.34, 208, 300);
-  g += P(poly(rect(94, 74, 470, 326)), 't2', 3) + planLT(R, { k: 3 }) + T(R.X(167), R.Y(280), '13,25 m²', 'mini t-o', 6);
-  g += A(poly(rect(318, 88, 440, 128)), 'f-p', 4) + P(poly(rect(318, 88, 440, 128)), 't2', 4) + T(326, 104, 'Longueur : 265', 'mini', 4, 'start') + T(326, 120, 'Angle : 0°', 'mini t-g', 4, 'start');
-  g += P(seg(94, 326, 470, 326.5), 't2', 4) + T(102, 340, '1:50   ⌕   ▢ ◐', 'mini t-g', 4, 'start');
-  g += P(poly(rect(474, 74, 618, 344)), 't', 5) + T(482, 90, 'Navigateur', 'petit', 5, 'start');
-  [['▾ Plan du projet', 0], ['▾ Étages', 8], ['0. RDC', 16], ['▸ Coupes', 8], ['Coupe C', 16], ['▸ Façades', 8], ['▸ Nomenclatures', 8], ['▸ Mises en page', 0]].forEach(([t, d], i) => { g += T(482 + d, 108 + i * 14, t, 'mini t-g', 5, 'start'); });
-  g += P(seg(22, 346, 618, 346.5), 't', 5) + T(30, 357, 'Cliquez un point · Espace : baguette magique', 'mini t-g', 5, 'start');
-  return g;
-}
-SCENES.interface = el => sceneChoix(el, {
-  viewBox: '0 0 640 370', aria: 'Choisir une zone de l’écran d’Archicad', deselect: true, invite: 'Cliquez une zone de l’écran, ou un bouton : sa fonction s’affiche ici.',
-  items: ZONES_ARC.map(z => ({ id: z.id, nom: z.nom, texte: z.texte })),
-  base: () => baseARC() + ZONES_ARC.map(z => piece(z.id, `<path d="${poly(rect(...z.r))}" style="fill:transparent;stroke:none"/>`, null)).join(''),
-  vue: id => {
-    if (!id) return '';
-    const z = ZONES_ARC.find(x => x.id === id);
-    return A(poly(rect(...z.r)), 'f-r', 0) + P(poly(rect(z.r[0] - 2, z.r[1] - 2, z.r[2] + 2, z.r[3] + 2)), 'tr ac-epais', 1);
-  },
-});
-
 /* ---------- séance 2 : les niveaux du local ---------- */
 const NIVEAUX = [
   { id: 'terrasse', nom: 'Terrasse ±0,00', z: 0, x0: -105, x1: 420, texte: '**±0,00** : la terrasse, le niveau 0 du projet. L’étage **RDC** est à cette altitude ; toutes les autres valeurs se comptent à partir de là.' },
@@ -2621,6 +2789,7 @@ function majConclusion() {
       if (b.type === 'exos') { const n = b.items.filter(it => RES[it.id] === true).length; lignes.push(`<li><b>${esc(nom)} · exercices</b> · ${n} / ${b.items.length} juste${n > 1 ? 's' : ''}</li>`); }
       if (b.type === 'tri') lignes.push(`<li><b>${esc(nom)} · tri des outils</b> · ${RES['tri-' + b.cle] ?? 0} / ${b.items.length} bien classées</li>`);
       if (b.type === 'controle') { const n = b.items.filter((_, i) => REP['c-' + b.cle + i]).length; lignes.push(`<li><b>${esc(nom)} · contrôles</b> · ${n} / ${b.items.length}</li>`); }
+      if (b.type === 'tuto') { const n = b.pas.filter((_, i) => REP['p-' + b.cle + '-' + i]).length; lignes.push(`<li><b>${esc(nom)} · ${esc(b.titre.toLowerCase())}</b> · ${n} / ${b.pas.length} étapes faites</li>`); }
     });
   });
   bilan.innerHTML = lignes.join('');
@@ -3021,6 +3190,488 @@ function initPresentation(crochets) {
     },
   };
 }
+
+/* =====================================================================
+   LES ÉCRANS D'ARCHICAD, REDESSINÉS
+   D'après l'aide officielle Archicad 30 en français. Ce ne sont pas des
+   captures : la disposition exacte et certains intitulés dépendent de la
+   version et du modèle. Chaque écran est dessiné sur 600 px de large puis
+   réduit à la place disponible. La cible du geste est entourée en rouge.
+   ===================================================================== */
+const AX_ICO = {
+  fleche: '<path d="M7 3l11 10-5 .5 3 6.5-2.8 1.3-3-6.6L6.5 18z"/>',
+  zsel: '<path d="M4 8V5h3M11 5h3M18 5h2v3M20 12v1M20 17v2h-2M14 19h-3M7 19H4v-2M4 13v-1"/>',
+  mur: '<path d="M3 9l14-4v10L3 19zM17 5l4 2v10l-4-2"/>',
+  dalle: '<path d="M3 13l7-6h11l-7 6zM3 13v3h11l7-6V7M14 13v3"/>',
+  poteau: '<path d="M9 5.5a3 1.6 0 1 0 6 0a3 1.6 0 1 0-6 0v13a3 1.6 0 0 0 6 0v-13"/>',
+  poutre: '<path d="M3 8l15 7v4L3 12zM3 8l3-2 15 7-3 2v4"/>',
+  porte: '<path d="M7 21V4h10v17M5 21h14M14 12.5v1.5"/>',
+  fenetre: '<path d="M4 5h16v14H4zM12 5v14M4 12h16"/>',
+  objet: '<path d="M7 3v10h10v8M7 13v8M17 13V9h-6"/>',
+  lampe: '<circle cx="12" cy="10" r="4.5"/><path d="M10 14.5V18h4v-3.5M12 2v2M4.5 10h2M17.5 10h2"/>',
+  toit: '<path d="M2 15l8-9 12 4-6 10zM10 6l6 14"/>',
+  coque: '<path d="M3 18C6 8 14 5 21 7c-1 8-7 12-18 11z"/>',
+  escalier: '<path d="M3 20h4v-4h4v-4h4V8h4V5"/>',
+  garde: '<path d="M3 7h18M5 7v13M12 7v13M19 7v13"/>',
+  murrideau: '<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16"/>',
+  maille: '<path d="M3 17l5-8 6 4 7-7v13H3z"/>',
+  zone: '<path d="M4 4h16v10h-7v6H4z"/><path d="M7.5 9h6"/>',
+  coupe: '<path d="M3 18h18M5 18l3-6M19 18l-3-6M12 3v9M9 6l3-3 3 3"/>',
+  facade: '<path d="M4 20V10l8-6 8 6v10zM10 20v-5h4v5"/>',
+  cote: '<path d="M3 5v14M21 5v14M3 12h18M7 9l-4 3 4 3M17 9l4 3-4 3"/>',
+  texte: '<path d="M5 5h14M12 5v15M8 20h8"/>',
+  dessin: '<path d="M4 4h16v16H4zM7 16l4-5 2.5 3 2-2.5L18 16"/>',
+  oeil: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',
+  cadenas: '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+  ouvert: '<path d="M6 11h12v9H6zM8.5 11V7a3.5 3.5 0 0 1 7 0"/>',
+  mesure: '<path d="M3 15l12-12 6 6-12 12zM7 11l2 2M10 8l2 2M13 5l2 2"/>',
+  orbite: '<path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M21 5v5h-5"/>',
+  ouvrir: '<path d="M3 7h6l2 2h10v10H3z"/>',
+  enreg: '<path d="M5 4h12l3 3v13H5zM8 4v5h8V4M8 20v-6h9v6"/>',
+  annuler: '<path d="M9 8H4V3M4 8a9 9 0 1 1-1 6"/>',
+  gdroit: '<path d="M5 18L19 6"/><circle cx="5" cy="18" r="1.8"/><circle cx="19" cy="6" r="1.8"/>',
+  grect: '<path d="M5 7h14v10H5z"/><circle cx="5" cy="17" r="1.8"/><circle cx="19" cy="7" r="1.8"/>',
+  gor: '<path d="M4 10l12-5 4 9-12 5z"/>',
+  gpoly: '<path d="M4 18V8l8-4 8 6-4 9z"/>',
+  chaine: '<path d="M4 18l6-9 5 5 5-8"/>',
+  croupe: '<path d="M3 17l5-9h8l5 9zM8 8l-1 9M16 8l1 9"/>',
+  pignon: '<path d="M3 17V11l6-6h6l6 6v6zM9 5v6M3 11h6l6-6"/>',
+  a1: '<path d="M4 18L12 6h7"/><path d="M13 18l3-8 3 8M14 16h4"/>',
+  interieur: '<path d="M3 3h18v18H3zM7 7h10v10H7z"/>',
+  axe: '<path d="M3 3h18v18H3zM5 5h14v14H5z" stroke-dasharray="3 2"/>',
+  simple: '<path d="M3 12h18"/><circle cx="3" cy="12" r="1.8"/><circle cx="21" cy="12" r="1.8"/>',
+  brisee: '<path d="M3 16h7V8h11"/>',
+};
+const axIc = (n, cls = '') => `<span class="ax-ic ${cls}"><svg viewBox="0 0 24 24">${AX_ICO[n] || ''}</svg></span>`;
+const axEcran = (alt, contenu, leg) => `<figure class="ax" role="img" aria-label="${esc('Écran redessiné : ' + alt)}"><div class="ax-c" aria-hidden="true">${contenu}</div>${leg ? `<figcaption>${fmt(leg)}</figcaption>` : ''}</figure>`;
+
+/* --- la barre de menus et les menus déroulés --- */
+const AX_MENUS = ['Fichier', 'Édition', 'Vue', 'Dessin', 'Documentation', 'Options', 'Teamwork', 'Fenêtres', 'Aide'];
+const AX_POS = { Fichier: 6, 'Édition': 52, Vue: 104, Dessin: 137, Documentation: 186, Options: 283 };
+const AX_GRIS = [96, 128, 72, 112, 86, 104];
+const axGris = (n, d = 0) => Array.from({ length: n }, (_, i) => `<div class="gris"><i style="width:${AX_GRIS[(i + d) % AX_GRIS.length]}px"></i></div>`).join('');
+const axBarreMenus = (ouvert, ici) => `<div class="ax-menus">${AX_MENUS.map(m => `<span class="${m === ouvert ? 'ouvert' : ''}${m === ici ? ' ici' : ''}">${m}</span>`).join('')}</div>`;
+function axMenu(menu, chemin, coche) {   // chemin : les entrées à traverser, la dernière est la cible
+  const max = 588 - chemin.length * 184, gauche = Math.max(4, Math.min(AX_POS[menu] ?? 6, max));
+  const listes = chemin.map((c, i) => `<div class="ax-liste" style="margin-top:${i * 20}px">${axGris(1, i)}<div class="on${i === chemin.length - 1 ? ' ici' : ''}"><span>${coche && i === chemin.length - 1 ? '✓ ' : ''}${c}</span>${i < chemin.length - 1 ? '<span>▸</span>' : ''}</div>${axGris(2, i + 2)}</div>`).join('');
+  return `${axBarreMenus(menu)}<div class="ax-deroule" style="padding-left:${gauche}px">${listes}</div>`;
+}
+
+/* --- les boîtes de dialogue et leurs champs --- */
+const axDlg = (titre, corps, boutons = [['Annuler'], ['OK', 'prim']], w = 440) => `<div class="ax-dlg" style="width:${w}px"><div class="ax-tt"><span class="ax-logo"></span><span>${titre}</span><span class="ax-ferm">? ×</span></div><div class="ax-corps">${corps}</div>${boutons.length ? `<div class="ax-pied">${boutons.map(([t, c]) => `<span class="ax-btn ${c || ''}">${t}</span>`).join('')}</div>` : ''}</div>`;
+const axChamp = (label, val, o = {}) => `<div class="ax-lig"${o.w ? ` style="grid-template-columns:minmax(0,1fr) ${o.w}px"` : ''}>${label === null ? '' : `<span>${label}</span>`}<span class="ax-champ${o.liste ? ' liste' : ''}${o.ici ? ' ici' : ''}">${val}</span></div>`;
+const axCoche = (label, on, ici) => `<div class="ax-coche${ici ? ' ici' : ''}"><i${on ? ' class="on"' : ''}></i><span>${label}</span></div>`;
+const axRadio = (label, on, ici) => `<div class="ax-coche ax-radio${ici ? ' ici' : ''}"><i${on ? ' class="on"' : ''}></i><span>${label}</span></div>`;
+const axBtns = liste => `<div class="ax-rang">${liste.map(([t, c]) => `<span class="ax-btn ${c || ''}">${t}</span>`).join('')}</div>`;
+const axSec = t => `<div class="ax-volet">▾ ${t}</div>`;
+
+/* --- la Zone Informations --- */
+const axZI = secs => `<div class="ax-zi">${secs.map(s => `<div class="ax-sec${s.ici ? ' ici' : ''}"><small>${s.t}</small><div>${s.h}</div></div>`).join('')}</div>`;
+const axPill = (t, ici) => `<span class="ax-pill${ici ? ' ici' : ''}">${t}</span>`;
+const axEtat = (sel, ici) => `<span class="ax-etat${ici ? ' ici' : ''}">${sel ? 'Sélectionné(s) : 1<br>Éditable : 1' : 'Options par défaut'}</span>`;
+const axZIMur = (o = {}) => axZI([
+  { t: 'Principal :', h: axEtat(o.sel, o.iciEtat) + axIc('mur') },
+  { t: 'Calque :', h: axIc('oeil') + axPill('Murs ext.') },
+  { t: 'Option de géométrie :', h: axIc('gdroit', o.rect ? '' : 'actif') + axIc('grect', o.rect ? 'actif' + (o.iciGeo ? ' ici' : '') : '') + axIc('gpoly') },
+  { t: 'Ligne de référence :', h: axPill(o.ref || 'Face intérieure', o.iciRef) },
+  { t: 'Structure :', h: axPill(o.struct || 'MOB 20', o.iciStruct) },
+]);
+
+/* --- la Boîte à outils --- */
+const AX_GROUPES = [['Conception', ['mur', 'dalle', 'poteau', 'poutre', 'porte', 'fenetre', 'objet', 'lampe', 'toit', 'coque', 'escalier', 'garde', 'murrideau', 'maille', 'zone']], ['Point de vue', ['coupe', 'facade']], ['Documentation', ['cote', 'texte', 'dessin']]];
+const axBoite = (actif, replie) => `<div class="ax-boite"><div class="ax-outils">${axIc('fleche', actif === 'fleche' ? 'actif ici' : '')}${axIc('zsel')}</div>${AX_GROUPES.map(([nom, liste]) => { const ouvert = !replie || liste.includes(actif); return `<div class="ax-grp">${ouvert ? '▾' : '▸'} ${nom}</div>${ouvert ? `<div class="ax-outils">${liste.map(n => axIc(n, n === actif ? 'actif ici' : '')).join('')}</div>` : ''}`; }).join('')}</div>`;
+
+/* --- l'Inspecteur --- */
+const axInsp = (lignes, x, y) => `<div class="ax-insp" style="left:${x}px;top:${y}px">${lignes.map(([l, v, sel]) => `<span>${l}</span><b${sel ? ' class="sel"' : ''}>${v}</b>`).join('')}</div>`;
+const axFen = (svg, h = 330, extra = '') => `<div class="ax-fen"><svg viewBox="0 0 600 ${h}">${svg}</svg>${extra}</div>`;
+
+/* --- les curseurs d'Archicad (dessinés en SVG) --- */
+const axCurs = (type, x, y) => {
+  const d = {
+    crayon: '<path d="M0 0l3-11 14-14 8 8-14 14z" fill="#fff" stroke="#1c1c1c" stroke-width="1.6"/><path d="M0 0l3-11 8 8z" fill="#1c1c1c"/>',
+    marteau: '<path d="M2 -2l14-14" stroke="#1c1c1c" stroke-width="4"/><path d="M10 -24l14 14-6 6-14-14z" fill="#1c1c1c"/>',
+    compas: '<circle cx="0" cy="-18" r="4" fill="none" stroke="#1c1c1c" stroke-width="2"/><path d="M-2 -15L-9 4M2 -15L9 4M-6 -5h12" stroke="#1c1c1c" stroke-width="2" fill="none"/>',
+    soleil: '<circle r="6" fill="#fff" stroke="#1c1c1c" stroke-width="1.6"/><path d="M0 -11v3M0 8v3M-11 0h3M8 0h3M-8 -8l2 2M6 6l2 2M-8 8l2-2M6 -6l2-2" stroke="#1c1c1c" stroke-width="1.6"/>',
+    croix: '<path d="M-10 0h20M0-10v20" stroke="#1c1c1c" stroke-width="1.4"/>',
+    coche: '<path d="M-9 -2l6 8 12-14" stroke="#1c1c1c" stroke-width="2.4" fill="none"/>',
+    baguette: '<path d="M0 0l20-20" stroke="#1c1c1c" stroke-width="3"/><path d="M-4-8l4 2M2-12l1 4M6 0l-3-3M9-6l-4 1" stroke="#1c1c1c" stroke-width="1.6"/>',
+  }[type];
+  return `<g transform="translate(${x} ${y})">${d}</g>`;
+};
+const axNum = (x, y, n) => `<g><circle cx="${x}" cy="${y}" r="9" fill="#d8342c"/><text x="${x}" y="${y + 3.8}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${n}</text></g>`;
+const axTxt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 12}"${o.g ? ' font-weight="700"' : ''} fill="${o.c || '#1c1c1c'}"${o.r ? ` transform="rotate(${o.r} ${x} ${y})"` : ''}>${t}</text>`;
+
+/* --- le plan du local : intérieur 265 × 500, angle intérieur nord-ouest en (x, y), s pixels par centimètre --- */
+function axPlanRepere(o = {}) {
+  const s = o.s ?? .5, x = o.x ?? 230, y = o.y ?? 40;
+  return { s, X: v => +(x + v * s).toFixed(1), Y: v => +(y + v * s).toFixed(1) };
+}
+const axRect = (R, x0, y0, x1, y1, fond, trait = 'none', ep = 1, extra = '') => `<rect x="${R.X(x0)}" y="${R.Y(y0)}" width="${+((x1 - x0) * R.s).toFixed(1)}" height="${+((y1 - y0) * R.s).toFixed(1)}" fill="${fond}" stroke="${trait}" stroke-width="${ep}" ${extra}/>`;
+function axMurs(R, o = {}) {   // o : ouest (vrai : pierre + blocs), sel ('ouest'), ref, porte, fenetre
+  const eW = o.ouest ? 35 : 20;
+  // les couches à ossature bois, de l'extérieur vers l'intérieur : bardage, lame d'air, isolant, OSB
+  let g = axRect(R, -eW, -20, 285, 520, '#c99763', '#1c1c1c', 1.2);
+  g += axRect(R, -eW + 2.5, -17.5, 282.5, 517.5, '#ffffff', '#1c1c1c', .5);
+  g += axRect(R, -eW + 6.5, -13.5, 278.5, 513.5, '#f4df98', '#1c1c1c', .5);
+  g += axRect(R, -eW + 18.5, -1.5, 266.5, 501.5, '#d8b276', '#1c1c1c', .5);
+  g += axRect(R, 0, 0, 265, 500, '#ffffff', '#1c1c1c', 1.2);
+  if (o.ouest) {
+    g += axRect(R, -35, -20, -20, 520, '#c9c1b1', '#1c1c1c', 1) + axRect(R, -20, -20, 0, 520, '#dddddd', '#1c1c1c', 1);
+    let h = '';
+    for (let v = -12; v < 520; v += 22) h += `M${R.X(-35)} ${R.Y(v)}L${R.X(-20)} ${R.Y(v - 12)}`;
+    g += `<path d="${h}" stroke="#6f6657" stroke-width=".8" fill="none"/>`;
+  }
+  if (o.sel === 'ouest') g += axRect(R, -eW, -20, 0, 520, 'rgba(80,190,90,.25)', '#2f9e44', 2.5);
+  if (o.porte) {
+    const [p0, p1] = o.porte;
+    g += axRect(R, p0, -21, p1, 1, '#ffffff') + `<path d="M${R.X(p0)} ${R.Y(-20)}V${R.Y(0)}M${R.X(p1)} ${R.Y(-20)}V${R.Y(0)}" stroke="#1c1c1c" stroke-width="1.2"/>`;
+    g += `<path d="M${R.X(p0)} ${R.Y(-20)}V${R.Y(-120)}A${100 * R.s} ${100 * R.s} 0 0 1 ${R.X(p1)} ${R.Y(-20)}" fill="none" stroke="#c4521f" stroke-width="1.4"/>`;
+  }
+  if (o.fenetre) {
+    const [f0, f1] = o.fenetre;
+    g += axRect(R, f0, 499, f1, 521, '#ffffff') + `<path d="M${R.X(f0)} ${R.Y(500)}V${R.Y(520)}M${R.X(f1)} ${R.Y(500)}V${R.Y(520)}M${R.X(f0)} ${R.Y(507)}H${R.X(f1)}M${R.X(f0)} ${R.Y(513)}H${R.X(f1)}" stroke="#c4521f" stroke-width="1.2" fill="none"/>`;
+  }
+  if (o.ref) g += `<path d="M${R.X(0)} ${R.Y(0)}H${R.X(265)}V${R.Y(500)}H${R.X(0)}Z" fill="none" stroke="#2f9e44" stroke-width="2"/><path d="M${R.X(120)} ${R.Y(0) - 5}l9 5-9 5" fill="none" stroke="#2f9e44" stroke-width="1.6"/>`;
+  return g;
+}
+function axCote(R, pts, fixe, vert, o = {}) {   // pts : les abscisses (ou ordonnées) ; fixe : la position de la ligne de cote (en cm)
+  let g = '';
+  const c = '#2456b3';
+  if (!vert) {
+    const y = R.Y(fixe);
+    g += `<path d="M${R.X(pts[0]) - 6} ${y}H${R.X(pts[pts.length - 1]) + 6}${pts.map(p => `M${R.X(p)} ${y - 6}v12M${R.X(p) - 4} ${y + 4}l8-8`).join('')}" stroke="${c}" stroke-width="1" fill="none"/>`;
+    pts.slice(1).forEach((p, i) => { g += axTxt((R.X(pts[i]) + R.X(p)) / 2, y - 4, o.t ? o.t[i] : Math.round(p - pts[i]), { s: 11.5, c }); });
+  } else {
+    const x = R.X(fixe);
+    g += `<path d="M${x} ${R.Y(pts[0]) - 6}V${R.Y(pts[pts.length - 1]) + 6}${pts.map(p => `M${x - 6} ${R.Y(p)}h12M${x - 4} ${R.Y(p) + 4}l8-8`).join('')}" stroke="${c}" stroke-width="1" fill="none"/>`;
+    pts.slice(1).forEach((p, i) => { g += axTxt(x - 5, (R.Y(pts[i]) + R.Y(p)) / 2, o.t ? o.t[i] : Math.round(p - pts[i]), { s: 11.5, c, r: -90 }); });
+  }
+  return g;
+}
+
+/* --- la 3D : les murs, les ouvertures et le toit, vus d'un angle --- */
+function axIso(o = {}) {   // o : vue ('so' sud-ouest ou 'no' nord-ouest), toit, porte, fenetre, cx, cy, s
+  const vue = o.vue || 'so', s = o.s ?? .55, cx = o.cx ?? 300, cy = o.cy ?? 270;
+  const P3 = (x, y, z) => {   // x vers l'est, y vers le nord, z vers le haut (centre du local en 0)
+    const X = x - 125, Y = y - 250;
+    const [u, f] = vue === 'so' ? [(X - Y) * .707, (X + Y) * .707] : [-(X + Y) * .707, (X - Y) * .707];
+    return [+(cx + u * s).toFixed(1), +(cy - (z * .92 + f * .42) * s).toFixed(1)];
+  };
+  const fac = (pts, fond, trait = '#3a3a3a') => `<polygon points="${pts.map(p => P3(...p).join(',')).join(' ')}" fill="${fond}" stroke="${trait}" stroke-width="1" stroke-linejoin="round"/>`;
+  const toit = !!o.toit, sous = x => 274 - .8 * Math.abs(x - 125), H = 326, B = -14;
+  const PIERRE = ['#b7ad9d', '#cfc8ba'], BOIS = ['#c08a55', '#d9a876'];   // [face à l'ombre, face éclairée]
+  const bardes = (a, b, fixe, axeX, haut) => { let d = ''; for (let v = a + 16; v < b - 4; v += 16) { const h = haut(v); const p = axeX ? P3(v, fixe, B) : P3(fixe, v, B), q = axeX ? P3(v, fixe, h) : P3(fixe, v, h); d += `M${p.join(' ')}L${q.join(' ')}`; } return `<path d="${d}" stroke="rgba(80,45,15,.45)" stroke-width=".9" fill="none"/>`; };
+  const pierres = () => { let d = ''; for (let z = B + 26; z < (toit ? 140 : H - 10); z += 26) { const a = P3(-35, -20, z), b = P3(-35, 520, z); d += `M${a.join(' ')}L${b.join(' ')}`; } return `<path d="${d}" stroke="rgba(70,60,45,.45)" stroke-width=".9" fill="none"/>`; };
+  // le sol fini et la terrasse
+  let g = fac([[-150, -110, B], [380, -110, B], [380, 610, B], [-150, 610, B]], '#ececec', '#d2d2d2');
+  g += fac([[0, 0, B], [265, 0, B], [265, 500, B], [0, 500, B]], '#d5d5d5');
+  if (!toit) {
+    const boite = (x0, x1, y0, y1, cl) => {
+      let r = '';
+      r += vue === 'so' ? fac([[x0, y0, B], [x1, y0, B], [x1, y0, H], [x0, y0, H]], cl[1]) : fac([[x0, y1, B], [x1, y1, B], [x1, y1, H], [x0, y1, H]], cl[1]);
+      r += fac([[x0, y0, B], [x0, y1, B], [x0, y1, H], [x0, y0, H]], cl[0]);
+      return r + fac([[x0, y0, H], [x1, y0, H], [x1, y1, H], [x0, y1, H]], '#efe6d6');
+    };
+    const N = () => boite(0, 265, 500, 520, BOIS), S = () => boite(0, 265, -20, 0, BOIS), E = () => boite(265, 285, -20, 520, BOIS), W = () => boite(-35, 0, -20, 520, PIERRE);
+    g += vue === 'so' ? N() + E() + W() + S() : S() + E() + W() + N();
+    g += pierres();
+  } else {
+    const face = vue === 'so' ? -20 : 520;
+    g += fac([[-35, face, B], [285, face, B], [285, face, sous(285)], [125, face, sous(125)], [-35, face, sous(-35)]], BOIS[1]);
+    g += bardes(-35, 285, face, true, v => sous(v));
+    g += fac([[-35, -20, B], [-35, 520, B], [-35, 520, sous(-35)], [-35, -20, sous(-35)]], PIERRE[0]) + pierres();
+  }
+  const yP = vue === 'so' ? -20 : 520;
+  if (o.porte && vue === 'no') g += fac([[27, 520, B], [127, 520, B], [127, 520, B + 200], [27, 520, B + 200]], '#6b4a33') + fac([[37, 520, B + 8], [117, 520, B + 8], [117, 520, B + 190], [37, 520, B + 190]], '#7d5a40');
+  if (o.fenetre && vue === 'so') g += fac([[97, yP, B + 130], [157, yP, B + 130], [157, yP, B + 215], [97, yP, B + 215]], '#9fc4e8') + fac([[104, yP, B + 137], [150, yP, B + 137], [150, yP, B + 208], [104, yP, B + 208]], '#c4ddf4');
+  if (toit) {
+    const y0 = -40, y1 = 540, x0 = -70, x1 = 345, m = 125, ep = 25.6, bout = vue === 'so' ? y0 : y1;
+    g += fac([[x0, y0, sous(x0) + ep], [m, y0, sous(m) + ep], [m, y1, sous(m) + ep], [x0, y1, sous(x0) + ep]], '#727987');
+    g += fac([[x0, y0, sous(x0)], [x0, y1, sous(x0)], [x0, y1, sous(x0) + ep], [x0, y0, sous(x0) + ep]], '#4d525d');
+    g += fac([[x0, bout, sous(x0)], [m, bout, sous(m)], [x1, bout, sous(x1)], [x1, bout, sous(x1) + ep], [m, bout, sous(m) + ep], [x0, bout, sous(x0) + ep]], '#5a606c');
+  }
+  return g;
+}
+const axFen3D = (o, h = 330, extra = '') => `<div class="ax-fen ax-3d"><svg viewBox="0 0 600 ${h}">${axIso(o)}</svg>${extra}</div>`;
+
+/* --- la coupe C vue dans Archicad --- */
+function axCoupeSvg(o = {}) {
+  const s = o.s ?? .72, x = o.x ?? 190, y = o.y ?? 250;
+  const X = v => +(x + v * s).toFixed(1), Y = v => +(y - v * s).toFixed(1);
+  const pg = (pts, fond, trait = '#1c1c1c') => `<polygon points="${pts.map(([a, b]) => `${X(a)},${Y(b)}`).join(' ')}" fill="${fond}" stroke="${trait}" stroke-width="1.1"/>`;
+  const sous = v => 146 + .8 * Math.min(v + 35, 285 - v), dessus = v => sous(v) + 25.6;
+  let g = pg([[0, -26], [265, -26], [265, -14], [0, -14]], '#cfcfcf');
+  g += pg([[27, -14], [127, -14], [127, 186], [27, 186]], '#f2f2f2', '#777');
+  g += pg([[-35, -40], [-20, -40], [-20, sous(-20)], [-35, sous(-35)]], '#c9c1b1') + pg([[-20, -40], [0, -40], [0, sous(0)], [-20, sous(-20)]], '#dddddd') + pg([[265, -40], [285, -40], [285, sous(285)], [265, sous(265)]], '#f4df98');
+  const pan = (a, b) => pg([[a, sous(a)], [b, sous(b)], [b, dessus(b)], [a, dessus(a)]], '#c99763');
+  g += pan(-70, 125) + pan(125, 345);
+  g += `<path d="M${X(-120)} ${Y(0)}H${X(-40)}M${X(290)} ${Y(0)}H${X(370)}" stroke="#555" stroke-dasharray="7 3 2 3" fill="none"/>` + axTxt(X(-120), Y(0) - 4, '±0,00', { a: 'start', s: 11 });
+  return g;
+}
+const axCoupeRep = (o = {}) => ({ X: v => +((o.x ?? 190) + v * (o.s ?? .72)).toFixed(1), Y: v => +((o.y ?? 250) - v * (o.s ?? .72)).toFixed(1) });
+
+/* --- une nomenclature, le Navigateur, une feuille de mise en page --- */
+const axNav = (actif, entrees, pied) => `<div class="ax-nav"><div class="ax-nav-t">${['Projet', 'Plan de vues', 'Mise en page', 'Publier'].map((n, i) => `<span class="${i === actif ? 'on' : ''}">${n}</span>`).join('')}</div><ul>${entrees.map(([t, n, c]) => `<li class="${c || ''}" style="padding-left:${8 + (n || 0) * 14}px">${t}</li>`).join('')}</ul>${pied ? `<div class="ax-nav-p">${pied}</div>` : ''}</div>`;
+const axNomen = (titre, tete, lignes) => `<div class="ax-tt"><span class="ax-logo"></span><span>${titre}</span></div><div class="ax-nom"><div class="ax-nom-g">${axGris(7, 1)}</div><table><thead><tr>${tete.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function axFeuille() {
+  let g = '<rect x="0" y="0" width="600" height="380" fill="#8b8b8b"/><rect x="40" y="16" width="520" height="348" fill="#fff" stroke="#333"/><rect x="52" y="28" width="496" height="324" fill="none" stroke="#333" stroke-width="1.4"/>';
+  const R = axPlanRepere({ s: .34, x: 118, y: 92 });
+  g += axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] }) + axCote(R, [-35, 0, 265, 285], -150, false) + axTxt(163, 288, 'Plan RDC · 1:50', { s: 11 });
+  g += `<g transform="translate(232 -12) scale(.62)">${axCoupeSvg({ x: 210, y: 260 })}</g>` + axTxt(420, 176, 'Coupe C · 1:50', { s: 11 });
+  g += `<g transform="translate(314 170) scale(.36)">${axIso({ toit: true, fenetre: true, cx: 300, cy: 250, s: .7 })}</g>` + axTxt(420, 306, '3D', { s: 11 });
+  g += '<g fill="none" stroke="#333"><path d="M300 318H548M300 318V352M420 318V352"/></g>' + axTxt(360, 333, 'Local technique piscine', { s: 10.5, g: true }) + axTxt(360, 346, 'NOM Prénom · 2EMNB', { s: 10 }) + axTxt(484, 333, 'A3 · 1:50', { s: 10 }) + axTxt(484, 346, 'date', { s: 10 });
+  return `<svg class="ax-svg" viewBox="0 0 600 380">${g}</svg>`;
+}
+
+/* =====================================================================
+   LES ÉCRANS, étape par étape
+   ===================================================================== */
+let axSerie = 0;   // pour des identifiants uniques quand un écran est affiché deux fois
+const AX = {
+  nouveau: () => axEcran('la boîte Nouveau Projet : modèle Archicad, profil d’environnement de travail, bouton Nouveau', `<div class="ax-bureau">${axDlg('Nouveau Projet', `<p class="ax-gras">Créer un nouveau projet à partir de :</p>${axRadio('Modèle', true)}<div class="ax-ind">${axChamp(null, 'Modèle Archicad.tpl', { liste: true, ici: true })}</div>${axRadio('Réglages du dernier projet', false)}<div class="ax-sep"></div><p>Profil d’environnement de travail</p>${axChamp(null, 'Dernier Profil utilisé', { liste: true })}`, [['Annuler'], ['Nouveau', 'prim ici']], 380)}</div>`),
+  enregistrer: () => axEcran('le menu Fichier, Enregistrer sous, avec le nom du fichier et le type projet Archicad', `${axMenu('Fichier', ['Enregistrer sous…'])}<div class="ax-bureau">${axDlg('Enregistrer sous', `${axChamp('Nom du fichier :', 'NOM-Prenom-local-technique', { ici: true, w: 250 })}${axChamp('Type :', 'Projet Archicad (*.pln)', { liste: true, w: 250 })}`, [['Annuler'], ['Enregistrer', 'prim']], 400)}</div>`),
+  unites: () => axEcran('le dialogue Unité de travail réglé en centimètres', `<div class="ax-bureau">${axDlg('Unité de travail', `${axChamp('Unités :', 'centimètre', { liste: true, ici: true })}${axChamp('Décimales :', '1', { liste: true })}<div class="ax-sep"></div>${axChamp('Unité de surface (superficie) :', 'mètre carré', { liste: true })}${axChamp('Décimales :', '2', { liste: true })}<div class="ax-sep"></div>${axChamp('Unité angulaire :', 'degré décimal', { liste: true })}${axChamp('Décimales :', '2', { liste: true })}`)}</div>`, 'Chemin : **Options**, Préférences du projet, Unités de travail.'),
+  etage: () => axEcran('le dialogue Options Etages, ligne Rez-de-chaussée sélectionnée à l’altitude 0', `<div class="ax-bureau">${axDlg('Options Etages', `<table class="ax-table"><thead><tr><th>N°</th><th>Nom</th><th>Altitude</th><th>Hauteur étage</th></tr></thead><tbody><tr><td>2</td><td>Toiture</td><td>560</td><td>300</td></tr><tr><td>1</td><td>1er étage</td><td>280</td><td>280</td></tr><tr class="on ici"><td>0</td><td>Rez-de-chaussée</td><td>0</td><td>280</td></tr><tr><td>-1</td><td>Sous-sol</td><td>-280</td><td>280</td></tr></tbody></table>${axBtns([['Insérer au-dessus'], ['Insérer au-dessous'], ['Supprimer Etage']])}`, [['Annuler'], ['OK', 'prim']], 460)}</div>`, 'Les étages proposés dépendent du modèle : seul le **rez-de-chaussée** compte ici.'),
+  vueRef: () => axEcran('le menu Vue, Options vue écran, Lignes de référence de murs et poteaux cochée', axMenu('Vue', ['Options vue écran', 'Lignes de référence de murs et poteaux'], true)),
+  calques: () => axEcran('le dialogue Calques avec le nouveau calque PDF - plan', `<div class="ax-bureau">${axDlg('Calques', `<table class="ax-table"><thead><tr><th></th><th></th><th>Nom</th></tr></thead><tbody>${['Calque Archicad', 'Murs extérieurs', 'Dalles', 'Toitures', 'Zones'].map(n => `<tr><td>${axIc('oeil')}</td><td>${axIc('ouvert')}</td><td>${n}</td></tr>`).join('')}<tr class="on ici"><td>${axIc('oeil')}</td><td>${axIc('ouvert')}</td><td>PDF - plan</td></tr></tbody></table>${axBtns([['Nouveau…', 'ici']])}`, [['Annuler'], ['OK', 'prim']], 360)}</div>`, 'Raccourci : **Ctrl + K**.'),
+  verrou: () => axEcran('le calque PDF - plan verrouillé par le cadenas dans le dialogue Calques', `<div class="ax-bureau">${axDlg('Calques', `<table class="ax-table"><thead><tr><th></th><th></th><th>Nom</th></tr></thead><tbody><tr><td>${axIc('oeil')}</td><td>${axIc('ouvert')}</td><td>Murs extérieurs</td></tr><tr class="on"><td>${axIc('oeil')}</td><td>${axIc('cadenas', 'ici')}</td><td>PDF - plan</td></tr></tbody></table>`, [['Annuler'], ['OK', 'prim']], 360)}</div>`),
+  placerPdf: () => axEcran('le menu Fichier, Contenu externe, Placer dessin externe, puis le choix de la page du PDF', `${axMenu('Fichier', ['Contenu externe', 'Placer dessin externe…'])}<div class="ax-bureau">${axDlg('Choisir la page du PDF', `<div class="ax-pages"><div class="on ici"><b></b><span>Page 1</span></div><div><b></b><span>Page 2</span></div><div><b></b><span>Page 3</span></div></div>`, [['Annuler'], ['Placer', 'prim']], 380)}</div>`),
+  redim: () => {
+    const R = axPlanRepere({ s: .44, x: 250, y: 58 });
+    return axEcran('la commande Redimensionner avec Définir graphiquement, puis les deux clics sur une longueur de 5,00 m et la valeur 500 tapée', `<div class="ax-bureau">${axDlg('Redimensionner', `${axChamp('Ratio :', '—', { w: 120 })}${axCoche('Définir graphiquement', true, true)}`, [['Annuler'], ['OK', 'prim']], 300)}</div>` + axFen(`<g opacity=".45">${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}</g>${axCote(R, [0, 500], 90, true)}${axNum(R.X(130), R.Y(0) + 4, 1)}${axNum(R.X(130), R.Y(500) - 4, 2)}${axCurs('croix', R.X(90), R.Y(500))}`, 300, axInsp([['Distance', '500', 1], ['Angle', '270,00°']], 400, 224)));
+  },
+  menuCompo: () => axEcran('le menu Options, Attributs élément, Structures composites', axMenu('Options', ['Attributs élément', 'Structures composites…'])),
+  compoNom: () => axEcran('le dialogue Composites : bouton Nouveau, nom MOB 20, Utiliser avec : Mur', axCompo('MOB 20', [], { nom: true })),
+  compoMob: () => axEcran('les quatre couches du composite MOB 20, épaisseur totale 20', axCompo('MOB 20', [['#c99763', 'Bois - Bardage', '2,5'], ['#ffffff', 'Vide pour façade ventilée', '4'], ['#f4df98', 'Isolation - Laine de verre', '12'], ['#d8b276', 'Panneau OSB', '1,5']], { couches: true, total: '20' }), 'La première ligne est la face **extérieure**.'),
+  compoPierre: () => axEcran('le composite Pierre + blocs 35 avec ses deux couches', axCompo('Pierre + blocs 35', [['#c9c1b1', 'Pierre - Moellons', '15'], ['#dddddd', 'Bloc béton', '20']], { total: '35', ok: true })),
+  outilMur: () => axEcran('l’outil Mur choisi dans la Boîte à outils, la Zone Informations affiche Options par défaut', `${axZIMur({ iciEtat: true })}<div class="ax-appl2">${axBoite('mur', true)}<div class="ax-vide"></div></div>`),
+  murDlg: () => axEcran('le dialogue Options Mur : sommet non lié, hauteur 340, décalage -14, structure MOB 20, ligne de référence face intérieure', `<div class="ax-bureau">${axDlg('Options Mur', `${axSec('GÉOMÉTRIE ET POSITION')}<div class="ax-2col"><div>${axChamp('Sommet de mur :', 'Non lié', { liste: true, ici: true, w: 110 })}${axChamp('Hauteur :', '340', { ici: true, w: 110 })}${axChamp('Décalage à l’étage :', '−14', { ici: true, w: 110 })}${axChamp('Étage d’implantation :', '0. Rez-de-ch.', { liste: true, w: 110 })}</div><div>${axChamp('Structure :', 'MOB 20', { liste: true, ici: true, w: 120 })}${axChamp('Épaisseur :', '20', { w: 120 })}${axChamp('Ligne de référence :', 'Face intérieure', { liste: true, ici: true, w: 120 })}</div></div>${axSec('PLAN ET COUPE')}${axSec('MODÈLE')}`, [['Annuler'], ['OK', 'prim']], 560)}</div>`),
+  rectZI: () => axEcran('la petite flèche du bouton mur droit ouvre le choix des géométries : le rectangle', `${axZIMur({ rect: true, iciGeo: true })}<div class="ax-pop" style="margin-left:238px">${axIc('gdroit')}${axIc('chaine')}${axIc('grect', 'actif ici')}${axIc('gor')}</div>`),
+  tracer: () => {
+    const R = axPlanRepere({ s: .5, x: 215, y: 55 });
+    return axEcran('le tracé du rectangle : premier clic à l’angle intérieur sud-ouest, puis 265 et 500 tapés dans l’Inspecteur', axFen(`<g opacity=".35">${axMurs(R, { ouest: true })}</g>${axMurs(R, {}).replace(/fill="#(c99763|f4df98|d8b276)"/g, 'fill="rgba(200,160,90,.25)"')}<path d="M${R.X(0)} ${R.Y(0)}H${R.X(265)}V${R.Y(500)}H${R.X(0)}Z" fill="none" stroke="#2f9e44" stroke-width="2"/>${axNum(R.X(0), R.Y(500), 1)}${axCurs('crayon', R.X(265), R.Y(0))}`, 340, axInsp([['1ère dimension :', '265', 1], ['2ème dimension :', '500'], ['Angle', '62,07°']], 392, 62)));
+  },
+  verif: () => {
+    const R = axPlanRepere({ s: .48, x: 90, y: 40 }), Z = axPlanRepere({ s: 4, x: 500, y: 175 }), id = 'ax-z' + (++axSerie);
+    return axEcran('contrôle du plan : 265 et 500 à l’intérieur, et, en zoomant sur un angle, le bardage à l’extérieur', axFen(`${axMurs(R, { ref: true })}${axCote(R, [0, 265], 250, false)}${axCote(R, [0, 500], 190, true)}<circle cx="${R.X(-6)}" cy="${R.Y(-6)}" r="15" fill="none" stroke="#d8342c" stroke-width="2" stroke-dasharray="4 3"/><clipPath id="${id}"><circle cx="460" cy="150" r="105"/></clipPath><g clip-path="url(#${id})"><rect x="355" y="45" width="210" height="210" fill="#fff"/>${axMurs(Z, {})}</g><circle cx="460" cy="150" r="105" fill="none" stroke="#d8342c" stroke-width="3"/><path d="M385 36L423 97M560 238L498 173" stroke="#8a4f14" stroke-width="1.4" fill="none"/>${axTxt(385, 30, 'bardage : dehors', { s: 12, g: true, c: '#8a4f14' })}${axTxt(546, 253, 'OSB : dedans', { s: 12, g: true, c: '#8a4f14' })}${axTxt(420, 282, 'zoom sur l’angle nord-ouest', { s: 11 })}`, 300));
+  },
+  murOuest: () => {
+    const R = axPlanRepere({ s: .44, x: 250, y: 28 });
+    return axEcran('le mur ouest sélectionné : la Zone Informations affiche Sélectionné 1, la structure devient Pierre + blocs 35', `${axZIMur({ sel: true, iciEtat: true, struct: 'Pierre + blocs 35', iciStruct: true })}${axFen(axMurs(R, { ouest: true, ref: true, sel: 'ouest' }) + axCurs('coche', R.X(-22), R.Y(250)), 260)}`);
+  },
+  vue3dMurs: () => axEcran('la fenêtre 3D : les quatre murs de 340 cm, la pierre à l’ouest, le bois ailleurs', axFen3D({ s: .5, cy: 225 }, 330, '<span class="ax-etiq">3D / Tous</span>')),
+  porteDlg: () => axEcran('le dialogue Options Porte : largeur 100, hauteur 200, seuil 0 depuis la base du mur', `<div class="ax-bureau">${axDlg('Options Porte', `<div class="ax-2col"><div class="ax-biblio"><div class="on">Porte 1 vantail</div><div>Porte 2 vantaux</div><div>Porte coulissante</div>${axGris(3)}</div><div>${axChamp('Largeur :', '100', { ici: true, w: 112 })}${axChamp('Hauteur :', '200', { ici: true, w: 112 })}${axChamp('Hauteur du seuil :', '0', { ici: true, w: 112 })}${axChamp('mesurée depuis :', 'base du mur', { liste: true, w: 112 })}</div></div>`, [['Annuler'], ['OK', 'prim']], 500)}</div>`, 'La liste des portes dépend de la bibliothèque installée.'),
+  porteSoleil: () => {
+    const R = axPlanRepere({ s: 1.5, x: 110, y: 150 });
+    return axEcran('le curseur posé sur le mur nord, côté extérieur : le soleil et le trait épais marquent le côté extérieur', axFen(`${axMurs(R, {})}${axRect(R, 40, -20, 140, 0, '#ffffff', '#1c1c1c', 1.2)}<path d="M${R.X(40)} ${R.Y(-20)}H${R.X(140)}" stroke="#1c1c1c" stroke-width="4"/>${axCurs('soleil', R.X(90), R.Y(-48))}${axCurs('croix', R.X(90), R.Y(-20))}${axTxt(R.X(90), R.Y(-66), 'dehors (nord)', { s: 12, g: true })}${axTxt(R.X(90), R.Y(40), 'dedans', { s: 12, c: '#666' })}`, 230));
+  },
+  porteSens: () => {
+    const R = axPlanRepere({ s: 1.2, x: 150, y: 190 });
+    const fl = (x, y, a, fort) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-14 6c4-12 18-14 26-6M12 0v9h-9" fill="none" stroke="${fort ? '#2456b3' : '#9db4dc'}" stroke-width="${fort ? 4 : 3}"/></g>`;
+    return axEcran('quatre flèches proposent les quatre ouvertures : vers l’extérieur, paumelles à l’ouest', axFen(`${axMurs(R, { porte: [27, 127] })}${fl(R.X(48), R.Y(-72), 0, true)}${fl(R.X(114), R.Y(-72), 0, false)}${fl(R.X(48), R.Y(46), 180, false)}${fl(R.X(114), R.Y(46), 180, false)}<circle cx="${R.X(48)}" cy="${R.Y(-72)}" r="22" fill="none" stroke="#d8342c" stroke-width="2.6"/>${axCurs('soleil', R.X(77), R.Y(-30))}${axTxt(R.X(27), R.Y(18), 'ouest', { s: 11 })}${axTxt(R.X(127), R.Y(18), 'est', { s: 11 })}`, 270));
+  },
+  porteCoin: () => {
+    const R = axPlanRepere({ s: 1.15, x: 130, y: 145 });
+    return axEcran('translation : premier clic sur le côté ouest de la baie, second clic sur l’angle intérieur nord-ouest', axFen(`${axMurs(R, { porte: [60, 160] })}<path d="M${R.X(60)} ${R.Y(0)}L${R.X(4)} ${R.Y(0)}" stroke="#d8342c" stroke-width="2.4" stroke-dasharray="6 4"/><path d="M${R.X(14)} ${R.Y(0) - 7}L${R.X(2)} ${R.Y(0)}l12 7" fill="none" stroke="#d8342c" stroke-width="2.4"/>${axNum(R.X(60), R.Y(14), 1)}${axNum(R.X(0), R.Y(14), 2)}${axCurs('coche', R.X(2), R.Y(-2))}`, 230));
+  },
+  porte27: () => {
+    const R = axPlanRepere({ s: 1.15, x: 130, y: 145 });
+    return axEcran('seconde translation de 27 cm vers l’est, direction bloquée avec Maj', axFen(`${axMurs(R, { porte: [27, 127] })}<path d="M${R.X(0)} ${R.Y(30)}H${R.X(27)}" stroke="#d8342c" stroke-width="2.4"/><path d="M${R.X(20)} ${R.Y(30) - 6}l10 6-10 6" fill="none" stroke="#d8342c" stroke-width="2.4"/><path d="M${R.X(0)} ${R.Y(8)}V${R.Y(38)}M${R.X(27)} ${R.Y(8)}V${R.Y(38)}" stroke="#d8342c" stroke-width="1"/>${axCurs('crayon', R.X(27), R.Y(30))}`, 230, axInsp([['Distance', '27', 1], ['Angle', '0,00°']], 250, 180)));
+  },
+  porteCotes: () => {
+    const R = axPlanRepere({ s: 1.25, x: 130, y: 165 });
+    return axEcran('la cotation de contrôle : 27, 100, 138', axFen(`${axMurs(R, { porte: [27, 127] })}${axCote(R, [0, 27, 127, 265], 60, false)}${axCurs('marteau', R.X(215), R.Y(64))}`, 260));
+  },
+  fenetreDlg: () => axEcran('le dialogue Options Fenêtre : largeur 60, hauteur 85, appui 130 depuis la base du mur', `<div class="ax-bureau">${axDlg('Options Fenêtre', `<div class="ax-2col"><div class="ax-biblio"><div class="on">Fenêtre 1 vantail</div><div>Fenêtre 2 vantaux</div>${axGris(4)}</div><div>${axChamp('Largeur :', '60', { ici: true, w: 112 })}${axChamp('Hauteur :', '85', { ici: true, w: 112 })}${axChamp('Hauteur d’appui :', '130', { ici: true, w: 112 })}${axChamp('mesurée depuis :', 'base du mur', { liste: true, w: 112 })}</div></div>`, [['Annuler'], ['OK', 'prim']], 500)}</div>`),
+  fenetreCotes: () => {
+    const R = axPlanRepere({ s: 1.25, x: 130, y: -545 });
+    return axEcran('la fenêtre dans le mur sud et sa cotation : 97, 60, 108', axFen(`${axMurs(R, { fenetre: [97, 157], porte: [27, 127] })}${axCote(R, [0, 97, 157, 265], 560, false)}`, 190));
+  },
+  vue3dOuv: () => axEcran('deux vues 3D : la porte dans le pignon nord, la fenêtre dans le pignon sud', `<div class="ax-duo">${axFen3D({ vue: 'no', porte: true, s: .34, cx: 300, cy: 215 }, 320, '<span class="ax-etiq">depuis le nord-ouest</span>')}${axFen3D({ vue: 'so', fenetre: true, s: .34, cx: 300, cy: 215 }, 320, '<span class="ax-etiq">depuis le sud-ouest</span>')}</div>`),
+  dalleDlg: () => axEcran('le dialogue Options Dalle : épaisseur 12, plan de référence en face supérieure, altitude -14', `<div class="ax-bureau">${axDlg('Options Dalle', `${axSec('GÉOMÉTRIE ET POSITION')}${axChamp('Structure :', 'Béton', { liste: true, w: 190 })}${axChamp('Épaisseur :', '12', { ici: true, w: 190 })}${axChamp('Plan de référence :', 'Face supérieure', { liste: true, ici: true, w: 190 })}${axChamp('Décalage à l’étage d’implantation :', '−14', { ici: true, w: 190 })}`, [['Annuler'], ['OK', 'prim']], 470)}</div>`),
+  baguette: () => {
+    const R = axPlanRepere({ s: .44, x: 240, y: 66 });
+    return axEcran('barre d’espace maintenue et clic au milieu du local : la baguette magique suit les faces intérieures', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}<path d="M${R.X(0)} ${R.Y(0)}H${R.X(265)}V${R.Y(500)}H${R.X(0)}Z" fill="rgba(36,86,179,.08)" stroke="#2456b3" stroke-width="2.4" stroke-dasharray="7 4"/>${axCurs('baguette', R.X(130), R.Y(260))}<g><rect x="430" y="244" width="120" height="30" rx="5" fill="#fff" stroke="#888"/>${axTxt(490, 263, 'Espace (tenue)', { s: 12, g: true })}</g>`, 306));
+  },
+  toitDlg: () => axEcran('le dialogue Options Toit : pans multiples, pente 38,66 degrés, épaisseur 20, altitude de la ligne de référence 146, débord 20', `<div class="ax-bureau">${axDlg('Options Toit', `${axSec('GÉOMÉTRIE ET POSITION')}<div class="ax-rang"><span class="ax-btn">Pan unique</span><span class="ax-btn prim ici">Pans multiples</span></div>${axChamp('Pente :', '38,66°', { ici: true, w: 150 })}${axChamp('Épaisseur :', '20', { ici: true, w: 150 })}${axChamp('Altitude de la ligne de référence :', '146', { ici: true, w: 150 })}${axChamp('Débord :', '20', { ici: true, w: 150 })}`, [['Annuler'], ['OK', 'prim']], 440)}</div>`),
+  pignonZI: () => axEcran('la Zone Informations du toit : pans multiples, pignon rectangulaire', `${axZI([{ t: 'Principal :', h: axEtat(false) + axIc('toit') }, { t: 'Construction :', h: axIc('toit') + axIc('croupe', 'actif') }, { t: 'Option de géométrie :', h: axIc('gpoly') + axIc('croupe', 'actif') + axIc('gor') }, { t: 'Pente :', h: axPill('38,66°') }])}<div class="ax-pop" style="margin-left:300px">${axIc('croupe')}${axIc('pignon', 'actif ici')}</div>`, 'La petite flèche à côté de **Croupe** ouvre la liste.'),
+  toitContour: () => {
+    const R = axPlanRepere({ s: .42, x: 245, y: 56 });
+    return axEcran('le rectangle de référence du toit : angle extérieur sud-ouest puis angle extérieur nord-est', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}${axRect(R, -35, -20, 285, 520, 'rgba(36,86,179,.07)', '#2456b3', 2.4, 'stroke-dasharray="8 4"')}<path d="M${R.X(125)} ${R.Y(-20)}V${R.Y(520)}" stroke="#2456b3" stroke-width="1" stroke-dasharray="4 4"/>${axNum(R.X(-35), R.Y(520), 1)}${axNum(R.X(285), R.Y(-20), 2)}${axCurs('crayon', R.X(285) + 9, R.Y(-20) - 5)}${axCote(R, [-35, 285], 555, false)}${axCote(R, [-20, 520], -110, true)}`, 300));
+  },
+  pan: () => {
+    const R = axPlanRepere({ s: .42, x: 130, y: 46 });
+    return axEcran('clic sur la ligne de référence du pan ouest : palette contextuelle, puis Personnaliser pan de toit, débord 35', axFen(`${axRect(R, -70, -40, 345, 540, '#eef0f4', '#555', 1)}<path d="M${R.X(125)} ${R.Y(-40)}V${R.Y(540)}" stroke="#333" stroke-width="1.6"/>${axRect(R, -35, -20, 285, 520, 'none', '#d07b00', 1.6, 'stroke-dasharray="6 3"')}<path d="M${R.X(-35)} ${R.Y(-20)}V${R.Y(520)}" stroke="#d07b00" stroke-width="4"/>${axCurs('coche', R.X(-35), R.Y(210))}${axTxt(R.X(40), R.Y(300), 'pan ouest', { s: 11 })}${axTxt(R.X(215), R.Y(300), 'pan est', { s: 11 })}`, 290, `<div class="ax-pet" style="left:170px;top:96px">${['gdroit', 'chaine', 'gpoly', 'toit', 'pignon'].map((n, i) => axIc(n, i === 3 ? 'actif ici' : '')).join('')}</div><div class="ax-flot" style="left:330px;top:140px">${axDlg('Personnaliser pan de toit', axChamp('Débord :', '35', { ici: true, w: 80 }), [['OK', 'prim']], 240)}</div>`), 'L’option s’appelle **Options personnalisées de pan** dans la palette.');
+  },
+  raccord: () => axEcran('le menu Dessin, Connecter, Raccorder éléments à toit/coque, puis le bouton Raccorder', `${axMenu('Dessin', ['Connecter', 'Raccorder éléments à toit/coque…'])}<div class="ax-bureau">${axDlg('Raccorder éléments', `${axRadio('Utiliser Toits/Coques de la sélection actuelle', true, true)}${axRadio('Sélectionner un élément de raccord', false)}`, [['Annuler'], ['Raccorder', 'prim ici']], 380)}</div>`),
+  vue3dToit: () => axEcran('la fenêtre 3D : les murs raccordés sous le toit à deux pans', axFen3D({ toit: true, fenetre: true, s: .52, cy: 222 }, 320, '<span class="ax-etiq">3D / Tous</span>')),
+  zoneDlg: () => axEcran('le dialogue Options Zone : nom LOCAL TECHNIQUE PISCINE, numéro 1', `<div class="ax-bureau">${axDlg('Options Zone', `${axChamp('Nom :', 'LOCAL TECHNIQUE PISCINE', { ici: true, w: 230 })}${axChamp('Numéro :', '1', { ici: true, w: 230 })}${axChamp('Catégorie :', '—', { liste: true, w: 230 })}`, [['Annuler'], ['OK', 'prim']], 400)}</div>`),
+  zoneZI: () => axEcran('la Zone Informations de la zone : méthode Arête intérieure et bouton Placer étiquette', axZI([{ t: 'Principal :', h: axEtat(false) + axIc('zone') }, { t: 'Méthode de construction :', h: axIc('gpoly') + axIc('interieur', 'actif ici') + axIc('axe') }, { t: 'Étiquette :', h: axIc('a1', 'actif ici') + axPill('Favoris') }]), '**Arête intérieure** : la surface va jusqu’aux faces intérieures des murs.'),
+  zoneMarteau: () => {
+    const R = axPlanRepere({ s: .44, x: 240, y: 66 });
+    return axEcran('un clic dans le local, puis le marteau pose l’étiquette : LOCAL TECHNIQUE PISCINE, 13,25 m²', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}${axRect(R, 0, 0, 265, 500, 'rgba(70,170,90,.22)')}<g><rect x="${R.X(132) - 82}" y="${R.Y(250) - 24}" width="164" height="42" fill="#fff" stroke="#333"/>${axTxt(R.X(132), R.Y(250) - 8, 'LOCAL TECHNIQUE PISCINE', { s: 10.5, g: true })}${axTxt(R.X(132), R.Y(250) + 10, '13,25 m²', { s: 13 })}</g>${axCurs('marteau', R.X(215), R.Y(310))}`, 306));
+  },
+  nomen: () => axEcran('la nomenclature des portes : une ligne, porte 100 par 200', axNomen('Nomenclature des portes', ['Élément', 'Largeur', 'Hauteur', 'Quantité'], [['Porte 1 vantail', '100', '200', '1']]), 'Les colonnes et les titres dépendent du modèle.'),
+  coupeZI: () => axEcran('la Zone Informations de la coupe : méthode simple, ID et nom C, Créer nouveau point de vue de type coupe', `${axZI([{ t: 'Principal :', h: axEtat(false) + axIc('coupe') }, { t: 'Géométrie :', h: axIc('simple', 'actif') + axIc('brisee') }, { t: 'Référence :', h: `${axPill('ID : C', true)}${axPill('Nom : C', true)}` }, { t: 'Marque :', h: axPill('Créer nouveau point de vue', true) }])}`, 'La liste propose aussi « Placer marque liée » et « Placer marque non liée ».'),
+  coupeTrace: () => {
+    const R = axPlanRepere({ s: .42, x: 245, y: 56 });
+    return axEcran('la ligne de coupe tracée de gauche à droite à mi-longueur, le curseur devient un compas', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}<path d="M${R.X(-110)} ${R.Y(250)}H${R.X(360)}" stroke="#1c1c1c" stroke-width="2" stroke-dasharray="14 4 3 4"/>${axNum(R.X(-110), R.Y(250), 1)}${axNum(R.X(360), R.Y(250), 2)}${axCurs('compas', R.X(230), R.Y(190))}`, 290));
+  },
+  coupeCompas: () => {
+    const R = axPlanRepere({ s: .42, x: 245, y: 80 });
+    const fl = x => `<path d="M${x} ${R.Y(250)}v-28m-7 10l7-10 7 10" fill="none" stroke="#1c1c1c" stroke-width="2.4"/>`;
+    return axEcran('clic du compas au-dessus du mur nord : la coupe regarde vers le nord', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}<path d="M${R.X(-110)} ${R.Y(250)}H${R.X(360)}" stroke="#1c1c1c" stroke-width="2" stroke-dasharray="14 4 3 4"/>${fl(R.X(-110))}${fl(R.X(360))}<path d="M${R.X(-110)} ${R.Y(-135)}H${R.X(360)}" stroke="#d07b00" stroke-width="1.4" stroke-dasharray="6 4"/>${axNum(R.X(215), R.Y(-135), 3)}${axCurs('compas', R.X(240), R.Y(-136))}${axTxt(R.X(360), R.Y(-144), 'limite', { s: 11, c: '#a15f00', a: 'end' })}`, 320));
+  },
+  coupeVue: () => {
+    const Q = axCoupeRep({ x: 190, y: 245 });
+    return axEcran('la coupe C : sol fini -0,14, faîtage +3,00, porte au fond, faîtage coté 300 depuis le niveau 0', axFen(`${axCoupeSvg({ x: 190, y: 245 })}<path d="M${Q.X(175)} ${Q.Y(0)}V${Q.Y(300)}M${Q.X(175) - 6} ${Q.Y(0)}h12M${Q.X(175) - 6} ${Q.Y(300)}h12" stroke="#2456b3" fill="none"/>${axTxt(Q.X(175) - 5, Q.Y(120), '300', { s: 12, c: '#2456b3', r: -90 })}${axTxt(Q.X(125), Q.Y(312), '+3,00', { s: 12, g: true })}${axTxt(Q.X(60), Q.Y(-38), 'sol fini −0,14', { s: 11 })}`, 290, '<span class="ax-etiq">C · Coupe C</span>'));
+  },
+  echelle: () => axEcran('la barre Options rapides, en bas de la fenêtre, échelle 1:50', `<div class="ax-vide" style="height:40px"></div><div class="ax-rapides"><span>61 %</span><span>0,00°</span><span class="on ici">1:50 ▸</span><span>Modèle entier ▸</span><span>03 - Plans ▸</span><span>Jeu de stylos ▸</span><span>Cotations ▸</span></div>`),
+  cotation: () => {
+    const R = axPlanRepere({ s: .48, x: 210, y: 100 });
+    return axEcran('cotation linéaire : quatre clics, double-clic, puis le marteau pose la chaîne 35, 265, 20', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157] })}${[[-55, -30], [18, 24], [247, 24], [305, -30]].map(([x, y], i) => axNum(R.X(x), R.Y(y), i + 1)).join('')}${axCote(R, [-35, 0, 265, 285], -170, false)}${axCurs('marteau', R.X(318), R.Y(-168))}`, 362));
+  },
+  enregVue: () => axEcran('clic droit sur l’onglet du plan : Enregistrer Vue actuelle', `<div class="ax-onglets"><span class="on">[0. Rez-de-chaussée]</span><span>[3D / Tous]</span><span>[C Coupe C]</span></div><div class="ax-deroule" style="padding-left:40px"><div class="ax-liste">${axGris(1)}<div class="on ici"><span>Enregistrer Vue actuelle…</span></div>${axGris(3, 2)}</div></div>`),
+  navMep: () => axEcran('le Navigateur, plan Carnet de mise en page : Nouvelle mise en page', `<div class="ax-appl2"><div class="ax-vide"></div>${axNav(2, [['▾ Carnet de mise en page', 0], ['▸ Mises en page types', 1], ['A3 · cartouche', 2], ['01 · Local technique', 1, 'on']], '<span class="ax-btn ici">Nouvelle mise en page</span>')}</div>`),
+  mep: () => axEcran('la feuille A3 : le plan et la coupe au 1:50, une vue 3D et le cartouche', axFeuille()),
+  publier: () => axEcran('le Navigateur, Publier le projet : enregistrer en un seul fichier PDF', `<div class="ax-appl2"><div class="ax-bureau">${axDlg('Propriétés de publication', `${axChamp('Méthode :', 'Enregistrer les fichiers', { liste: true, ici: true, w: 170 })}${axRadio('Créer fichier unique (PDF)', true, true)}${axRadio('Créer une structure hiérarchique', false)}${axChamp('Nom :', 'NOM-Prenom', { w: 170 })}`, [['OK', 'prim']], 330)}</div>${axNav(3, [['▾ Jeux de publication', 0], ['Rendu', 1, 'on'], ['01 · Local technique', 2]], '<span class="ax-btn prim ici">Publier</span>')}</div>`),
+};
+function axCompo(nom, couches, o = {}) {
+  return `<div class="ax-bureau"><div class="ax-dlg ax-compo" style="width:560px"><div class="ax-tt"><span class="ax-logo"></span><span>Composites</span><span class="ax-ferm">? ×</span></div><div class="ax-corps ax-2col ax-2col--g">
+    <div><div class="ax-champ">Rechercher composites</div><div class="ax-biblio"><div>▸ Murs</div><div>▸ Sols</div><div>▸ Toitures</div><div class="on">${nom}</div>${axGris(3, 2)}</div>${axBtns([['Nouveau…', o.nom ? 'ici' : '']])}</div>
+    <div>${axChamp('Nom :', nom, { w: 190, ici: o.nom })}<div class="ax-lig"><span>Utiliser avec :</span><span class="ax-rang${o.nom ? ' ici' : ''}">${axIc('mur', 'actif')}${axIc('dalle')}${axIc('toit')}${axIc('coque')}</span></div>
+    <table class="ax-table ax-couches"><thead><tr><th></th><th>Couche (matériau de construction)</th><th>Épaisseur</th></tr></thead><tbody>${couches.length ? couches.map(([c, n, e]) => `<tr><td><i style="background:${c}"></i></td><td>${n}</td><td>${e}</td></tr>`).join('') : '<tr><td></td><td class="ax-gr">(les couches viennent ensuite)</td><td></td></tr>'}</tbody></table>
+    ${o.total ? `<p class="ax-total">Épaisseur totale : <b class="ici">${o.total}</b></p>` : ''}${axBtns([['Insérer couche', o.couches ? 'ici' : ''], ['Effacer couche']])}</div></div>
+    <div class="ax-pied"><span class="ax-btn">Annuler</span><span class="ax-btn prim${o.ok ? ' ici' : ''}">OK</span></div></div></div>`;
+}
+
+/* =====================================================================
+   L'ÉCRAN D'ARCHICAD, ZONE PAR ZONE (la scène de la séance 2)
+   ===================================================================== */
+const AX_ZONES = [
+  { id: 'menus', nom: 'Barre de menus', texte: 'La **barre de menus** : **Fichier** (enregistrer, contenu externe), **Édition** (déplacer, redimensionner, ligne de référence), **Vue** (affichage, 3D), **Dessin** (étages, connecter), **Documentation** (cotes, nomenclatures, publication), **Options** (attributs, préférences), **Fenêtres**, **Aide**.' },
+  { id: 'barre', nom: 'Barre d’outils standard', texte: 'La **barre d’outils standard** : ouvrir, enregistrer, annuler, l’outil **Mesure** (touche [[M]]), les guides.' },
+  { id: 'infos', nom: 'Zone Informations', texte: 'La **Zone Informations** : les réglages rapides du **prochain** élément (**Options par défaut**) ou de l’**élément sélectionné** (**Sélectionné(s)**). On la lit **avant** de cliquer.' },
+  { id: 'boite', nom: 'Boîte à outils', texte: 'La **Boîte à outils** : la **Flèche** et la **Zone de sélection** en haut, puis les groupes **Conception**, **Point de vue** et **Documentation**. **Clic** : l’outil est actif. **Double-clic** : tous ses réglages.' },
+  { id: 'onglets', nom: 'Barre d’onglets', texte: 'La **barre d’onglets** : les fenêtres ouvertes (plan, 3D, coupes, mises en page). [[F2]] revient au plan, [[F3]] à la 3D.' },
+  { id: 'plan', nom: 'Fenêtre de travail', texte: 'La **fenêtre de travail** : ici le plan du rez-de-chaussée. L’**Inspecteur** suit le curseur : tapez une valeur, [[Tab]] passe à la suivante, [[Entrée]] valide.' },
+  { id: 'nav', nom: 'Navigateur', texte: 'Le **Navigateur** et ses quatre plans : **Projet** (étages, coupes, nomenclatures), **Plan de vues**, **Carnet de mise en page**, **Publier**. Double-clic pour ouvrir.' },
+  { id: 'rapides', nom: 'Options rapides', texte: 'La barre **Options rapides**, en bas : **échelle**, combinaison de calques, affichage partiel des structures, jeu de stylos, filtre de rénovation.' },
+];
+function axAppli() {
+  const z = (id, html, cls = '') => `<div class="ax-zone ${cls}" data-z="${id}" role="button" tabindex="0" aria-label="${esc(AX_ZONES.find(q => q.id === id).nom)}">${html}</div>`;
+  const R = axPlanRepere({ s: .34, x: 140, y: 52 });
+  return `<div class="ax-tt"><span class="ax-logo"></span><span>NOM-Prenom-local-technique · Archicad</span><span class="ax-ferm">– ▢ ×</span></div>
+    ${z('menus', axBarreMenus())}
+    ${z('barre', `<div class="ax-barre">${['ouvrir', 'enreg', 'annuler', 'mesure', 'orbite', 'oeil', 'cadenas'].map(n => axIc(n)).join('')}</div>`)}
+    ${z('infos', axZIMur())}
+    <div class="ax-appl3">
+      ${z('boite', axBoite('mur', false), 'ax-zboite')}
+      <div>${z('onglets', '<div class="ax-onglets"><span class="on">[0. Rez-de-chaussée]</span><span>[3D / Tous]</span><span>[C Coupe C]</span></div>')}${z('plan', axFen(`${axMurs(R, { ouest: true, porte: [27, 127], fenetre: [97, 157], ref: true })}${axCurs('crayon', 300, 180)}`, 252, axInsp([['Distance', '265', 1], ['Angle', '0,00°']], 250, 190)).replace('viewBox="0 0 600 252"', 'viewBox="0 0 390 252"'))}</div>
+      ${z('nav', axNav(0, [['▾ Projet', 0], ['▾ Étages', 1], ['0. Rez-de-chaussée', 2, 'on'], ['▸ Coupes', 1], ['▸ Façades', 1], ['▸ Nomenclatures', 1]]), 'ax-znav')}
+    </div>
+    ${z('rapides', '<div class="ax-rapides"><span>61 %</span><span>1:50 ▸</span><span>Modèle entier ▸</span><span>03 - Plans ▸</span><span>Jeu de stylos ▸</span><span>00 - Neuf ▸</span></div>')}`;
+}
+const initEcran = el => {
+  el.innerHTML = `<div class="scene__cadre"><div class="ax"><div class="ax-c ax-appli">${axAppli()}</div></div><div class="scene__ctrl"><div class="scene__puces" role="group" aria-label="Choisir une zone de l’écran">${AX_ZONES.map(q => `<button class="scene__puce" type="button" aria-pressed="false" data-id="${q.id}">${esc(q.nom)}</button>`).join('')}</div></div><div class="scene__lecture" aria-live="polite"><p>Cliquez une zone de l’écran, ou un bouton : sa fonction s’affiche ici.</p></div></div>`;
+  const lecture = $('.scene__lecture', el);
+  const choisir = id => {
+    const q = AX_ZONES.find(x => x.id === id); if (!q) return;
+    $$('.ax-zone', el).forEach(n => n.classList.toggle('on', n.dataset.z === id));
+    $$('.scene__puce', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    lecture.innerHTML = `<p>${fmt(q.texte)}</p>`;
+  };
+  el.addEventListener('click', e => { const n = e.target.closest('.scene__puce, .ax-zone'); if (n) choisir(n.dataset.id || n.dataset.z); });
+  el.addEventListener('keydown', e => { const n = e.target.closest('.ax-zone'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(n.dataset.z); } });
+};
+
+/* =====================================================================
+   LES TUTORIELS PAS À PAS
+   Un geste par étape : faire, ce qu'on doit voir, et quoi faire si ça
+   ne marche pas. {{Menu › Sous-menu}} dessine un chemin de menu.
+   Les cases cochées sont gardées sur cet ordinateur.
+   ===================================================================== */
+const chemin = s => s.replace(/\{\{(.+?)\}\}/g, (_, c) => `<span class="chemin">${c.split('›').map(x => x.trim()).join(' <i>›</i> ')}</span>`);
+const fmtc = s => chemin(fmt(s));
+const htmlPasCorps = p => `<h4>${esc(p.t)}</h4><ul class="pas__faire">${p.faire.map(f => `<li>${fmtc(f)}</li>`).join('')}</ul>${p.ecran ? AX[p.ecran]() : ''}${p.voir ? `<p class="pas__voir"><b>Vous devez voir :</b> ${fmtc(p.voir)}</p>` : ''}${p.souci ? `<details class="pas__souci"><summary>Ça ne marche pas ?</summary><ul>${p.souci.map(s => `<li>${fmtc(s)}</li>`).join('')}</ul></details>` : ''}`;
+Object.assign(BLOCS, {
+  tuto: b => `<div class="tut" data-tut="${b.cle}">
+    <div class="tut__tete rv"><p class="tut__sur">tutoriel pas à pas · environ ${b.duree} min · ${b.pas.length} étapes</p><h3>${esc(b.titre)}</h3><p class="tut__but">${fmtc(b.but)}</p>
+      <div class="tut__barre"><span class="tut__n" aria-live="polite"></span><span class="tut__jauge" aria-hidden="true"><i></i></span><button class="btn btn-petit tut__suivre" type="button">Suivre à côté d’Archicad</button></div></div>
+    <ol class="pas-liste">${b.pas.map((p, i) => `<li class="pas rv" data-i="${i}"><label class="pas__n"><input type="checkbox" data-p="${b.cle}-${i}" aria-label="Étape ${i + 1} faite"><span aria-hidden="true">${i + 1}</span></label><div class="pas__corps">${htmlPasCorps(p)}</div></li>`).join('')}</ol></div>`,
+  ecran: b => `<div class="rv"><h3 class="bloc-titre">${esc(b.titre)}</h3>${hint(b)}<figure class="ecran-zones"></figure></div>`,
+  depannage: b => `<div class="rv"><h3 class="bloc-titre">${esc(b.titre)}</h3>${hint(b)}<div class="depan">${b.items.map(it => `<details><summary>${fmtc(it.q)}</summary><p>${fmtc(it.r)}</p></details>`).join('')}</div></div>`,
+});
+// les écrans sont dessinés sur 600 px : on les réduit à la place disponible
+const zoomerEcran = f => { const c = f.firstElementChild, l = f.clientWidth; if (c && l) c.style.zoom = Math.max(.55, Math.min(f.closest('.ecran-zones') ? 1.4 : 1, l / 600)); };
+const VEILLE_ECRANS = new ResizeObserver(es => es.forEach(e => zoomerEcran(e.target)));
+const veillerEcrans = racine => $$('.ax', racine).forEach(f => { VEILLE_ECRANS.observe(f); zoomerEcran(f); });
+/* « Suivre à côté d'Archicad » : une étape à la fois, en grand, fenêtre réduite à côté du logiciel */
+const PAS_A_PAS = (() => {
+  let el = null, bloc = null, i = 0, maj = null, retour = null;
+  const fermer = () => { if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove('pap-ouvert'); retour?.focus(); };
+  const montrer = () => {
+    const corps = $('.pap__corps', el), cle = bloc.cle + '-' + i;
+    corps.innerHTML = `<div class="pas pas--seul">${htmlPasCorps(bloc.pas[i])}</div>`;
+    corps.scrollTop = 0;
+    $('.pap__n', el).textContent = `étape ${i + 1} / ${bloc.pas.length}${REP['p-' + cle] ? ' · faite ✓' : ''}`;
+    $('.pap__prec', el).disabled = i === 0;
+    $('.pap__suiv', el).textContent = i === bloc.pas.length - 1 ? 'Fait ✓ · terminer' : 'Fait ✓ · étape suivante →';
+    ecrire('carnet-' + DONNEES.cle + '-pas-' + bloc.cle, i);
+    $$('.pap__pied .btn', el).forEach((b, k) => cadre(b, 60 + k));
+    veillerEcrans(corps);
+  };
+  const aller = d => { i = borne(i + d, 0, bloc.pas.length - 1); montrer(); };
+  const creer = () => {
+    el = document.createElement('div'); el.className = 'pap'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pap-titre');
+    el.innerHTML = `<div class="pap__tete"><span class="pap__titre" id="pap-titre"></span><span class="pap__n" aria-live="polite"></span><button class="pap__x" type="button" aria-label="Fermer et revenir au cours">×</button></div><p class="pap__astuce">Sous Windows : <kbd class="cmd">⊞</kbd> + <kbd class="cmd">←</kbd> pour placer cette fenêtre à gauche, puis choisissez Archicad à droite.</p><div class="pap__corps"></div><div class="pap__pied"><button class="btn pap__prec" type="button">← Précédente</button><button class="btn btn--plein pap__suiv" type="button"></button></div>`;
+    document.body.append(el);
+    $('.pap__x', el).addEventListener('click', fermer);
+    $('.pap__prec', el).addEventListener('click', () => aller(-1));
+    $('.pap__suiv', el).addEventListener('click', () => { REP['p-' + bloc.cle + '-' + i] = true; ecrire(CLE_REP, REP); maj(); if (i === bloc.pas.length - 1) fermer(); else aller(1); });
+    addEventListener('keydown', e => {
+      if (el.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fermer(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); aller(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); aller(-1); }
+      else if (e.key === 'p' || e.key === 'P') e.stopImmediatePropagation();
+    }, true);
+  };
+  return {
+    ouvrir(b, m, bouton) {
+      if (!el) creer();
+      bloc = b; maj = m; retour = bouton;
+      const fait = k => !!REP['p-' + b.cle + '-' + k], garde = +lire('carnet-' + DONNEES.cle + '-pas-' + b.cle, -1);
+      const premier = b.pas.findIndex((_, k) => !fait(k));
+      i = garde >= 0 && garde < b.pas.length && !fait(garde) ? garde : (premier < 0 ? 0 : premier);
+      $('.pap__titre', el).textContent = b.titre;
+      el.hidden = false; document.body.classList.add('pap-ouvert');
+      montrer(); $('.pap__suiv', el).focus();
+    },
+  };
+})();
+PLUS_INITS.push(() => {
+  $$('.ecran-zones').forEach(initEcran);
+  const tutos = Object.values(DONNEES.contenus).flat().filter(b => b.type === 'tuto');
+  $$('.tut[data-tut]').forEach(box => {
+    const b = tutos.find(t => t.cle === box.dataset.tut), cases = $$('input[data-p]', box), n = $('.tut__n', box), jauge = $('.tut__jauge i', box);
+    const maj = () => {
+      let k = 0;
+      cases.forEach(c => { c.checked = !!REP['p-' + c.dataset.p]; c.closest('.pas').classList.toggle('fait', c.checked); if (c.checked) k++; });
+      n.textContent = k === cases.length ? `${k} / ${cases.length} étapes · terminé ✓` : `${k} / ${cases.length} étapes faites`;
+      jauge.style.width = (100 * k / cases.length) + '%';
+      majConclusion();
+    };
+    cases.forEach(c => c.addEventListener('change', () => { REP['p-' + c.dataset.p] = c.checked; ecrire(CLE_REP, REP); maj(); }));
+    const bouton = $('.tut__suivre', box);
+    bouton.addEventListener('click', () => PAS_A_PAS.ouvrir(b, maj, bouton));
+    maj();
+  });
+  veillerEcrans(document);
+  // sur le papier, les aides repliées s'ouvrent
+  addEventListener('beforeprint', () => $$('.depan details, .pas__souci').forEach(d => { d.open = true; }));
+});
 
 /* =====================================================================
    9. BOUCLE D'ANIMATION ET DÉMARRAGE
