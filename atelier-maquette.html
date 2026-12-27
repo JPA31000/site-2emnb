@@ -492,7 +492,7 @@ dialog.dlg-accueil .note-dlg{text-align:center}
   <div id="attente-voile"></div>
   <div id="attente-bas">
     <p id="attente-titre">Atelier Maquette Numérique</p>
-    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 11.1</span></p>
+    <p id="attente-txt">chargement <b id="attente-pct">0 %</b><span id="attente-ver">version 11.2</span></p>
     <div id="attente-licence" role="note">
       <p class="al-titre">Licence Creative Commons <b>CC BY-NC-SA 4.0</b></p>
       <p class="al-texte">Libre pour enseigner et apprendre, à trois conditions : citer l’auteur · pas d’usage commercial · partager les adaptations dans les mêmes conditions.</p>
@@ -139342,6 +139342,435 @@ if(typeof AUTOTESTS !== "undefined"){
     }});
 }
 /* ===== MODULE 144 : FIN ===== */
+
+/* =====================================================================
+   MODULE 145 (v11.2) — DES COURS AJOUTÉS PAR L'ENSEIGNANT, PAR TYPE
+
+   Demande de JP (27/12/2026) : « dans les propriétés du type (mur,
+   plancher, toit…), ajouter une ligne par élément sélectionné afin que,
+   dans un mode enseignant (mot de passe), on puisse ajouter un cours au
+   format html ou un lien internet, accessible depuis un clic droit ».
+
+     · Propriétés : une ligne « Cours » sous le type ; si plusieurs
+       éléments sont choisis, une ligne par type.
+     · Clic droit (plan, 3D dessinée, 3D temps réel) : les cours ajoutés
+       arrivent avant ceux de l'atelier.
+     · Mode enseignant : son mot de passe est propre aux cours ; l'atelier
+       n'en garde que l'empreinte. C'est une serrure de classe, pas un
+       coffre-fort. Il se referme avec la page.
+     · Un cours vaut pour le type, pour toute la famille ou pour ce seul
+       élément. Il est rangé dans le projet (`coursType`) et voyage avec
+       le fichier .json.
+     · Sur le site, un fichier Cours/cours-enseignant.json, s'il existe,
+       est lu au démarrage : ses cours valent pour tous les projets.
+     · Un cours HTML s'ouvre dans un cadre isolé : il ne peut ni lire ni
+       modifier l'atelier. Un lien s'ouvre dans un nouvel onglet.
+   ===================================================================== */
+var T145_SEL = "amn-11.2|cours|";
+var T145_EMPREINTE = "393c75898cb965ea9b18d5f15b518d43f738a3f4cd625d46caca7a9e74276004";
+var T145_MAX = 1.5e6, T145_MAX_TOTAL = 2.5e6;          // caractères : la sauvegarde automatique du navigateur plafonne vers 5 millions
+var T145_CADRE = "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads";
+var T145_FICHIER = "cours-enseignant.json";
+var t145Prof, t145Entrer, t145Quitter;
+(function(){
+  var ouvert = false;
+  t145Prof = function(){ return ouvert; };
+  t145Entrer = function(mdp){
+    if(t118Sha256(T145_SEL + String(mdp === undefined || mdp === null ? "" : mdp)) !== T145_EMPREINTE) return false;
+    ouvert = true; return true;
+  };
+  t145Quitter = function(){ ouvert = false; };
+})();
+
+/* ---- les cours : lus, vérifiés, rangés ---- */
+var _t145Commun = [];                                   // ceux du site, communs à tous les projets
+function t145Url(t){
+  t = String(t || "").trim();
+  if(!t) return null;
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t.replace(/^\/+/, "");
+  try { var u = new URL(t); return (u.protocol === "https:" || u.protocol === "http:") && /\./.test(u.hostname) ? u.href : null; } catch(_e){ return null; }
+}
+function t145Texte(t, n){ return String(t === undefined || t === null ? "" : t).replace(/\s+/g, " ").trim().slice(0, n); }
+/* un fichier vient peut-être d'ailleurs : on ne garde que ce que l'on connaît */
+function t145Assainir(L){
+  var vus = {};
+  return (Array.isArray(L) ? L : []).map(function(c){
+    if(!c || typeof c !== "object") return null;
+    var o = {id:/^[\w-]{1,40}$/.test(c.id || "") ? c.id : "ct-" + uid(), titre:t145Texte(c.titre, 120), genre:c.genre === "html" ? "html" : "lien",
+             portee:c.portee === "famille" || c.portee === "element" ? c.portee : "type", kind:t145Texte(c.kind, 30), cle:t145Texte(c.cle, 160), nom:t145Texte(c.nom, 160)};
+    if(o.genre === "html"){ o.html = typeof c.html === "string" ? c.html : ""; if(!o.html || o.html.length > T145_MAX) return null; }
+    else { o.url = t145Url(c.url); if(!o.url) return null; }
+    if(!o.titre || !o.kind || (o.portee !== "famille" && !o.cle) || vus[o.id]) return null;
+    vus[o.id] = 1;
+    return o;
+  }).filter(Boolean);
+}
+function t145Liste(){ return Array.isArray(S.coursType) ? S.coursType : []; }
+function t145Poids(L){ return L.reduce(function(a, c){ return a + (c.html ? c.html.length : 0); }, 0); }
+
+/* ---- l'élément désigné, son type, sa famille ---- */
+var T145_FAM = {mur:"tous les murs porteurs", cloison:"toutes les cloisons", plancher:"tous les planchers", toiture:"toutes les toitures", escalier:"tous les escaliers",
+  poteau:"tous les poteaux", poutre:"toutes les poutres", porte:"toutes les portes", fenetre:"toutes les fenêtres", semelle:"toutes les fondations", soubassement:"tous les soubassements",
+  gardecorps:"tous les garde-corps", tremie:"toutes les trémies", piece:"toutes les pièces", file:"toutes les files", cote:"toutes les cotes"};
+var T145_UN = {mur:"Mur porteur", cloison:"Cloison", plancher:"Plancher", toiture:"Toiture", escalier:"Escalier", poteau:"Poteau", poutre:"Poutre", porte:"Porte", fenetre:"Fenêtre",
+  semelle:"Fondation", soubassement:"Soubassement", gardecorps:"Garde-corps", tremie:"Trémie", piece:"Pièce", file:"File", cote:"Cote"};
+function t145Cible(sel){
+  if(!sel) return null;
+  var id = sel.ouvId || sel.murId || sel.plancherId || sel.toitureId || sel.escalierId || sel.poteauId || sel.poutreId || sel.gcId ||
+           sel.fondationId || sel.soubassementId || sel.tremieId || sel.pieceId || sel.fileId || sel.coteId;
+  if(!id) return null;
+  var e = null, k = null;
+  try { e = tousElements().filter(function(x){ return x.obj && x.obj.id === id; })[0] || null; } catch(_e){}
+  k = e ? e.kind : genreDeSel(sel);
+  if(!k || !T145_FAM[k]) return null;
+  var nom = "", cle = "";
+  if(e && k !== "file"){
+    try {
+      if(k === "mur" || k === "cloison"){                // le type du catalogue, quelle que soit la vue
+        nom = ((k === "mur" ? PORTEURS : CLOISONS)[e.obj.type || 0] || {}).nom || "";
+        var p = (S.mursPerso || []).filter(function(t){ return t.nom === nom; })[0];
+        cle = p ? "perso:" + p.id : nom;
+      } else { nom = nomTypeElement(e) || ""; cle = nom; }
+    } catch(_e2){}
+  }
+  var rep = ""; try { rep = e ? repereDe(e.obj) : ""; } catch(_e3){}
+  return {kind:k, id:String(id), cle:cle, nom:nom || T145_UN[k], rep:rep === "—" ? "" : rep};
+}
+function t145Vaut(c, B){
+  if(c.kind !== B.kind) return false;
+  return c.portee === "famille" || (c.portee === "element" ? c.cle === B.id : !!B.cle && c.cle === B.cle);
+}
+function t145Pour(B){
+  if(!B) return [];
+  return t145Liste().filter(function(c){ return t145Vaut(c, B); }).concat(_t145Commun.filter(function(c){ return c.portee !== "element" && t145Vaut(c, B); }));
+}
+function t145ParId(id){ return t145Liste().concat(_t145Commun).filter(function(c){ return c.id === id; })[0] || null; }
+
+/* ---- ouvrir un cours ---- */
+function t145Page(c){                                   // dans un onglet, le cours reste dans son cadre isolé
+  return '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + echap(c.titre) +
+    '</title><style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style><iframe sandbox="' + T145_CADRE + '" title="' + echap(c.titre) +
+    '" srcdoc="' + String(c.html).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></iframe></html>';
+}
+function t145Onglet(c){
+  var u = c.genre === "lien" ? c.url : URL.createObjectURL(new Blob([t145Page(c)], {type:"text/html;charset=utf-8"}));
+  window.open(u, "_blank", "noopener");
+  if(c.genre !== "lien") setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
+}
+function t145Ouvrir(id){
+  var c = t145ParId(id);
+  if(!c){ statut("Ce cours n’est plus dans le projet."); return; }
+  if(c.genre === "lien"){ t145Onglet(c); statut("Cours « " + c.titre + " » : ouvert dans un nouvel onglet."); return; }
+  var el = document.getElementById("pal-cours-prof");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "pal-cours-prof"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Cours de l’enseignant");
+    el.innerHTML = '<div class="pm-tete" id="t145-tete"><span class="pf-poignee">∷</span><span id="t145-titre"></span><button class="pf-fermer" id="t145-x" title="Fermer" aria-label="Fermer">✕</button></div>' +
+      '<div class="t145-barre"><span id="t145-info"></span><button type="button" id="t145-ong">Ouvrir dans un onglet</button></div><iframe title="Cours" sandbox="' + T145_CADRE + '"></iframe>';
+    document.body.appendChild(el);
+    el.querySelector("#t145-x").onclick = t145Fermer;
+    el.querySelector("#t145-ong").onclick = function(){ var k = t145ParId(el.dataset.cours); if(k) t145Onglet(k); };
+    el.addEventListener("keydown", function(e){ if(e.key === "Escape"){ e.stopPropagation(); t145Fermer(); } });
+    try { rendreDeplacable(el, el.querySelector("#t145-tete")); } catch(_e){}
+  }
+  el.dataset.cours = c.id;
+  el.querySelector("#t145-titre").textContent = c.titre;
+  el.querySelector("#t145-info").textContent = "Cours de l’enseignant · " + (c.portee === "famille" ? T145_FAM[c.kind] : c.nom);
+  el.querySelector("iframe").srcdoc = c.html;
+  el.style.display = "flex";
+  statut("Cours ouvert : « " + c.titre + " ».");
+}
+function t145Fermer(){ var el = document.getElementById("pal-cours-prof"); if(el){ el.style.display = "none"; el.querySelector("iframe").srcdoc = ""; } }
+
+/* ---- la ligne dans les Propriétés ---- */
+function t145Cibles(){                                  // une par type choisi
+  var vus = {}, L = [];
+  toutesSelections().forEach(function(s){
+    var B = t145Cible(s); if(!B) return;
+    var k = B.kind + "|" + B.cle;
+    if(vus[k]){ vus[k].n++; return; }
+    B.n = 1; vus[k] = B; L.push(B);
+  });
+  return L;
+}
+function t145LigneHTML(B, i, seul){
+  var L = t145Pour(B);
+  return '<div class="t145-ligne"><span class="t145-lab">' + (seul ? "Cours" : echap(B.nom) + (B.n > 1 ? " × " + B.n : "")) + '</span><span class="t145-liste">' +
+    (L.length ? L.map(function(c){ return '<button type="button" class="t145-c" data-t145="' + c.id + '" title="' + echap(c.genre === "lien" ? c.url : "Cours HTML") + '">📗 ' + echap(c.titre) + (c.genre === "lien" ? " ↗" : "") + '</button>'; }).join("")
+              : '<i>aucun cours ajouté</i>') +
+    '<button type="button" class="t145-plus" data-t145-plus="' + i + '" title="' + (t145Prof() ? "Ajouter, changer ou retirer un cours" : "Mode enseignant : ajouter un cours HTML ou un lien, protégé par un mot de passe") + '">' +
+    (t145Prof() ? "＋ Ajouter un cours…" : "🔒 Enseignant") + '</button></span></div>';
+}
+function t145Panneau(){
+  if(!panneau || vue.mode === "cartouche" || vue.mode === "table") return;
+  Array.prototype.forEach.call(panneau.querySelectorAll(".t145-ligne,.t145-sec"), function(x){ x.remove(); });
+  var L = t145Cibles();
+  if(!L.length) return;
+  var st = panneau.querySelector(".selecteur-type");
+  if(st && L.length === 1) st.insertAdjacentHTML("beforeend", t145LigneHTML(L[0], 0, true));
+  else {
+    var h = '<div class="t145-sec"><b>Cours, par type choisi</b>' + L.map(function(B, i){ return t145LigneHTML(B, i, false); }).join("") + '</div>';
+    if(st) st.insertAdjacentHTML("afterend", h); else panneau.insertAdjacentHTML("afterbegin", h);
+  }
+  Array.prototype.forEach.call(panneau.querySelectorAll("[data-t145]"), function(b){ b.onclick = function(){ t145Ouvrir(b.dataset.t145); }; });
+  Array.prototype.forEach.call(panneau.querySelectorAll("[data-t145-plus]"), function(b){ b.onclick = function(){ t145Gerer(L[+b.dataset.t145Plus]); }; });
+}
+var _majPanneauAvant145 = majPanneau;
+majPanneau = function(){
+  var r = _majPanneauAvant145.apply(this, arguments);
+  try { t145Panneau(); } catch(_e){}
+  return r;
+};
+
+/* ---- le clic droit ---- */
+var _coursMenuCtxAvant145 = coursMenuCtx;
+coursMenuCtx = function(cible){
+  var avant = _coursMenuCtxAvant145.apply(this, arguments) || [], B = null, L = [];
+  try { B = t145Cible(cible); L = t145Pour(B); } catch(_e){ return avant; }
+  /* certains menus écrivent leur libellé tel quel : un titre n'y apporte jamais de balise */
+  var out = L.map(function(c){ return ["📗  Cours : " + c.titre.replace(/[<>&"]/g, " ") + (c.genre === "lien" ? " ↗" : ""), function(){ t145Ouvrir(c.id); }]; });
+  if(B && t145Prof()) out.push(["＋  Ajouter un cours à ce type…", function(){ t145Gerer(B); }]);
+  return out.length ? [["sep", null]].concat(out, avant) : avant;
+};
+
+/* ---- le mode enseignant : entrer, ajouter, retirer ---- */
+function t145Dialogue(id, titre){
+  var d = document.getElementById(id);
+  if(d) d.remove();
+  d = document.createElement("dialog");
+  d.id = id; d.className = "t145-dlg"; d.setAttribute("aria-label", titre);
+  d.addEventListener("keydown", function(e){ e.stopPropagation(); });
+  d.addEventListener("close", function(){ setTimeout(function(){ d.remove(); }, 0); });
+  document.body.appendChild(d);
+  return d;
+}
+function t145Demander(suite){
+  var d = t145Dialogue("dlg-t145-mdp", "Mode enseignant : les cours");
+  d.innerHTML = '<h3>🔒 Mode enseignant : les cours</h3><p>Ajouter un cours HTML ou un lien à un type d’ouvrage. Les élèves le retrouvent au clic droit.</p>' +
+    '<label>Mot de passe <input type="password" id="t145-mdp" autocomplete="off" spellcheck="false"></label><p class="t145-err" role="alert" hidden>Mot de passe incorrect.</p>' +
+    '<div class="t145-btns"><button type="button" id="t145-non">Annuler</button><button type="button" id="t145-oui" class="t145-fort">Entrer</button></div>';
+  var ch = d.querySelector("#t145-mdp"), ok = function(){
+    if(!t145Entrer(ch.value)){ d.querySelector(".t145-err").hidden = false; ch.select(); return; }
+    ch.value = ""; d.close(); majPanneau(); statut("Mode enseignant des cours ouvert. Il se referme avec la page, ou par « Quitter »."); if(suite) suite();
+  };
+  d.querySelector("#t145-oui").onclick = ok; d.querySelector("#t145-non").onclick = function(){ d.close(); };
+  ch.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); ok(); } });
+  d.showModal(); ch.focus();
+}
+function t145Garder(fait){
+  pousserHistorique();
+  if(!Array.isArray(S.coursType)) S.coursType = [];
+  fait(S.coursType);
+  if(!S.coursType.length) delete S.coursType;
+  modifie = true; majPillProjet(); autosauver(); majTout();
+}
+/* ajoute ou remplace ; renvoie un message d'erreur, ou null */
+function t145Ajouter(c){
+  if(!t145Prof()) return "Le mode enseignant est fermé.";
+  if(!t145Texte(c.titre, 120)) return "Donner un titre au cours.";
+  if(c.genre === "lien" && !t145Url(c.url)) return "Ce lien n’est pas une adresse internet valable.";
+  if(c.genre === "html" && !c.html) return "Choisir un fichier HTML.";
+  if(c.genre === "html" && c.html.length > T145_MAX) return "Fichier trop lourd (" + (c.html.length / 1e6).toFixed(1).replace(".", ",") + " Mo, 1,5 au plus) : publiez-le sur un site et ajoutez son lien.";
+  if(t145Poids(t145Liste().filter(function(x){ return x.id !== c.id; })) + (c.html || "").length > T145_MAX_TOTAL) return "Les cours HTML du projet dépasseraient 2,5 Mo : publiez celui-ci sur un site et ajoutez son lien.";
+  var o = t145Assainir([c])[0];
+  if(!o) return "Ce cours ne peut pas être ajouté.";
+  t145Garder(function(L){ var i = L.findIndex(function(x){ return x.id === o.id; }); if(i >= 0) L[i] = o; else L.push(o); });
+  return null;
+}
+function t145Retirer(id){
+  if(!t145Prof()) return;
+  t145Garder(function(L){ var i = L.findIndex(function(x){ return x.id === id; }); if(i >= 0) L.splice(i, 1); });
+}
+function t145Gerer(B, modif){
+  if(!t145Prof()){ t145Demander(function(){ t145Gerer(B); }); return; }
+  var d = t145Dialogue("dlg-t145", "Les cours de ce type"), M = modif || null, html = M && M.html || "", L = t145Pour(B);
+  var port = [["type", "ce type : " + B.nom], ["famille", T145_FAM[B.kind]], ["element", "cet élément seulement" + (B.rep ? " (" + B.rep + ")" : "")]].filter(function(x){ return x[0] !== "type" || B.cle; });
+  var P0 = M ? M.portee : port[0][0];
+  d.innerHTML = '<h3>Cours : ' + echap(B.nom) + '</h3>' +
+    (L.length ? '<ul class="t145-ul">' + L.map(function(c){ var com = _t145Commun.indexOf(c) >= 0;
+      return '<li><span><b>' + echap(c.titre) + '</b><i>' + (c.genre === "lien" ? "lien" : "HTML") + " · " + echap(com ? "cours du site" : c.portee === "famille" ? T145_FAM[c.kind] : c.portee === "element" ? "cet élément" : "ce type") + '</i></span>' +
+        '<button type="button" data-voir="' + c.id + '">Ouvrir</button>' + (com ? "" : '<button type="button" data-mod="' + c.id + '">Changer</button><button type="button" data-ret="' + c.id + '">Retirer</button>') + '</li>'; }).join("") + '</ul>' : '') +
+    '<fieldset><legend>' + (M ? "Changer ce cours" : "Ajouter un cours") + '</legend>' +
+    '<label>Titre <input type="text" id="t145-t" maxlength="120" value="' + echap(M ? M.titre : "") + '" placeholder="Les murs, l’essentiel"></label>' +
+    '<div class="t145-choix"><label><input type="radio" name="t145-g" value="lien"' + (!M || M.genre === "lien" ? " checked" : "") + '> Lien internet</label><label><input type="radio" name="t145-g" value="html"' + (M && M.genre === "html" ? " checked" : "") + '> Fichier HTML</label></div>' +
+    '<label id="t145-lu">Adresse <input type="url" id="t145-u" value="' + echap(M && M.url || "") + '" placeholder="https://…"></label>' +
+    '<label id="t145-lf">Fichier <input type="file" id="t145-f" accept=".html,.htm,text/html"></label><p class="t145-note" id="t145-nf">' + (html ? "Fichier déjà en place ; en choisir un autre pour le remplacer." : "Une page complète, images comprises, 1,5 Mo au plus.") + '</p>' +
+    '<label>Vaut pour <select id="t145-p">' + port.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === P0 ? " selected" : "") + '>' + echap(x[1]) + '</option>'; }).join("") + '</select></label>' +
+    '<p class="t145-err" role="alert" hidden></p><div class="t145-btns"><button type="button" id="t145-ok" class="t145-fort">' + (M ? "Enregistrer" : "Ajouter") + '</button></div></fieldset>' +
+    '<p class="t145-note">Les cours sont rangés dans le projet : enregistrez-le (Fichier) et donnez ce fichier aux élèves.</p>' +
+    '<div class="t145-btns"><button type="button" id="t145-exp" title="Fichier ' + T145_FICHIER + ', à déposer dans le dossier Cours du site : ses cours vaudront pour tous les projets">Exporter les cours</button>' +
+    '<button type="button" id="t145-imp">Importer…</button><i></i><button type="button" id="t145-quit">Quitter le mode enseignant</button><button type="button" id="t145-fin">Fermer</button></div><input type="file" id="t145-fi" accept=".json" hidden>';
+  var q = function(s){ return d.querySelector(s); }, err = function(t){ var e = q(".t145-err"); e.textContent = t || ""; e.hidden = !t; };
+  var genre = function(){ return q('input[name="t145-g"]:checked').value; };
+  var maj = function(){ var h = genre() === "html"; q("#t145-lu").hidden = h; q("#t145-lf").hidden = !h; q("#t145-nf").hidden = !h; };
+  Array.prototype.forEach.call(d.querySelectorAll('input[name="t145-g"]'), function(r){ r.onchange = maj; }); maj();
+  q("#t145-f").onchange = function(){
+    var f = this.files[0]; if(!f) return;
+    f.text().then(function(t){
+      html = t; err("");
+      var m = /<title[^>]*>([^<]{1,120})/i.exec(t);
+      if(!q("#t145-t").value.trim()) q("#t145-t").value = t145Texte(m ? new DOMParser().parseFromString(m[1], "text/html").body.textContent : f.name.replace(/\.html?$/i, ""), 120);
+      q("#t145-nf").textContent = f.name + " · " + Math.max(1, Math.round(t.length / 1000)) + " Ko";
+    }).catch(function(){ err("Ce fichier ne se lit pas."); });
+  };
+  q("#t145-ok").onclick = function(){
+    var p = q("#t145-p").value, g = genre();
+    var e = t145Ajouter({id:M ? M.id : "ct-" + uid(), titre:q("#t145-t").value, genre:g, url:g === "lien" ? q("#t145-u").value : undefined, html:g === "html" ? html : undefined,
+                         portee:p, kind:B.kind, cle:p === "type" ? B.cle : p === "element" ? B.id : "", nom:p === "element" && B.rep ? B.nom + " " + B.rep : B.nom});
+    if(e){ err(e); return; }
+    statut("Cours enregistré : les élèves le trouvent au clic droit sur l’élément."); t145Gerer(B);
+  };
+  Array.prototype.forEach.call(d.querySelectorAll("[data-voir]"), function(b){ b.onclick = function(){ d.close(); t145Ouvrir(b.dataset.voir); }; });
+  Array.prototype.forEach.call(d.querySelectorAll("[data-mod]"), function(b){ b.onclick = function(){ t145Gerer(B, t145ParId(b.dataset.mod)); }; });
+  Array.prototype.forEach.call(d.querySelectorAll("[data-ret]"), function(b){ b.onclick = function(){ t145Retirer(b.dataset.ret); statut("Cours retiré. Ctrl+Z pour le retrouver."); t145Gerer(B); }; });
+  q("#t145-exp").onclick = t145Exporter;
+  q("#t145-imp").onclick = function(){ q("#t145-fi").click(); };
+  q("#t145-fi").onchange = function(){
+    var f = this.files[0]; if(!f) return;
+    f.text().then(function(t){
+      var N = t145Importer(t);
+      if(typeof N === "string"){ err(N); return; }
+      statut(N + (N > 1 ? " cours importés." : " cours importé.")); t145Gerer(B);
+    });
+  };
+  q("#t145-quit").onclick = function(){ t145Quitter(); d.close(); majPanneau(); statut("Mode enseignant des cours refermé."); };
+  q("#t145-fin").onclick = function(){ d.close(); };
+  d.showModal(); q("#t145-t").focus();
+}
+function t145Exporter(){
+  var L = t145Liste().filter(function(c){ return c.portee !== "element"; });
+  if(!L.length){ statut("Aucun cours à exporter (ceux d’un seul élément restent dans le projet)."); return; }
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({atelier:"cours", v:1, cours:L}, null, 1)], {type:"application/json"}));
+  a.download = T145_FICHIER; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+  statut("« " + T145_FICHIER + " » enregistré : à déposer dans le dossier Cours du site.");
+}
+function t145Importer(t){
+  if(!t145Prof()) return "Le mode enseignant est fermé.";
+  var L = []; try { var o = JSON.parse(t); L = t145Assainir(o && (o.cours || o.coursType)); } catch(_e){}
+  if(!L.length) return "Ce fichier ne contient aucun cours.";
+  var reste = t145Liste().filter(function(c){ return !L.some(function(x){ return x.id === c.id; }); });
+  if(t145Poids(reste.concat(L)) > T145_MAX_TOTAL) return "Les cours HTML du projet dépasseraient 2,5 Mo.";
+  t145Garder(function(K){ K.length = 0; Array.prototype.push.apply(K, reste.concat(L)); });
+  return L.length;
+}
+
+try {                                                   // ces fenêtres rangent leurs boutons elles-mêmes
+  var _ux_boutonsAvant145 = ux_boutons;
+  ux_boutons = function(d){ if(d && /^dlg-t145/.test(d.id || "")) return; return _ux_boutonsAvant145.apply(this, arguments); };
+} catch(_e){}
+
+/* ---- le projet : relecture, et historique sans recopier les pages ---- */
+var _migrerProjetAvant145 = migrerProjet;
+migrerProjet = function(){
+  var p = _migrerProjetAvant145.apply(this, arguments);
+  if(p && p.coursType !== undefined){ p.coursType = t145Assainir(p.coursType); if(!p.coursType.length) delete p.coursType; }
+  return p;
+};
+var _t145Pages = {};                                    // id → pages : l'historique garde 80 états, pas 80 copies
+var _instantaneProjetAvant145 = instantaneProjet;
+instantaneProjet = function(){
+  var L = t145Liste().filter(function(c){ return c.html; }), pages = L.map(function(c){ return c.html; });
+  L.forEach(function(c){ var R = _t145Pages[c.id] || (_t145Pages[c.id] = []), i = R.indexOf(c.html); if(i < 0) i = R.push(c.html) - 1; c.html = "@" + i; });
+  try { return _instantaneProjetAvant145.apply(this, arguments); }
+  finally { L.forEach(function(c, i){ c.html = pages[i]; }); }
+};
+var _rendreSrcFondsAvant145 = rendreSrcFonds;
+rendreSrcFonds = function(){
+  var p = _rendreSrcFondsAvant145.apply(this, arguments);
+  if(p && Array.isArray(p.coursType)) p.coursType.forEach(function(c){ var m = /^@(\d+)$/.exec(c.html || ""), R = _t145Pages[c.id]; if(m && R && R[+m[1]] !== undefined) c.html = R[+m[1]]; });
+  return p;
+};
+/* les cours communs du site */
+try {
+  if(/^https?:$/.test(location.protocol))
+    fetch(DOSSIER_COURS + T145_FICHIER, {cache:"no-cache"}).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(o){ if(o){ _t145Commun = t145Assainir(o.cours); try { majPanneau(); } catch(_e){} } }).catch(function(){});
+} catch(_e){}
+
+document.head.insertAdjacentHTML("beforeend", '<style>' +
+  '.t145-ligne{display:flex;gap:7px;align-items:flex-start;margin-top:7px;padding-top:6px;border-top:1px solid var(--bord2);font-size:11.5px}' +
+  '.t145-lab{flex:none;max-width:42%;color:var(--texte-doux);padding-top:3px}.t145-sec{border:1px solid var(--accent);border-radius:3px;padding:7px 9px;margin-bottom:8px;background:#fbfcfe}.t145-sec>b{font-size:12px;color:var(--bleu)}' +
+  '.t145-liste{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}.t145-liste i{color:var(--texte-doux);font-size:11px}' +
+  '.t145-liste button{font:600 11px "Segoe UI",sans-serif;text-align:left;padding:3px 7px;border:1px solid #2e8b45;border-radius:3px;background:#f2fbf4;color:#1d6b33;cursor:pointer;overflow-wrap:anywhere}' +
+  '.t145-liste button.t145-plus{border-color:#c8781e;background:#fdf0e6;color:#8a4b12}.t145-liste button:hover{filter:brightness(.96)}' +
+  '.t145-dlg{width:min(520px,94vw);max-height:90vh;overflow:auto;border:1.5px solid #c8781e;border-radius:8px;padding:16px 20px;color:var(--texte);background:#fffdf9;font:13px/1.45 "Segoe UI",sans-serif}' +
+  '.t145-dlg::backdrop{background:rgba(30,24,16,.45)}.t145-dlg h3{margin:0 0 8px;font-size:16px;color:#8a4b12}.t145-dlg p{margin:0 0 8px}.t145-dlg [hidden]{display:none!important}' +
+  '.t145-dlg fieldset{border:1px solid var(--bord2);border-radius:5px;padding:10px 12px;margin:0 0 10px}.t145-dlg legend{font-weight:600;padding:0 5px}' +
+  '.t145-dlg label{display:block;margin:0 0 8px;font-weight:600}.t145-dlg input[type=text],.t145-dlg input[type=url],.t145-dlg input[type=password],.t145-dlg select,.t145-dlg input[type=file]{display:block;box-sizing:border-box;width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--bord);border-radius:4px;background:#fff;font:13px "Segoe UI",sans-serif}' +
+  '.t145-choix{display:flex;gap:18px}.t145-note{font-size:12px;color:var(--texte-doux)}.t145-err{color:#a8341f;font-weight:600}' +
+  '.t145-btns{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.t145-btns i{flex:1}.t145-dlg button{padding:6px 12px;border:1px solid var(--bord);border-radius:4px;background:#fff;color:inherit;font:600 12.5px "Segoe UI",sans-serif;cursor:pointer}' +
+  '.t145-dlg button.t145-fort{background:#b5651d;border-color:#b5651d;color:#fff}.t145-ul{list-style:none;margin:0 0 10px;padding:0}.t145-ul li{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bord2)}' +
+  '.t145-ul span{flex:1;min-width:0;overflow-wrap:anywhere}.t145-ul i{display:block;font-style:normal;font-size:11.5px;color:var(--texte-doux)}' +
+  '#pal-cours-prof{position:fixed;left:12vw;top:7vh;width:min(900px,76vw);height:82vh;z-index:3000;display:none;flex-direction:column;background:var(--fond,#fff);border:1px solid var(--bord);border-radius:6px;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.35)}' +
+  '#pal-cours-prof iframe{flex:1;width:100%;border:0;background:#fff}.t145-barre{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--bord2);font-size:11.5px}.t145-barre span{flex:1;color:var(--texte-doux)}' +
+  '.t145-barre button{padding:3px 10px;border:1px solid var(--bord);border-radius:3px;background:#fff;color:inherit;cursor:pointer}' +
+  '@media (max-width:760px){#pal-cours-prof{left:2vw!important;top:3vh!important;width:96vw;height:92vh}}' +
+  '</style>');
+
+if(typeof AUTOTESTS !== "undefined"){
+  AUTOTESTS.push({
+    nom:"11.2 · Cours de l’enseignant : une ligne « Cours » par type choisi, au clic droit aussi ; rien ne s’ajoute sans le mot de passe ; type, famille ou élément",
+    f:function(){
+      var prof0 = t145Prof, com0 = _t145Commun;
+      try {
+        return t141SurEssai(PAVILLON_EXEMPLE_2, function(){
+          var r = [], on = false, P = S.niveaux[0].murs.filter(function(m){ return m.cat === "porteur"; }), m1 = P[0], m2 = P.filter(function(m){ return m.type !== m1.type; })[0], pl = S.niveaux[0].planchers[0];
+          t145Prof = function(){ return on; }; _t145Commun = [];
+          S.nivActif = 0; delete S.coursType;
+          var B = t145Cible({murId:m1.id}), menu = function(s){ return coursMenuCtx(s).map(function(x){ return x[0]; }).join("|"); };
+          if(t145Entrer("") || t145Entrer("enseignant")) r.push("un mauvais mot de passe ouvre le mode enseignant");
+          var c = {id:"ct-e1", titre:"Essai <b>mur</b>", genre:"lien", url:"example.org/mur", portee:"type", kind:B.kind, cle:B.cle, nom:B.nom};
+          if(!t145Ajouter(c) || S.coursType) r.push("un cours s’ajoute sans le mode enseignant");
+          selUnique({murId:m1.id}); majTout();
+          if(panneau.querySelectorAll(".selecteur-type .t145-ligne").length !== 1) r.push("pas de ligne « Cours » sous le type");
+          if(/Ajouter un cours/.test(menu({murId:m1.id}))) r.push("l’ajout est proposé aux élèves");
+          on = true;
+          var e = t145Ajouter(c); if(e) r.push(e);
+          if(t145Ajouter(Object.assign({}, c, {id:"ct-e2", url:"javascript:alert(1)"})) === null) r.push("un lien « javascript: » passe");
+          if(t145Liste()[0].url !== "https://example.org/mur") r.push("adresse mal complétée : " + t145Liste()[0].url);
+          if(!/📗  Cours : Essai/.test(menu({murId:m1.id})) || /<b>/.test(menu({murId:m1.id}))) r.push("clic droit : cours absent, ou titre non nettoyé");
+          if(m2 && /📗/.test(menu({murId:m2.id}))) r.push("le cours du type déborde sur un autre type");
+          t145Ajouter({id:"ct-e3", titre:"Planchers", genre:"html", html:"<p>ok</p>", portee:"famille", kind:"plancher", cle:"", nom:"Plancher"});
+          if(!/Planchers/.test(menu({plancherId:pl.id}))) r.push("cours de famille absent du plancher");
+          t145Ajouter({id:"ct-e4", titre:"Ce mur", genre:"html", html:"<p>ok</p>", portee:"element", kind:"mur", cle:m1.id, nom:"M"});
+          var m3 = P.filter(function(m){ return m !== m1 && m.type === m1.type; })[0];
+          if(!/Ce mur/.test(menu({murId:m1.id})) || (m3 && /Ce mur/.test(menu({murId:m3.id})))) r.push("cours d’un seul élément mal placé");
+          selections = [{murId:m1.id}, {plancherId:pl.id}]; selection = selections[1]; majTout();
+          if(panneau.querySelectorAll(".t145-sec .t145-ligne").length !== 2) r.push("pas une ligne par type choisi");
+          viderSel(); majTout();
+          return r;
+        }).join(" · ") || null;
+      } finally { t145Prof = prof0; _t145Commun = com0; }
+    }});
+  AUTOTESTS.push({
+    nom:"11.2 · Cours de l’enseignant : rangés dans le projet, retrouvés à l’ouverture et par Ctrl+Z sans recopier les pages ; un cours HTML reste dans un cadre isolé",
+    f:function(){
+      var prof0 = t145Prof;
+      try {
+        return t141SurEssai(PAVILLON_EXEMPLE_2, function(){
+          var r = [], page = "<title>x</title><p>" + new Array(5000).join("cours ") + "</p>";
+          t145Prof = function(){ return true; }; delete S.coursType;
+          t145Ajouter({id:"ct-h", titre:"Page", genre:"html", html:page, portee:"famille", kind:"mur", cle:"", nom:"Mur porteur"});
+          var P = migrerProjet(JSON.parse(JSON.stringify(S)));
+          if(!P.coursType || P.coursType[0].html !== page) r.push("le cours ne revient pas du fichier");
+          var i = instantaneProjet();
+          if(i.indexOf("cours cours cours") >= 0) r.push("l’historique recopie la page");
+          if(t145Liste()[0].html !== page) r.push("la page est abîmée par l’historique");
+          if(rendreSrcFonds(JSON.parse(i)).coursType[0].html !== page) r.push("Ctrl+Z perd la page");
+          if(t145Assainir([{titre:"a", genre:"lien", url:"data:text/html,x", kind:"mur", portee:"famille"}, {titre:"", genre:"html", html:"x", kind:"mur", portee:"famille"}]).length) r.push("un cours douteux est gardé");
+          t145Ouvrir("ct-h");
+          var f = document.querySelector("#pal-cours-prof iframe");
+          if(!f || !f.hasAttribute("sandbox") || /allow-same-origin/.test(f.getAttribute("sandbox"))) r.push("le cours n’est pas isolé");
+          t145Fermer(); t145Retirer("ct-h");
+          if(S.coursType) r.push("le cours retiré reste dans le projet");
+          return r;
+        }).join(" · ") || null;
+      } finally { t145Prof = prof0; }
+    }});
+}
+/* ===== MODULE 145 : FIN ===== */
 </script>
 <style>
 /* ---- tutoriel d'outil + défis (v3.13) ---- */
